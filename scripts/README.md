@@ -20,6 +20,16 @@ script plus any data/cache files it owns.
     `--dry-run`. See `backup/README.md` for details and restore steps.
   - `backup-manifest.json` — lists exactly what to back up.
   - `backup/README.md` — full documentation + restore procedure.
+- `hostinger/` — read-only **Hostinger Domains MCP server** (exposes Ken's
+  domain portfolio to OpenClaw as tools `list_domains` and `get_domain_details`).
+  - `hostinger-domains-mcp-server.js` — the server (ESM, stdio transport). Reads
+    the API token from `pass` (`hostinger-api-token`) at startup; never hardcoded.
+  - `package.json` / `package-lock.json` — ESM project; deps `@modelcontextprotocol/sdk` + `zod`.
+  - `hostinger-openapi-1.8.0.json` — official Hostinger OpenAPI spec (reference).
+  - `README.md` — full documentation: API, Cloudflare User-Agent gotcha, dedup
+    labeling, how it's registered in OpenClaw, and how to remove it.
+  - Wired via `openclaw mcp add hostinger ... --transport stdio`. Read-only by
+    construction (GET tools only). `node_modules/` is excluded from the USB backup.
 
 ## Conventions
 

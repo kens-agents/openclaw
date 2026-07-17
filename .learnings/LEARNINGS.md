@@ -61,3 +61,31 @@ When an org appears empty, confirm the lowercase slug via `GET /user/orgs`. Keep
 - First-Seen: 2026-07-17
 - Last-Seen: 2026-07-17
 ---
+
+## [LRN-20260717-002] best_practice
+
+**Logged**: 2026-07-17T14:44:00-04:00
+**Priority**: high
+**Status**: pending
+**Area**: infra
+
+### Summary
+APIs behind Cloudflare (e.g. Hostinger `developers.hostinger.com`) reject default script user-agents with HTTP 403 / Cloudflare Error 1010 before auth is even checked. Send a browser-like User-Agent to pass.
+
+### Details
+- `GET https://developers.hostinger.com/api/domains/v1/portfolio` with a valid Bearer token but Python `urllib`'s default UA returned `403 Error 1010 browser_signature_banned`.
+- Adding header `User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36` made the identical request return 200.
+- The block is at the Cloudflare edge, not the API — so it looks like an auth/token failure but is not. Don't waste time debugging the token when it's really the UA.
+
+### Suggested Action
+When a token-authenticated API returns 403 with a Cloudflare error body (ray_id, error_code 1010), add a realistic browser User-Agent header and retry before assuming the token/scope is wrong. Applies to any Cloudflare-fronted API (incl. the future Hostinger Domains MCP handler — test its fetch UA).
+
+### Metadata
+- Source: error
+- Related Files: scripts/hostinger/NOTES.md, scripts/hostinger/hostinger-domains-mcp-server.js
+- Tags: cloudflare, user-agent, http-403, hostinger, api
+- Pattern-Key: api.cloudflare-403
+- Recurrence-Count: 1
+- First-Seen: 2026-07-17
+- Last-Seen: 2026-07-17
+---

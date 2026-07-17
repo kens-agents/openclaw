@@ -81,9 +81,12 @@ def gpg_encrypt(src, dst, recipient):
     subprocess.run(cmd, check=True)
 
 
-def build_archive(sources, staging_dir, dry_run, gpg_recipient):
+def build_archive(sources, staging_dir, dry_run, gpg_recipient, excludes=None):
     """Stage sources (GPG-encrypting gpg:true ones) then tar.gz them.
+    `excludes` is an optional list of glob patterns passed to tar --exclude.
     Returns path to the archive, or None in dry-run (no file written)."""
+    if excludes is None:
+        excludes = []
     staged = []
     for s in sources:
         p = s["path"]
@@ -114,6 +117,8 @@ def build_archive(sources, staging_dir, dry_run, gpg_recipient):
     # staged encrypted paths (absolute, under staging_dir). Tar each from its
     # own root so archive paths are clean.
     cmd = ["tar", "-czf", archive]
+    for pat in excludes:
+        cmd += ["--exclude", pat]
     for x in staged:
         if x.startswith(staging_dir):
             cmd += ["-C", staging_dir, os.path.relpath(x, staging_dir)]
@@ -157,6 +162,7 @@ def main():
     manifest = load_manifest(args.manifest)
     dest_subdir = manifest.get("dest_subdir", "openclaw-backups")
     sources = manifest.get("sources", [])
+    excludes = manifest.get("exclude", [])
     gpg_recipient = manifest.get("gpg_recipient", DEFAULT_GPG_RECIPIENT)
 
     drive = discover_drive(args.drive)
@@ -174,7 +180,7 @@ def main():
         os.makedirs(dest_dir, exist_ok=True)
 
     with tempfile.TemporaryDirectory() as staging:
-        archive = build_archive(sources, staging, dry_run, gpg_recipient)
+        archive = build_archive(sources, staging, dry_run, gpg_recipient, excludes)
 
         if dry_run:
             audit("dry_run_complete", drive=drive, sources=len(sources))

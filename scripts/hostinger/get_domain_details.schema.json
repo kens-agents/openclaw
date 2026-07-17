@@ -1,0 +1,33 @@
+{
+  "name": "get_domain_details",
+  "description": "Read-only. Returns detailed information for one domain in the portfolio.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "domain": {
+        "type": "string",
+        "description": "Fully qualified domain name, e.g. example.com"
+      }
+    },
+    "required": ["domain"],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "domain": { "type": "string" },
+      "status": { "type": "string" },
+      "expires_at": { "type": "string", "format": "date-time" },
+      "auto_renew": { "type": "boolean" },
+      "nameservers": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "lock_status": { "type": "string" },
+      "privacy_protection": { "type": "boolean" },
+      "dnssec_enabled": { "type": "boolean" },
+      "registrant_country": { "type": "string" }
+    },
+    "required": ["domain", "status"]
+  }
+}

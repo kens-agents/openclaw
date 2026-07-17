@@ -1,0 +1,54 @@
+{
+  "name": "list_domains",
+  "description": "Read-only. Lists the authenticated Hostinger account's domains for portfolio visibility.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "status": {
+        "type": "string",
+        "enum": ["all", "active", "expired", "pending", "cancelled"],
+        "default": "all",
+        "description": "Optional status filter."
+      },
+      "search": {
+        "type": "string",
+        "description": "Optional case-insensitive search by domain name."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 50
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Optional pagination cursor."
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "domains": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "domain": { "type": "string" },
+            "status": { "type": "string" },
+            "expires_at": { "type": "string", "format": "date-time" },
+            "nameservers": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "is_auto_renew": { "type": "boolean" }
+          },
+          "required": ["domain", "status"]
+        }
+      },
+      "next_cursor": { "type": "string" }
+    },
+    "required": ["domains"]
+  }
+}

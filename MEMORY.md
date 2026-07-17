@@ -9,7 +9,7 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - **Old/dead config:** The previous default `~/.config/himalaya/config.toml` (broken `Kens-Agents` account that hangs on IMAP) was renamed to `config.toml.dead` on 2026-07-16. The good config was moved there from `~/bin/himalaya/config.toml`. Do NOT restore `config.toml.dead` or use `--account Kens-Agents`.
 - **Send cap (hard rule):** Himalaya may report an error even when SMTP send SUCCEEDED (the post-send "save to Sent" IMAP step can fail). A failed-looking send is NOT safe to blindly retry. **MAX 3 send attempts per email, then STOP and report to the user.** Prevents duplicate-blast loops (we sent 4 "Re: test" duplicates to ken@ on 2026-07-16).
 - Auth uses Linux `pass` (`pass show email-pass`) — no password needed/remembered.
-- **`pass` (password store) is available** for retrieving credentials via `pass show <name>`. All entries were refreshed by Ken on 2026-07-16; current valid entries: `brave-search-api-key`, `email-pass`, `github-pass`, `github-url`, `github-user`, `nextcloud-token`, `nextcloud-url`, `nextcloud-user`, `telegram-bot`, `telegram-id`, `openclaw-auth-token` (plus `test/secret` for testing).
+- **`pass` (password store) is available** for retrieving credentials via `pass show <name>`. All entries were refreshed by Ken on 2026-07-16; current valid entries: `brave-search-api-key`, `email-pass`, `github-pass`, `github-url`, `github-user`, `nextcloud-token`, `nextcloud-url`, `nextcloud-user`, `telegram-bot`, `telegram-id`, `openclaw-auth-token`, `hostinger-api-token` (plus `test/secret` for testing).
 - **GPG unlock:** `pass` secrets are decrypted with Ken's GPG keyring. When the GPG agent times out, Ken must re-unlock by running `~/bin/startup-gpg.sh` and entering his GPG passphrase. If a `pass show` fails with a GPG prompt/timeout, flag it rather than retrying blindly — Ken may need to re-run the startup script.
 - Test retrieval any time with: `pass show test/secret`.
 - Confirm before sending, deleting, or moving many messages (per Himalaya skill safety + above cap).
@@ -20,12 +20,36 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - Four building blocks: **Webhooks** (real-time `message.received` push, Bearer-token auth), **Allow/Block lists** (per-mailbox outbound send-control), **REST API** (full SMTP/IMAP CRUD + webhook mgmt), **MCP Server** (native agent integration — most interesting; no custom code needed).
 - Status: **informational only — not implemented.** Someday we will try it out. No tokens created, nothing changed.
 - Ken's likely approach: create a dedicated mailbox (e.g. `agents@kendawson.cloud`) so Agentic Mail experiments don't disturb the `nextcloud` inbox.
-- Before any implementation: confirm OpenClaw supports MCP; decide whether to keep Himalaya or migrate. Webhook requires a publicly-reachable HTTPS endpoint.
+- OpenClaw MCP support is CONFIRMED (we built + wired the Hostinger Domains MCP server 2026-07-17), so the MCP Server building block is viable if we pursue Agentic Mail. Webhook still requires a publicly-reachable HTTPS endpoint.
+
+## Hostinger Domains MCP — BUILT + WIRED + LIVE (2026-07-17)
+
+- **Read-only MCP server** exposing Hostinger domain portfolio + hosted websites to OpenClaw. Registered as `hostinger` via `openclaw mcp add ... --transport stdio`. Three tools:
+  - `list_domains` — GET `/api/domains/v1/portfolio`; filters (status/search/limit/cursor). Enriches each row with `resource_label`, `group_key`, `domain_shared`, and a `has_website` join (from the websites list).
+  - `list_websites` — GET `/api/hosting/v1/websites` (classic hosting; not Horizons). Returns `domain, vhost_type, is_enabled, username, root_directory`, etc.
+  - `get_domain_details` — GET `/api/domains/v1/portfolio/{domain}`; full per-domain detail (lock, privacy, NS, dates).
+- **Read-only by construction:** handler only defines GET tools. Token is full-access, but no write path exists.
+- **Token:** `pass` entry `hostinger-api-token` (FULL-ACCESS). Read at server startup via `pass show` — NOT hardcoded, NOT in `openclaw.json`. Read-only safety is OUR discipline, not token scope.
+- **API base URL:** `https://developers.hostinger.com`. Paths: `/api/domains/v1/portfolio`, `/portfolio/{domain}`, `/api/hosting/v1/websites`.
+- **⚠️ Cloudflare gotcha:** API is behind Cloudflare; 403s default script user-agents (Error 1010). Handler sends a browser-like `User-Agent` header. See `.learnings/LRN-20260717-002`.
+- **Code + docs:** `scripts/hostinger/hostinger-domains-mcp-server.js` (the server), `package.json` (`type: module`; deps `@modelcontextprotocol/sdk` + `zod`), `scripts/hostinger/README.md` (current-code docs), `hostinger-openapi-1.8.0.json` (official API spec = source of truth). `node_modules/` excluded from USB backup.
+- Live domains (verified 2026-07-17): kendawson.cloud, freetv.today, solacenetwork.org, kendawson.online, em3k.org, jesusprayer.net (expire 2027–2028; the 7th portfolio row is kendawson.cloud's free_domain/email entry, not a separate domain).
+
+### Official Hostinger API MCP server (alternative — NOT used yet)
+- Hostinger publishes an official MCP server: **https://github.com/hostinger/api-mcp-server** (`npm install -g hostinger-api-mcp`).
+- Ships scoped binaries incl. `hostinger-domains-mcp` (19 domain tools), `hostinger-hosting-mcp` (48 tools: cache, databases, cron, websites), `hostinger-dns-mcp` (8), `hostinger-vps-mcp` (62), etc. Covers the breadth we considered hand-rolling (cache, DBs, DNS zone, WHOIS, domain availability, cron).
+- Auth: `HOSTINGER_API_TOKEN` env (or OAuth PKCE; creds stored at `~/.config/hostinger-mcp/credentials.json`, mode 0600). `API_TOKEN` is a deprecated alias.
+- **Decision (2026-07-17):** keep our custom read-only server as-is (minimal, `pass`-based, custom labels). If we later need broader coverage (cache/DB/DNS/WHOIS/cron), prefer adopting the official `hostinger-domains-mcp` / `hostinger-hosting-mcp` rather than expanding our own. Our token-discipline (no token in `openclaw.json`) still applies if we adopt it.
+
+### Deployment exception — Jesus Prayer site (jesusprayer.net)
+- This site is **already connected to GitHub via Hostinger's Git auto-deploy**: pushing to its GitHub repo auto-publishes to `public_html`.
+- **Rule:** if we ever automate deployment (FTP or otherwise), `jesusprayer.net` is an **EXCEPTION**. An out-of-band FTP push would land in `public_html` and a later `git push` to the repo would overwrite it (or vice-versa) — silent code clobber. Deploy jp ONLY through its GitHub repo, never FTP/out-of-band.
+- The Hostinger API does NOT expose Git-deployment linkage, so this constraint is Ken's knowledge, not something the MCP can detect. Recorded here so future-deployment work doesn't trip on it.
 
 ## GitHub / Agent Account Boundary
 
 - Dedicated agent GitHub account **kens-agents** (github.com) is the agent's safe workspace.
-- `gh` is authenticated as kens-agents (scopes: repo, read:org, gist). Private repos: `openclaw`, `claw`.
+- `gh` is authenticated as kens-agents (scopes: repo, read:org, gist). Private repos: `openclaw-workspace` (the agent brain backup; old `openclaw`/`claw` repos were deleted 2026-07-17).
 - **Rule:** commit/write code under kens-agents only. **Never** manipulate Ken's personal GitHub account or repos.
 - **Workspace backup repo:** `kens-agents/openclaw-workspace` (private) — mirrors `~/.openclaw/workspace` (the agent brain). Created 2026-07-16. Secrets are NOT in this repo (openclaw.json + pass store go to the thumb drive instead).
 - **Commit rule:** commits are made ON REQUEST only (Ken says "commit and push"). Never auto-commit. When asked: `git add -A && git commit -m "..." && git push origin master` (direct to master, no PR).
@@ -59,8 +83,8 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - **Eject after:** `udisksctl unmount -b /dev/sdb1 && udisksctl power-off -b /dev/sdb1` (SanDisk = /dev/sdb1; confirm with `lsblk`/`df` first).
 
 ### B. GitHub backup (versioned brain, offsite — no secrets)
-- Repo: `kens-agents/openclaw-workspace` (private). Pushed 2026-07-16.
-- On request: `git add -A && git commit && git push origin master`. No PRs.
+- Repo: `kens-agents/openclaw-workspace` (private). Last pushed 2026-07-17 (commit `076d99f`, 6 files).
+- On request: `git add -A && git commit -m "..." && git push origin master`. No PRs.
 
 ## Repeatable actions (Ken's common requests)
 

@@ -2,6 +2,10 @@
   "dest_subdir": "openclaw-backups",
   "archive_prefix": "openclaw-backup",
   "gpg_recipient": "30CB52BC72FB61632EE227785C0CF94F171CA81D",
+  "exclude": [
+    "node_modules",
+    "scripts/hostinger/node_modules"
+  ],
   "sources": [
     {
       "path": "/home/ken/.openclaw/workspace",
