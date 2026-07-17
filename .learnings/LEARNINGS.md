@@ -31,3 +31,33 @@ Hard rule: **MAX 3 send attempts per email, then STOP and report to the user.** 
 - Recurrence-Count: 1
 - First-Seen: 2026-07-16
 - Last-Seen: 2026-07-16
+
+## [LRN-20260717-001] best_practice
+
+**Logged**: 2026-07-17T12:38:00-04:00
+**Priority**: high
+**Status**: pending
+**Area**: config
+
+### Summary
+GitHub org slugs are lowercase and may differ from the display name. Using the display name in API URLs returns Not Found / 0 repos.
+
+### Details
+- Display "EM3K" → slug `edumatic3k` (user wanted `em3k` but it was taken).
+- Display "SOLACE Network" → slug `solacenetwork`.
+- The 5 fine-grained PATs (`github-pat-<name>` in `pass`) all authenticate as `kendawson-online`; each is scoped to one org. Verify the real slug via `GET /user/orgs` before assuming an org is empty.
+- This cost a false "0 repos" reading on SOLACE Network until re-checked with the lowercase slug.
+
+### Suggested Action
+When an org appears empty, confirm the lowercase slug via `GET /user/orgs`. Keep correct slugs recorded in MEMORY.md GitHub section. Display names ("EM3K", "SOLACE Network") are fine for conversation/board titles; URLs must use the slug.
+
+### Metadata
+- Source: user_feedback + error
+- Related Files: MEMORY.md (GitHub section), .learnings/ERRORS.md#ERR-20260717-SLUG
+- Tags: github, org-slug, api
+- See Also: ERR-20260717-SLUG
+- Pattern-Key: api.missing-endpoint
+- Recurrence-Count: 1
+- First-Seen: 2026-07-17
+- Last-Seen: 2026-07-17
+---

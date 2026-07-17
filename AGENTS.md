@@ -36,9 +36,9 @@ Capture what matters: decisions, context, things to remember. Skip secrets unles
 
 Memory is limited. "Mental notes" don't survive session restarts; files do. Before writing memory files, read them first, then write concrete updates only - never empty placeholders.
 
-- Someone says "remember this" -> update `memory/YYYY-MM-DD.md` or the relevant file.
-- You learn a lesson -> update `AGENTS.md`, `TOOLS.md`, or the relevant skill.
-- You make a mistake -> document it so future-you doesn't repeat it.
+- Someone says "remember this" or "add this to learnings" -> if it's a correction, lesson, gotcha, or error, create/update a `.learnings/` entry (see self-improving-agent skill for format + Pattern-Key dedup). Also update `memory/YYYY-MM-DD.md` or the relevant file as appropriate.
+- You learn a lesson -> update `AGENTS.md`, `TOOLS.md`, or the relevant skill (and log to `.learnings/` if it's a recurring pattern).
+- You make a mistake -> document it so future-you doesn't repeat it (log to `.learnings/ERRORS.md`).
 
 ## Red Lines
 

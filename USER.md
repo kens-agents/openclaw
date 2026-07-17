@@ -18,6 +18,7 @@ Ken has projects that need to be managed.
 
 - Ken's email: **ken@kendawson.online** — default destination when he asks me to email him files or text.
 - Agent mailbox: **nextcloud@kendawson.cloud** — shared with Ken's Nextcloud server. (Operational rules for sending live in MEMORY.md → Email/Himalaya.)
+- Agent public alias: **bert@kendawson.cloud** — forwarding alias for Bert. Login/IMAP still uses the `nextcloud@kendawson.cloud` mailbox; only give out the `bert@` alias publicly, never the main account address.
 
 ---
 

@@ -44,8 +44,12 @@ Himalaya reported `cannot add IMAP message` / `stream error` after sending a rep
 
 **Logged**: 2026-07-16T21:49:03.984Z
 **Priority**: medium
-**Status**: pending
+**Status**: resolved
 **Area**: config
+
+### Resolution
+- **Resolved**: 2026-07-17T12:38:00-04:00
+- **Notes**: Triaged during the 2026-07-17 session. The 5 detected "possible errors" were `assistant turn failed before producing content` notices (transient, recovered automatically) plus shell-quoting noise — not real defects. The two genuine issues from that era (pass inline quoting, GitHub org-slug casing) are now captured as ERR-20260717-PASS and ERR-20260717-SLUG. No further action on this sweep entry.
 
 ### Summary
 Session-end sweep detected 5 possible errors in the previous OpenClaw session.
@@ -72,5 +76,73 @@ Triage this entry: if the error was real and non-obvious, keep it and fill in th
 - Source: openclaw-error-sweep
 - Reproducible: unknown
 - Pattern-Key: runtime.failure
+
+---
+
+## [ERR-20260717-PASS] shell / pass token inline assignment
+
+**Logged**: 2026-07-17T12:38:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: config
+
+### Summary
+Inline `TOKEN=$(pass show <entry> | head -1)` inside a command string broke the shell with a syntax error when the secret or adjacent text contained shell-special characters (e.g. a `)` in a repo description echoed nearby). Result: `syntax error near unexpected token ')'` and the whole command failed.
+
+### Error
+```
+/bin/bash: -c: line 2: syntax error near unexpected token `)'
+TOKEN=$(pass show github-pat-kendawson-online 2>/dev/null | head -1)
+```
+
+### Context
+- Occurred repeatedly during the Nextcloud Deck / GitHub repo-index build when chaining `pass show` with other commands in one `exec` call.
+- Workaround that worked: write the token to a temp file (`pass show <entry> > /tmp/x.txt`) and read it, OR call `pass` via Python `subprocess` and use `urllib` for the API call. Both avoid the broken shell substitution.
+
+### Suggested Fix
+Do not inline `pass show ... | head -1)` into a `TOKEN=$(...)` assignment when surrounding text may contain `)`, backticks, or `$`. Prefer: (a) `pass show <entry> > /tmp/tok.txt` then read the file, or (b) a Python `subprocess.run(["pass","show",entry])` block. The openclaw-nextcloud skill itself reads `NEXTCLOUD_TOKEN` from env, not via `pass` inline.
+
+### Metadata
+- Reproducible: yes (whenever special chars present)
+- Related Files: skills/openclaw-nextcloud/scripts/nextcloud.js
+- Pattern-Key: shell.nonzero-exit
+- Recurrence-Count: 1
+- First-Seen: 2026-07-17
+- Last-Seen: 2026-07-17
+
+---
+
+## [ERR-20260717-SLUG] github / org slug casing
+
+**Logged**: 2026-07-17T12:38:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: config
+
+### Summary
+Listing repos via the GitHub API with a display-style org slug returned 0 repos, making it look like the org was empty. Root cause: GitHub org slugs are lowercase; the correct slug differed from the human-readable name.
+
+### Error
+```
+GET /orgs/SOLACE-Network/repos -> []   (0 repos, looked empty)
+GET /orgs/EM3K/repos         -> Not Found
+Actual: /orgs/solacenetwork/repos -> 2 repos; /orgs/edumatic3k/repos -> 4 repos
+```
+
+### Context
+- Hit for two orgs: EM3K (display "EM3K", slug `edumatic3k`) and SOLACE Network (display "SOLACE Network", slug `solacenetwork`).
+- The 5 fine-grained PATs authenticate as `kendawson-online` and are scoped per-org; the org visibility is correct, only the slug casing was wrong.
+- Fix: always verify the real slug via `GET /user/orgs` or `GET /orgs/<guess>` before assuming 0 repos.
+
+### Suggested Fix
+When an org shows 0 repos, try the lowercase slug and confirm via `GET /user/orgs` (lists orgs the token can see with correct login). Record the real slug in MEMORY.md (done: edumatic3k, solacenetwork).
+
+### Metadata
+- Reproducible: yes
+- Related Files: MEMORY.md (GitHub section)
+- Pattern-Key: api.missing-endpoint
+- Recurrence-Count: 1
+- First-Seen: 2026-07-17
+- Last-Seen: 2026-07-17
 
 ---
