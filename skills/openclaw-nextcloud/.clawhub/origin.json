@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "registry": "https://clawhub.ai",
+  "slug": "openclaw-nextcloud",
+  "installedVersion": "0.3.1",
+  "installedAt": 1784133640108,
+  "artifact": {
+    "kind": "archive",
+    "sha256": "ab337c79158fa2249e6fd8a856895194bc5623469fcead536e78fabe2f29aa22",
+    "integrity": "sha256-qzN8eRWPoiSeb9ioVolRlLxWI0afzq1Tbnj6vi8pqiI="
+  },
+  "skillFile": {
+    "path": "SKILL.md",
+    "sha256": "551e3f5ce6a004aa5351317ab34603d18edd3e1ef0cad7accfd700e730d12c2c"
+  }
+}

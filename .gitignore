@@ -1,0 +1,15 @@
+# OpenClaw internal marker (not user content; regenerated on first run)
+openclaw-workspace-state.json
+
+# Regenerable runtime data (rebuilt by scripts/weather/10-day-weather.py)
+scripts/weather/10-day-weather.json
+
+# OS / editor junk
+.DS_Store
+*~
+*.swp
+*.tmp
+
+# Node build artifacts inside skills (if any)
+node_modules/
+*.log

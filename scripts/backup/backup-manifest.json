@@ -1,0 +1,32 @@
+{
+  "dest_subdir": "openclaw-backups",
+  "archive_prefix": "openclaw-backup",
+  "gpg_recipient": "30CB52BC72FB61632EE227785C0CF94F171CA81D",
+  "sources": [
+    {
+      "path": "/home/ken/.openclaw/workspace",
+      "gpg": false,
+      "note": "Agent workspace: scripts, memory, MEMORY.md, SOUL.md, skills, etc. This is the restore target on a fresh install."
+    },
+    {
+      "path": "/home/ken/.openclaw/openclaw.json",
+      "gpg": true,
+      "note": "Contains real tokens in plaintext on disk. GPG-encrypt before archiving. Restores config on fresh install."
+    },
+    {
+      "path": "/home/ken/.config/himalaya/config.toml",
+      "gpg": false,
+      "note": "Live himalaya config (working nextcloud account)."
+    },
+    {
+      "path": "/home/ken/.password-store",
+      "gpg": false,
+      "note": "pass store — already GPG-encrypted at rest."
+    },
+    {
+      "path": "/home/ken/bin/startup-gpg.sh",
+      "gpg": false,
+      "note": "LMDE startup script that prompts for the GPG passphrase on boot (unlocks pass/gpg). Needed on a fresh install."
+    }
+  ]
+}

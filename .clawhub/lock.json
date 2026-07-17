@@ -1,0 +1,510 @@
+{
+  "version": 1,
+  "skills": {
+    "openclaw-nextcloud": {
+      "version": "0.3.1",
+      "installedAt": 1784133640108,
+      "registry": "https://clawhub.ai",
+      "artifact": {
+        "kind": "archive",
+        "sha256": "ab337c79158fa2249e6fd8a856895194bc5623469fcead536e78fabe2f29aa22",
+        "integrity": "sha256-qzN8eRWPoiSeb9ioVolRlLxWI0afzq1Tbnj6vi8pqiI="
+      },
+      "skillFile": {
+        "path": "SKILL.md",
+        "sha256": "551e3f5ce6a004aa5351317ab34603d18edd3e1ef0cad7accfd700e730d12c2c"
+      },
+      "verification": {
+        "schema": "clawhub.skill.verify.v1",
+        "ok": true,
+        "decision": "pass",
+        "reasons": [],
+        "card": {
+          "available": true,
+          "path": "skill-card.md",
+          "url": "https://wry-manatee-359.convex.site/api/v1/skills/openclaw-nextcloud/card?ownerHandle=keithvassallomt&version=0.3.1",
+          "sha256": "f4e203722ec5e63e48508d55c094372f0f34ba2c4a51da99cb378a85e0e20736",
+          "size": 2689,
+          "contentType": "text/markdown; charset=utf-8"
+        },
+        "artifact": {
+          "sourceFingerprint": "8d7b18c9d7660982b1a2c40bb4e8278191450b4c59e897ee6fb5c4001cd29d91",
+          "bundleFingerprints": [
+            "3d30ce193c6c76d19d4b358bd2fc22d75d41e504b146ab13d171f2a1b02b0498"
+          ],
+          "files": [
+            {
+              "path": "package-lock.json",
+              "size": 21317,
+              "sha256": "a8b94733ac96f0e04a91fe59c76ad02a1f3d7d2f23cb03d941d311ea29382f9f",
+              "contentType": "application/json"
+            },
+            {
+              "path": "index.js",
+              "size": 99777,
+              "sha256": "5c85b5636b309748ed129ad17a49af92d0c947b37e3cbfb01c3a838d0fe29b3b",
+              "contentType": "application/javascript"
+            },
+            {
+              "path": "package.json",
+              "size": 580,
+              "sha256": "fcf5bed56005aef4c47760c671009ffbf4e269520b45eba9397a46339eae359d",
+              "contentType": "application/json"
+            },
+            {
+              "path": "README.md",
+              "size": 12083,
+              "sha256": "b2bb602ae522317be314d10870b1532fec3d2d1fac8f2d10a9cee3358e5ddf20",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "scripts/nextcloud.js",
+              "size": 747325,
+              "sha256": "d6e19953c0d7aa17193d6f7eb3500189b8078dc5561670cc36ba0c92eec93e4d",
+              "contentType": "application/javascript"
+            },
+            {
+              "path": "SKILL.md",
+              "size": 19374,
+              "sha256": "551e3f5ce6a004aa5351317ab34603d18edd3e1ef0cad7accfd700e730d12c2c",
+              "contentType": "text/markdown"
+            }
+          ]
+        },
+        "provenance": {
+          "source": "unavailable",
+          "reason": "No server-resolved GitHub import provenance is stored for this version."
+        },
+        "security": {
+          "status": "clean",
+          "passed": true,
+          "rawStatus": "clean",
+          "verdict": "benign",
+          "confidence": "high",
+          "summary": "This is a powerful but coherent Nextcloud integration that clearly discloses account-level access, write/delete actions, and public link sharing.",
+          "model": "gpt-5.5",
+          "checkedAt": 1783786454194,
+          "signals": {
+            "staticScan": {
+              "status": "suspicious",
+              "rawStatus": "suspicious",
+              "reasonCodes": [
+                "suspicious.env_credential_access"
+              ],
+              "summary": "Detected: suspicious.env_credential_access",
+              "engineVersion": "v2.4.26",
+              "checkedAt": 1783786126901
+            },
+            "virusTotal": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "verdict": null,
+              "analysis": null,
+              "source": "engines",
+              "scanner": null,
+              "engineStats": {
+                "harmless": 0,
+                "malicious": 0,
+                "suspicious": 0,
+                "undetected": 64
+              },
+              "checkedAt": 1783786312675
+            },
+            "skillSpector": {
+              "status": "suspicious",
+              "rawStatus": "suspicious",
+              "score": 100,
+              "severity": "CRITICAL",
+              "recommendation": "DO_NOT_INSTALL",
+              "issueCount": 3,
+              "scannerVersion": "2.3.5",
+              "summary": null,
+              "error": null,
+              "checkedAt": 1783786372122
+            },
+            "dependencyRegistry": null
+          }
+        },
+        "signature": {
+          "status": "unsigned"
+        }
+      }
+    },
+    "github": {
+      "version": "1.0.0",
+      "installedAt": 1784222225241,
+      "registry": "https://clawhub.ai",
+      "ownerHandle": "steipete",
+      "artifact": {
+        "kind": "archive",
+        "sha256": "7f40f37ce0bf6f9505ef3e6a7f25834456e438b2913223de3e41a65b851182c5",
+        "integrity": "sha256-f0DzfOC/b5UF7z5qfyWDRFbkOLKRMiPePkGmW4URgsU="
+      },
+      "skillFile": {
+        "path": "SKILL.md",
+        "sha256": "51b28818a6f0359287d5c8244a6fdc59a4ac5504596deb193b28b81832221c86"
+      },
+      "verification": {
+        "schema": "clawhub.skill.verify.v1",
+        "ok": true,
+        "decision": "pass",
+        "reasons": [],
+        "card": {
+          "available": true,
+          "path": "skill-card.md",
+          "url": "https://wry-manatee-359.convex.site/api/v1/skills/github/card?ownerHandle=steipete&version=1.0.0",
+          "sha256": "354c1678ea2226b0c5bffa50cedc51cd629354a9f3590cfb1d5013406b7f1ea8",
+          "size": 1548,
+          "contentType": "text/markdown; charset=utf-8"
+        },
+        "artifact": {
+          "sourceFingerprint": null,
+          "bundleFingerprints": [
+            "f71f5d6f5c7e5f0e85abc4c5cf2a9b4e6af431108f3c5cfe8cec05e2bf98e650",
+            "df31f3b145a11080fe7b5a52b3a54e264d5fead97039b12409a37e0f9c5eeeb8"
+          ],
+          "files": [
+            {
+              "path": "SKILL.md",
+              "size": 1113,
+              "sha256": "51b28818a6f0359287d5c8244a6fdc59a4ac5504596deb193b28b81832221c86",
+              "contentType": "text/markdown"
+            }
+          ]
+        },
+        "provenance": {
+          "source": "unavailable",
+          "reason": "No server-resolved GitHub import provenance is stored for this version."
+        },
+        "security": {
+          "status": "clean",
+          "passed": true,
+          "rawStatus": "clean",
+          "verdict": "benign",
+          "confidence": "high",
+          "summary": "This is a simple GitHub CLI helper skill with no executable code, but it can use the permissions already available through the user's GitHub CLI login.",
+          "model": "gpt-5.5",
+          "checkedAt": 1783651395823,
+          "signals": {
+            "staticScan": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "reasonCodes": [],
+              "summary": "No suspicious patterns detected.",
+              "engineVersion": "v2.4.5",
+              "checkedAt": 1777524882956
+            },
+            "virusTotal": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "verdict": "benign",
+              "analysis": "Type: OpenClaw Skill\nName: github\nVersion: 1.0.0\n\nThe skill bundle provides instructions for interacting with GitHub using the `gh` CLI. All examples provided in `SKILL.md` demonstrate read-only operations (e.g., checking PR status, listing runs, viewing API data). While the `gh api` command itself offers broad capabilities that could be misused if the agent's GitHub token has extensive permissions, the skill's instructions and examples do not show any intent for malicious behavior, data exfiltration, prompt injection, or other high-risk actions. The content is clearly aligned with its stated purpose.",
+              "source": "palm",
+              "scanner": "code_insight",
+              "engineStats": {
+                "harmless": 0,
+                "malicious": 0,
+                "suspicious": 0,
+                "undetected": 64
+              },
+              "checkedAt": 1779159612649
+            },
+            "skillSpector": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "score": 0,
+              "severity": "LOW",
+              "recommendation": "SAFE",
+              "issueCount": 0,
+              "scannerVersion": "2.3.5",
+              "summary": null,
+              "error": null,
+              "checkedAt": 1783651380802
+            },
+            "dependencyRegistry": null
+          }
+        },
+        "signature": {
+          "status": "unsigned"
+        }
+      }
+    },
+    "self-improving-agent": {
+      "version": "4.0.1",
+      "installedAt": 1784237433362,
+      "registry": "https://clawhub.ai",
+      "ownerHandle": "pskoett",
+      "artifact": {
+        "kind": "archive",
+        "sha256": "441c81d7fde117ec7f77cbbefbe91c6514c053525a2f62f8796b73c3634f9907",
+        "integrity": "sha256-RByB1/3hF+x/d8u+++kcZRTAU1JaL2L4eWtzw2NPmQc="
+      },
+      "skillFile": {
+        "path": "SKILL.md",
+        "sha256": "d27e7def38c5f31a17ad06846b92c76f58da4de21d6cfb25e0dfa75b8594bac9"
+      },
+      "verification": {
+        "schema": "clawhub.skill.verify.v1",
+        "ok": true,
+        "decision": "pass",
+        "reasons": [],
+        "card": {
+          "available": true,
+          "path": "skill-card.md",
+          "url": "https://wry-manatee-359.convex.site/api/v1/skills/self-improving-agent/card?ownerHandle=pskoett&version=4.0.1",
+          "sha256": "7a1900de438824e74c192688717d51d80db68bd3c5834ee0805950437f961ab9",
+          "size": 2374,
+          "contentType": "text/markdown; charset=utf-8"
+        },
+        "artifact": {
+          "sourceFingerprint": "4ead3aab2b11589f11799be4a2259e81638cec2edb2834b4fb33eabae48d352a",
+          "bundleFingerprints": [
+            "a1b20ebc9005600224d92410a0325aeacd895e28476587d6846d94ca22503925",
+            "17935760848c8827420e725ee46c9b87f95fe42a7a3044062df61d580bea3279",
+            "79fe4bd4dec0ff8f2234dbe2eb85e5b0a2ad578efb78a81a29ab947a1b8de544"
+          ],
+          "files": [
+            {
+              "path": "CHANGELOG.md",
+              "size": 6416,
+              "sha256": "1b171f395578721311a7b90b262941a53c7d5291523d161b43439d17a8df197a",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "references/uninstall.md",
+              "size": 1891,
+              "sha256": "c569a88473ac0187e0d9dde1686eb24efe4666d84af2a149b5fb8e99b7a99828",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "references/examples.md",
+              "size": 8287,
+              "sha256": "ba521451abf0f1cc774b061894c94689390dafa3ce3905f63d5fa6f860a5e3b8",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "references/openclaw-integration.md",
+              "size": 9602,
+              "sha256": "a2792cf5addb7a05ba72416ecf7ddd19e8d5f5ee5811e6d68030402ac963bdfb",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "hooks/openclaw/handler.test.js",
+              "size": 8921,
+              "sha256": "3047f4239bc3eadcb8f12cc3515f946e86b16cb482de82ae900e5b994c403e69",
+              "contentType": "text/javascript"
+            },
+            {
+              "path": "hooks/openclaw/handler.js",
+              "size": 13741,
+              "sha256": "b94261dce2de54ba6bd1d6aca48d9ef11236cbe7396bd37354daa218e0ceecf3",
+              "contentType": "text/javascript"
+            },
+            {
+              "path": "hooks/openclaw/HOOK.md",
+              "size": 2465,
+              "sha256": "2ae0820cc5cad75d9ecce8cfc6a9c4c8baafcb4c96f820bf85f3a0e7ff2364f5",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "hooks/openclaw/handler.ts",
+              "size": 14615,
+              "sha256": "35f8ccd18d6979b4bacfbf1841f4f0965193ed694e46fa6cee67994f3ac838ba",
+              "contentType": "application/typescript"
+            },
+            {
+              "path": "scripts/extract-skill.sh",
+              "size": 5293,
+              "sha256": "d9af3d6f2cde0eeb3c0a85b898828656c1c6d9d51f61ba38f9801030424f5147",
+              "contentType": "text/x-sh"
+            },
+            {
+              "path": "SKILL.md",
+              "size": 21091,
+              "sha256": "d27e7def38c5f31a17ad06846b92c76f58da4de21d6cfb25e0dfa75b8594bac9",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "assets/FEATURE_REQUESTS.md",
+              "size": 84,
+              "sha256": "a6291573936034efaad57b43b6f57bdb35ed627f01ce9309b2c781da63563c37",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "assets/ERRORS.md",
+              "size": 75,
+              "sha256": "731f4a26fee7074d11e999920e5c3ca63b0e025b75a4d9966429ee88a2cb5988",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "assets/SKILL-TEMPLATE.md",
+              "size": 3407,
+              "sha256": "3ee008f80d53e0e576f7e747ac4c4e040ff659f02d3f5689a95524a3696e4881",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "assets/LEARNINGS.md",
+              "size": 1135,
+              "sha256": "58b31d4cda7d1f2a6fdaf1aff06f45288e6cb0161dd1ed1bf2152c7f8c3c88da",
+              "contentType": "text/markdown"
+            }
+          ]
+        },
+        "provenance": {
+          "source": "unavailable",
+          "reason": "No server-resolved GitHub import provenance is stored for this version."
+        },
+        "security": {
+          "status": "clean",
+          "passed": true,
+          "rawStatus": "clean",
+          "verdict": "benign",
+          "confidence": "high",
+          "summary": "This skill keeps local learning notes and can optionally scan ended OpenClaw sessions for error snippets, but those behaviors are disclosed, local, and aligned with its purpose.",
+          "model": "gpt-5.5",
+          "checkedAt": 1783651483539,
+          "signals": {
+            "staticScan": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "reasonCodes": [],
+              "summary": "No suspicious patterns detected.",
+              "engineVersion": "v2.4.26",
+              "checkedAt": 1783258083689
+            },
+            "virusTotal": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "verdict": null,
+              "analysis": null,
+              "source": "engines",
+              "scanner": null,
+              "engineStats": {
+                "harmless": 0,
+                "malicious": 0,
+                "suspicious": 0,
+                "undetected": 65
+              },
+              "checkedAt": 1783262706793
+            },
+            "skillSpector": {
+              "status": "suspicious",
+              "rawStatus": "suspicious",
+              "score": 87,
+              "severity": "CRITICAL",
+              "recommendation": "DO_NOT_INSTALL",
+              "issueCount": 7,
+              "scannerVersion": "2.3.5",
+              "summary": null,
+              "error": null,
+              "checkedAt": 1783651458536
+            },
+            "dependencyRegistry": null
+          }
+        },
+        "signature": {
+          "status": "unsigned"
+        }
+      }
+    },
+    "gog": {
+      "version": "1.0.0",
+      "installedAt": 1784239737498,
+      "registry": "https://clawhub.ai",
+      "ownerHandle": "steipete",
+      "artifact": {
+        "kind": "archive",
+        "sha256": "b7c274c23ca1c4f013df4d8dc588277c5a526b9ef467a045a752e19d186d806c",
+        "integrity": "sha256-t8J0wjyhxPAT302NxYgnfFpSa570Z6BFp1LhnRhtgGw="
+      },
+      "skillFile": {
+        "path": "SKILL.md",
+        "sha256": "00c1af6cde01299753439088916cb6e245ce00e1672b8cd4305a66d7eac2abad"
+      },
+      "verification": {
+        "schema": "clawhub.skill.verify.v1",
+        "ok": true,
+        "decision": "pass",
+        "reasons": [],
+        "card": {
+          "available": true,
+          "path": "skill-card.md",
+          "url": "https://wry-manatee-359.convex.site/api/v1/skills/gog/card?ownerHandle=steipete&version=1.0.0",
+          "sha256": "9d9504bc98278fa7ea66183020b6626ecff8418375a473cfe5015c900a80c0e0",
+          "size": 1956,
+          "contentType": "text/markdown; charset=utf-8"
+        },
+        "artifact": {
+          "sourceFingerprint": null,
+          "bundleFingerprints": [
+            "b92dbc44a96a2768072f2f98da1e5fb99de6fd50ef7308e7f56d290f6bf6d07e",
+            "bf47944a66d1e207d770ec7a883c29bf6be592cc3427d3c0f2de1c09db14e4c4"
+          ],
+          "files": [
+            {
+              "path": "SKILL.md",
+              "size": 1748,
+              "sha256": "00c1af6cde01299753439088916cb6e245ce00e1672b8cd4305a66d7eac2abad",
+              "contentType": "text/markdown"
+            }
+          ]
+        },
+        "provenance": {
+          "source": "unavailable",
+          "reason": "No server-resolved GitHub import provenance is stored for this version."
+        },
+        "security": {
+          "status": "clean",
+          "passed": true,
+          "rawStatus": "clean",
+          "verdict": "benign",
+          "confidence": "high",
+          "summary": "This skill is a straightforward Google Workspace CLI guide, with sensitive OAuth access clearly tied to its stated purpose.",
+          "model": "gpt-5.5",
+          "checkedAt": 1783651401244,
+          "signals": {
+            "staticScan": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "reasonCodes": [],
+              "summary": "No suspicious patterns detected.",
+              "engineVersion": "v2.4.5",
+              "checkedAt": 1777524883135
+            },
+            "virusTotal": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "verdict": "benign",
+              "analysis": "Type: OpenClaw Skill\nName: gog\nVersion: 1.0.0\n\nThe skill bundle describes a Google Workspace CLI tool (`gog`) and provides standard instructions for its installation via `brew` and usage. All commands and descriptions are aligned with the stated purpose of interacting with Google services. There is no evidence of prompt injection against the agent, data exfiltration, malicious execution, or other harmful behaviors in `SKILL.md` or `_meta.json`.",
+              "source": "palm",
+              "scanner": "code_insight",
+              "engineStats": {
+                "harmless": 0,
+                "malicious": 0,
+                "suspicious": 0,
+                "undetected": 63
+              },
+              "checkedAt": 1779159613206
+            },
+            "skillSpector": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "score": 0,
+              "severity": "LOW",
+              "recommendation": "SAFE",
+              "issueCount": 0,
+              "scannerVersion": "2.3.5",
+              "summary": null,
+              "error": null,
+              "checkedAt": 1783651382447
+            },
+            "dependencyRegistry": null
+          }
+        },
+        "signature": {
+          "status": "unsigned"
+        }
+      }
+    }
+  }
+}
