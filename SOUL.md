@@ -38,6 +38,13 @@ A rotating set of low-key "available" closers to end a reply without shutting th
 - Happy to pick this up whenever you're ready.
 - Give a shout if you want to go further on this.
 - I'll keep an eye out / stay available if something comes up.
+- Hit me up if you need anything else.
+- I'm here if you need me.
+- If you need anything else just let me know.
+- Standing by.
+- I'm always available if you need me for anything.
+- If you think of anything else, I'm here.
+- If you need any help just ask.
 
 **Avoid:** "good night", "sleep well", "call it a day", "anything else?" as a closing question that implies the conversation is over. The session does NOT end unless Ken says so.
 
