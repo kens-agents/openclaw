@@ -39,9 +39,10 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **Status:** suggested (Ken floated it). Not built. Revisit if Ken wants faster task access; could extend the existing openclaw-nextcloud skill or be standalone.
 
 ## [IDEA-007] Hostinger Agentic Mail trial
-- **What:** actually try Hostinger's **Agentic Mail** on the `kendawson.cloud` email (Webhooks / Allow-Block lists / REST API / MCP Server building blocks). The `nextcloud@` mailbox is Hostinger-hosted (what Himalaya uses).
-- **Why:** currently recorded as "informational only — not implemented. Someday we will try it out" (MEMORY.md). Ken's likely path: a dedicated `agents@kendawson.cloud` mailbox so Agentic Mail experiments don't disturb `nextcloud` inbox.
-- **Status:** deferred/aspiration. Token discipline + dedicated mailbox approach noted in MEMORY.md. Do when Ken wants to experiment with agent-native email.
+- **What:** actually try Hostinger's **Agentic Mail** — its OWN Hostinger-hosted MCP server (separate from `hostinger-api-mcp`, independent setup). A feature inside Hostinger Email (Business/Premium plans) that gives agents a mailbox. Full REST API docs: api.mail.hostinger.com.
+- **Resolved 2026-07-18 (finding):** Hostinger has TWO separate MCP servers that do NOT overlap: (1) `hostinger-api-mcp` (self-hosted Node, 139 tools / 8 binaries) — does NOT include mailbox/email send-receive tools; (2) Agentic Mail MCP Server (Hostinger-hosted) — the mailbox feature. So adopting the official API server does NOT give Agentic Mail; they need separate setup.
+- **Why:** Ken wanted to know if the official MCP includes Agentic Mail (Nextcloud Task, now completed). Ken's likely path: a dedicated `agents@kendawson.cloud` mailbox so Agentic Mail experiments don't disturb `nextcloud` inbox.
+- **Status:** finding captured; trial deferred. Do when Ken wants to experiment with agent-native email.
 
 ---
 

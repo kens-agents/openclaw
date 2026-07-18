@@ -31,9 +31,12 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - Test retrieval any time with: `pass show test/secret`.
 - Confirm before sending, deleting, or moving many messages (per Himalaya skill safety + above cap).
 
-## Agentic Mail (Hostinger) — WILL INVESTIGATE FURTHER
+## Agentic Mail (Hostinger) — RESOLVED 2026-07-18
 
-- Hostinger offers **Agentic Mail** on the `kendawson.cloud` email (hPanel → Emails → domain → Agentic mail). The `nextcloud@kendawson.cloud` mailbox is Hostinger-hosted, which is what Himalaya connects to.
+- **Two separate Hostinger MCP servers (no overlap, independent setup):**
+  1. **`hostinger-api-mcp`** (self-hosted, Node) — 139 tools / 8 binaries. Does NOT include any mailbox/email send-receive tools.
+  2. **Agentic Mail MCP Server** (Hostinger-hosted) — a feature inside Hostinger Email (Business/Premium plans) that gives agents a mailbox. Full REST API docs: **api.mail.hostinger.com**.
+- So Agentic Mail is its OWN server, NOT part of `hostinger-api-mcp`. The `nextcloud@kendawson.cloud` mailbox is Hostinger-hosted (what Himalaya connects to).
 - Four building blocks: **Webhooks** (real-time `message.received` push, Bearer-token auth), **Allow/Block lists** (per-mailbox outbound send-control), **REST API** (full SMTP/IMAP CRUD + webhook mgmt), **MCP Server** (native agent integration — most interesting; no custom code needed).
 - Status: **informational only — not implemented.** Someday we will try it out. No tokens created, nothing changed.
 - Ken's likely approach: create a dedicated mailbox (e.g. `agents@kendawson.cloud`) so Agentic Mail experiments don't disturb the `nextcloud` inbox.
