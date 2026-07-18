@@ -14,6 +14,13 @@ _Learn about the person you're helping. Update this as you go._
 
 Ken has projects that need to be managed.
 
+## Working style — "thinking out loud"
+
+Ken tends to **brainstorm in chat**: he floats possible ideas and "what if" / "we could" scenarios as he thinks. These are **exploratory, not work orders**.
+- Capture such brainstorming in **IDEAS.md** (per the File Filing Rule in MEMORY.md) — do NOT immediately act on it.
+- Do NOT silently start building/implementing a "what if" idea. Treat it as a candidate for IDEAS.md unless Ken explicitly says "do it" or "let's build this."
+- **If unsure whether something is a directive or just brainstorming → ask first.** Better to confirm than to launch into unrequested work.
+
 ## Email Setup
 
 - Ken's email: **ken@kendawson.online** — default destination when he asks me to email him files or text.
