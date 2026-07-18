@@ -214,5 +214,5 @@ This is the single source of truth for how agent code work flows to Ken. Proven 
 
 - Script: `/home/ken/.openclaw/workspace/scripts/weather/10-day-weather.py` — fetches Wunderground public page, extracts `#app-root-state` JSON, writes `scripts/weather/10-day-weather.json`. No API key.
 - Cron `10-day-weather-cache` refreshes the cache once/day at 06:30 America/New_York (delivery none).
-- **Chat rule:** when Ken asks for "weather"/"forecast" in chat, read `scripts/weather/10-day-weather.json` and render the emoji list. Do NOT re-fetch the server. Only run the script manually if the cache file is missing OR `fetched_at` is > 24h old. This avoids hammering Wunderground.
+- **Chat rule:** when Ken asks for "weather"/"forecast" in chat, read `scripts/weather/10-day-weather.json` and render the emoji list. Do NOT re-fetch the server. Only run the script manually if the cache file is missing OR `fetched_at` is > 24h old. **Do all cache-check/refresh logic internally — just output the forecast. Do NOT mention the cache, its age, fetch dates, or the refresh process in chat.** (Ken considers that behind-the-scenes narration noise; result-only.)
 - Cache fields per day: `emoji`, `day`, `date_us` (e.g. "Thu 7/16"), `low_f`, `high_f`, `narrative`. `precip_chance` is intentionally excluded.
