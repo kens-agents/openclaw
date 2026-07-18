@@ -164,3 +164,35 @@ When an external LLM proposes an OpenClaw config change (keys, values, JSON shap
 - Recurrence-Count: 1
 - First-Seen: 2026-07-18
 - Last-Seen: 2026-07-18
+
+## [LRN-20260718-003] best_practice
+
+**Logged**: 2026-07-18T16:23:00-04:00
+**Priority**: medium
+**Status**: pending
+**Area**: memory-hygiene
+
+### Summary
+Forward-looking / theoretical ideas with NO solid implementation plan belong in **IDEAS.md**, NOT in the system docs (MEMORY.md / TOOLS.md). The system docs are for settled, verified truth (standing rules + how-tos). IDEAS.md is the parking lot for "someday" / speculative / no-concrete-next-step items.
+
+### Details
+Ken stated the rule explicitly after we moved future ideas into IDEAS.md: "forward looking future ideas or theoretical discussion with no solid implementation plan go in IDEAS.md. Not the system docs." This resolves a recurring ambiguity — speculative content was leaking toward MEMORY.md. The filing model (per MEMORY.md "File Filing Rule"):
+- MEMORY.md = verified standing rules/facts only
+- TOOLS.md = environment how-tos/gotchas only
+- IDEAS.md = forward-looking / theoretical / no-plan-yet ideas
+- memory/YYYY-MM-DD.md = daily timeline
+
+Rule of thumb: if an idea has no concrete next-step / owner / deadline, it goes in IDEAS.md. Don't let speculation dilute the system docs.
+
+### Suggested Action
+When capturing a forward idea, ask: "is there a solid plan to act on this now?" If no → IDEAS.md. If yes (verified rule/working procedure) → MEMORY.md or TOOLS.md. Periodic scans of memory/*.md should surface candidates INTO IDEAS.md (see scripts/memory/promote_scan.py + the memory-promote-scan cron).
+
+### Metadata
+- Source: user_feedback
+- Related Files: MEMORY.md (File Filing Rule), IDEAS.md, .learnings/ERRORS.md
+- Tags: memory-hygiene, filing, ideas, speculation
+- See Also: ERR-20260718-002 (misstated hook state), promote_scan.py
+- Pattern-Key: memory.filing-ideas-vs-systemdocs
+- Recurrence-Count: 1
+- First-Seen: 2026-07-18
+- Last-Seen: 2026-07-18

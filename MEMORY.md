@@ -2,6 +2,13 @@
 
 Permanent rules and standing constraints. Not a diary — only durable "always/never" guidance goes here.
 
+## File Filing Rule — where does a note belong?
+- **MEMORY.md** = durable, *verified* standing rules + facts (how things work, always/never). No speculation.
+- **TOOLS.md** = environment-specific how-tos + gotchas (shell, Nextcloud, git, etc.). No speculation.
+- **IDEAS.md** = forward-looking / theoretical / "someday" ideas with **no solid implementation plan yet**. Park them here, not in the system docs.
+- **memory/YYYY-MM-DD.md** = daily timeline logs (what happened when).
+- **Rule of thumb:** if an idea has no concrete next-step / owner / deadline, it goes in **IDEAS.md**, NOT MEMORY.md/TOOLS.md. Don't let speculative or theoretical discussion leak into the system docs — those are for settled truth.
+
 ## Self-Improvement Hook — ACTIVE (set up 2026-07-16)
 - The **self-improving-agent** hook IS installed and enabled: `/home/ken/.openclaw/hooks/self-improvement/` (handler.js + HOOK.md, dated Jul 16). It is wired into `/home/ken/.openclaw/openclaw.json` under `hooks.enabled: true` + `hooks.load.extraDirs: ['~/.openclaw/hooks']`.
 - It fires on `agent:bootstrap` (inject reminder + pending-triage note when auto-detected errors await) and on `command:new`/`command:reset` (sweeps the ended session transcript for error patterns into `.learnings/ERRORS.md`).
