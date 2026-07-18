@@ -24,9 +24,10 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **Status:** not recommended yet — auto-editing standing rules is risky. Keep human-in-loop until trust is earned.
 
 ## [IDEA-004] Hostinger official MCP server adoption
-- **What:** replace the custom 3-tool read-only Hostinger server with Hostinger's official `api-mcp-server` (hundreds of functions). Token discipline carries over (source from `pass`, never in openclaw.json).
-- **Why:** stop hand-rolling functions; get full domain/hosting/VPS/DNS coverage out of the box.
-- **Status:** planned (decided 2026-07-17). Do when we next touch Hostinger MCP work. The custom server stays as-is, deprecated, not expanded.
+- **What:** set up Hostinger's official **`hostinger-api-mcp`** (self-hosted Node, 139 tools / 8 binaries) to give agents access to Ken's Hostinger account — domains, hosting, VPS, DNS, websites. Use it INSTEAD of rolling our own per-function tools (our custom 3-tool read-only server is deprecated, done-for-now).
+- **Sequencing (Ken's takeaway 2026-07-18):** this is the FIRST Hostinger MCP step. Adopt `hostinger-api-mcp` before anything else Hostinger-MCP. It does NOT include Agentic Mail (separate server — see IDEA-007).
+- **Token discipline:** source `HOSTINGER_API_TOKEN` from `pass show hostinger-api-token`; never hardcode in openclaw.json.
+- **Status:** planned (decided 2026-07-17/18). NO planned date or task yet. Do when we next touch Hostinger MCP work. Custom server stays as-is, not expanded.
 
 ## [IDEA-005] SOLACE Network (long-term north-star)
 - **What:** Ken's long-term vision — build his own OS + networking protocol under the SOLACE Network umbrella. Already a card on the Deck `Projects` board (Long Term stack).
@@ -41,8 +42,9 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 ## [IDEA-007] Hostinger Agentic Mail trial
 - **What:** actually try Hostinger's **Agentic Mail** — its OWN Hostinger-hosted MCP server (separate from `hostinger-api-mcp`, independent setup). A feature inside Hostinger Email (Business/Premium plans) that gives agents a mailbox. Full REST API docs: api.mail.hostinger.com.
 - **Resolved 2026-07-18 (finding):** Hostinger has TWO separate MCP servers that do NOT overlap: (1) `hostinger-api-mcp` (self-hosted Node, 139 tools / 8 binaries) — does NOT include mailbox/email send-receive tools; (2) Agentic Mail MCP Server (Hostinger-hosted) — the mailbox feature. So adopting the official API server does NOT give Agentic Mail; they need separate setup.
-- **Why:** Ken wanted to know if the official MCP includes Agentic Mail (Nextcloud Task, now completed). Ken's likely path: a dedicated `agents@kendawson.cloud` mailbox so Agentic Mail experiments don't disturb `nextcloud` inbox.
-- **Status:** finding captured; trial deferred. Do when Ken wants to experiment with agent-native email.
+- **Sequencing (Ken's takeaway 2026-07-18):** Agentic Mail is the LATER step, AFTER `hostinger-api-mcp` is set up. Test it on a SEPARATE mailbox (e.g. `agents@kendawson.cloud`) so experiments don't disturb the `nextcloud@` inbox the agent currently shares with the Nextcloud server.
+- **Why:** Ken wanted to know if the official MCP includes Agentic Mail (Nextcloud Task, now completed). 
+- **Status:** deferred/aspiration. NO planned date or task yet. Do when Ken wants to experiment with agent-native email.
 
 ---
 
