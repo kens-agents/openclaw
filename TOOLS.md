@@ -72,3 +72,18 @@ Add whatever helps you do your job. This is your cheat sheet.
 ## Related
 
 - [Agent workspace](/concepts/agent-workspace)
+
+## Git / GitHub
+
+### Pushing to `kens-agents` repos (email privacy restriction)
+- GitHub rejects pushes to `kens-agents` with: `push declined due to email privacy restrictions`. Cause: the commit **author OR committer** email isn't a verified email on the `kens-agents` account (e.g. local git uses `kendawson@proton.me`, but `kens-agents` has **no public email**). GitHub checks BOTH author and committer.
+- **Fix:** re-author the commit with the `kens-agents` GitHub **noreply** address: `94186770+kens-agents@users.noreply.github.com` (format: `<user_id>+<login>@users.noreply.github.com`; get id via `gh api /user --jq '.id'`).
+  ```bash
+  NOREPLY="94186770+kens-agents@users.noreply.github.com"
+  GIT_AUTHOR_NAME="Ken's Agents" GIT_AUTHOR_EMAIL="$NOREPLY" \
+  GIT_COMMITTER_NAME="Ken's Agents" GIT_COMMITTER_EMAIL="$NOREPLY" \
+  git commit --amend --no-edit
+  git push origin master
+  ```
+- **Gotcha:** `git commit --amend --reset-author --author=...` FAILS (`options cannot be used together`). Use the `GIT_AUTHOR_*` / `GIT_COMMITTER_*` env-vars instead — that sets both author AND committer. The committer is the one that usually trips the restriction.
+- **Better:** set this as the default git identity for the workspace so future commits don't need amending: `git config user.email "$NOREPLY"` (optional — only if you want it persistent).
