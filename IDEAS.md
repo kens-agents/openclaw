@@ -46,6 +46,11 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **Why:** Ken wanted to know if the official MCP includes Agentic Mail (Nextcloud Task, now completed). 
 - **Status:** deferred/aspiration. NO planned date or task yet. Do when Ken wants to experiment with agent-native email.
 
+## [IDEA-008] Extend git auto-deploy to other Hostinger sites
+- **What:** the `jesusprayer.net` site already auto-deploys from its GitHub repo to Hostinger (git auto-deploy) — no manual FTP/SFTP. Ken noted he *could* wire his other Hostinger-hosted sites the same way but hasn't yet; finds it convenient.
+- **Why:** fits Ken's deploy philosophy (GitHub = source of truth, site = deploy target). Auto-deploy makes the flow auditable and removes the manual/out-of-band FTP step (which risks clobbering, per the jp exception logic).
+- **Status:** brainstorm/aspiration. NO planned date or task yet. Note: jp is the working example already in MEMORY.md (Deployment exception). If adopted, manual FTP deploy (e.g. the `todo` site's current flow) could be retired in favor of git auto-deploy.
+
 ---
 
 *(Add new ideas above this line. Keep entries short — what / why / status.)*
