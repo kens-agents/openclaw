@@ -6,7 +6,10 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - **MEMORY.md** = durable, *verified* standing rules + facts (how things work, always/never). No speculation.
 - **TOOLS.md** = environment-specific how-tos + gotchas (shell, Nextcloud, git, etc.). No speculation.
 - **IDEAS.md** = forward-looking / theoretical / "someday" ideas with **no solid implementation plan yet**. Park them here, not in the system docs.
-- **IDEAS.md pruning:** occasionally (when Ken says "sort through IDEAS.md" or similar) review entries and **prune** ones that became irrelevant, abandoned, deprecated, or already-promoted-to-MEMORY.md. Don't let it grow into a graveyard — stale ideas get removed or marked `[deprecated]`. This is a manual, on-request task, not automated.
+- **Nextcloud Tasks** = decisions about ideas that become **actionable tasks** (a decided "we'll do X" moves from IDEAS.md → a Nextcloud Task). Short-term, trackable to-dos live here.
+- **Nextcloud Deck → Projects board → Idea Hopper** = longer-term tasks that grow into **real projects**. When a Task is clearly a project (not a one-off), it becomes a Deck card on the Projects board's **Idea Hopper** stack (capture new ideas, don't start them). Per-project boards track the actual work (see Nextcloud Deck conventions below).
+- **Flow:** undecided discussion → IDEAS.md → decision/actionable → Nextcloud Tasks → if it becomes a project → Deck (Idea Hopper) → per-project board. Confirm before any destructive/public Nextcloud op (per Nextcloud section).
+- **IDEAS.md pruning:** occasionally (when Ken says "sort through IDEAS.md" or similar) review entries and **prune** ones that became irrelevant, abandoned, deprecated, or already-promoted-to-MEMORY.md / moved to Tasks/Deck. Don't let it grow into a graveyard — stale ideas get removed or marked `[deprecated]`. This is a manual, on-request task, not automated.
 - **memory/YYYY-MM-DD.md** = daily timeline logs (what happened when).
 - **Rule of thumb:** if an idea has no concrete next-step / owner / deadline, it goes in **IDEAS.md**, NOT MEMORY.md/TOOLS.md. Don't let speculative or theoretical discussion leak into the system docs — those are for settled truth.
 
