@@ -87,3 +87,9 @@ Add whatever helps you do your job. This is your cheat sheet.
   ```
 - **Gotcha:** `git commit --amend --reset-author --author=...` FAILS (`options cannot be used together`). Use the `GIT_AUTHOR_*` / `GIT_COMMITTER_*` env-vars instead — that sets both author AND committer. The committer is the one that usually trips the restriction.
 - **Better:** set this as the default git identity for the workspace so future commits don't need amending: `git config user.email "$NOREPLY"` (optional — only if you want it persistent).
+
+### RESOLVED (2026-07-18): workspace git identity is now permanent
+- The workspace `~/.openclaw/workspace` git identity is set to the noreply address permanently:
+  - `user.name = "Ken's Agents"`, `user.email = "94186770+kens-agents@users.noreply.github.com"`
+- So **future pushes just work** — no per-commit amending needed. The amend/env-var dance above is only for OTHER repos (e.g. `~/Agents/<project>` clones) that still have a stale/personal git email.
+- **Account context:** `kens-agents` primary email is `agents@kendawson.online` (verified), proton is backup. "Keep my email private" is LEFT ON intentionally — GitHub uses the noreply for web ops, and we use noreply in CLI git too, so the real email never lands in commit history. Do NOT uncheck email privacy (would leak `agents@kendawson.online` into commits).
