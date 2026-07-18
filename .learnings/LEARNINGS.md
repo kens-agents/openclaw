@@ -89,3 +89,32 @@ When a token-authenticated API returns 403 with a Cloudflare error body (ray_id,
 - First-Seen: 2026-07-17
 - Last-Seen: 2026-07-17
 ---
+
+## [LRN-20260718-001] best_practice
+
+**Logged**: 2026-07-18T00:14:00-04:00
+**Priority**: high
+**Status**: pending
+**Area**: config / verification
+
+### Summary
+Advice from external LLMs (e.g. Brave Leo) about OpenClaw config keys/values must be verified against OpenClaw source/docs before applying — it can be partially wrong.
+
+### Details
+Tonight Leo gave two pieces of config guidance that were each partially incorrect:
+- **MCP `env` name:** Leo's `openclaw.json` snippet used `HOSTINGER_API_TOKEN`, but the handler expected `API_TOKEN`. The real fix was to source the token from `pass` (not hardcode it). Leo's shape was conceptually right but the var name didn't match our handler.
+- **Browser SSRF policy:** Leo claimed "localhost is allowed by default in a standard local setup" and said to add `allowedHostnames` under `browser.ssrfPolicy`. The "allowed by default" claim was FALSE (we were blocked). But `allowedHostnames` WAS a valid key — OpenClaw's `isExplicitlyAllowedBrowserHostname` also accepts `hostnameAllowlist`. The correct fix was adding `browser.ssrfPolicy.allowedHostnames: ["localhost","127.0.0.1","[::1]"]` (loopback-only, NOT `dangerouslyAllowPrivateNetwork: true`).
+We confirmed the real behavior by grepping OpenClaw's dist source (`chrome-CaKYpTuB.js`, `config-7Qvwnxzb.js`, `cdp.helpers-*.js`) rather than trusting Leo.
+
+### Suggested Action
+When an external LLM proposes an OpenClaw config change (keys, values, JSON shape), verify the exact key path + accepted values against OpenClaw source/docs FIRST. Treat such advice as a hint, not ground truth. Prefer the narrowest safe option (e.g. loopback allowlist over broad private-network opt-in).
+
+### Metadata
+- Source: user_feedback + error (Leo advice wrong; verified via source)
+- Related Files: MEMORY.md (browser.ssrfPolicy, dev server port 1337)
+- Tags: openclaw, config, verification, external-llm, ssrf, mcp
+- See Also: ERR-style lessons on guessing config
+- Pattern-Key: config.verify-external-llm-advice
+- Recurrence-Count: 1
+- First-Seen: 2026-07-18
+- Last-Seen: 2026-07-18

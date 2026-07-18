@@ -35,11 +35,12 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - **Code + docs:** `scripts/hostinger/hostinger-domains-mcp-server.js` (the server), `package.json` (`type: module`; deps `@modelcontextprotocol/sdk` + `zod`), `scripts/hostinger/README.md` (current-code docs), `hostinger-openapi-1.8.0.json` (official API spec = source of truth). `node_modules/` excluded from USB backup.
 - Live domains (verified 2026-07-17): kendawson.cloud, freetv.today, solacenetwork.org, kendawson.online, em3k.org, jesusprayer.net (expire 2027–2028; the 7th portfolio row is kendawson.cloud's free_domain/email entry, not a separate domain).
 
-### Official Hostinger API MCP server (alternative — NOT used yet)
+### Official Hostinger API MCP server — ADOPT THIS IN THE FUTURE (supersedes the custom server)
 - Hostinger publishes an official MCP server: **https://github.com/hostinger/api-mcp-server** (`npm install -g hostinger-api-mcp`).
-- Ships scoped binaries incl. `hostinger-domains-mcp` (19 domain tools), `hostinger-hosting-mcp` (48 tools: cache, databases, cron, websites), `hostinger-dns-mcp` (8), `hostinger-vps-mcp` (62), etc. Covers the breadth we considered hand-rolling (cache, DBs, DNS zone, WHOIS, domain availability, cron).
+- Ships scoped binaries incl. `hostinger-domains-mcp` (19 domain tools), `hostinger-hosting-mcp` (48 tools: cache, databases, cron, websites), `hostinger-dns-mcp` (8), `hostinger-vps-mcp` (62), etc. **Hundreds of functions** out of the box — vs. our hand-rolled 3-tool read-only server.
 - Auth: `HOSTINGER_API_TOKEN` env (or OAuth PKCE; creds stored at `~/.config/hostinger-mcp/credentials.json`, mode 0600). `API_TOKEN` is a deprecated alias.
-- **Decision (2026-07-17):** keep our custom read-only server as-is (minimal, `pass`-based, custom labels). If we later need broader coverage (cache/DB/DNS/WHOIS/cron), prefer adopting the official `hostinger-domains-mcp` / `hostinger-hosting-mcp` rather than expanding our own. Our token-discipline (no token in `openclaw.json`) still applies if we adopt it.
+- **Decision (updated 2026-07-18):** we built some **manual tools** first, then discovered the official server exists. Rather than keep rewriting functions by hand, the forward plan is to **set up the official Hostinger MCP server** and get instant access to the full function set. Our custom read-only server is **done-for-now / deprecated in favor of the official one** — keep it as-is, don't expand it; migrate to the official server when we do Hostinger MCP work next.
+- **Token discipline still applies:** if/when we adopt the official server, our rule (no token in `openclaw.json`, source from `pass`) carries over. The official server's env-var or credentials.json auth is compatible — we just point it at `pass show hostinger-api-token`.
 
 ### Deployment exception — Jesus Prayer site (jesusprayer.net)
 - This site is **already connected to GitHub via Hostinger's Git auto-deploy**: pushing to its GitHub repo auto-publishes to `public_html`.
@@ -123,6 +124,52 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
   - **When we actually WORK on a project from the Projects board, re-check that repo's GitHub `pushed_at` and UPDATE the card's `Last updated:` line if it changed** (so the cached date stays honest). Also refresh all dates only on request or when glancing at the board.
   - Daily use = glance at Projects board; drill down into a project board to work. Code work happens in kens-agents, finishes in the project board's Needs Review column, awaits Ken's sign-off.
   - This methodology is expected to evolve; update this note as the workflow changes.
+
+## Local dev workspace (coding projects)
+
+- **Root:** `/home/ken/Agents/` — the local working directory for coding projects. It is NOT a git repo itself and lives OUTSIDE `~/.openclaw/workspace`, so it does not pollute the USB/GitHub brain backups.
+- **Structure:** each project is its own subfolder under `/home/ken/Agents/<project>/`. A subfolder may later become its own GitHub repo under the agent's `kens-agents` account.
+- **Agent may act autonomously here:** Bert can create new folders under `/home/ken/Agents/`, scaffold projects (e.g. Preact, Laravel), and build locally — this is the default place to work when Ken says "create a project", "clone this repo", "build me a site", etc.
+- **Package manager:** Ken mainly uses **npm** (not `npx` or `pnpm`) for scaffolding/installs. Prefer `npm` commands unless told otherwise.
+- **Version control:** when a project is ready to ship, `git init` inside its subfolder and push to `kens-agents/<project>` on GitHub. NEVER push to `kendawson-online` or the 4 orgs (see GitHub section). The `kens-agents/openclaw-workspace` brain repo is separate from this dev root.
+- **⚠️ Remote check before any push:** if a project folder is a *clone* of one of Ken's personal repos, its `origin` will already point at `kendawson-online` (or an org). NEVER `git push` to that `origin` — always push to a `kens-agents` remote instead (add `kens-agents` as a separate remote, or push to a `kens-agents/<project>` repo). Confirm the push target is `kens-agents` before running any push. Ken may push to his own account himself; the agent does not.
+- **Local dev server (preview) — IMPORTANT:** this machine has **Nextcloud serving on port 80**, so never bind a dev server to 80 or use Apache docroot bind-mounts (the `aserve` approach does NOT work here — collides with Nextcloud). Use a **standalone dev server on port `1337`** (avoid 8080, often in use) run from the project directory:
+  - Static site: `python3 -m http.server 1337` (from the project dir) → `http://localhost:1337`
+  - PHP: `php -S localhost:1337` (from the project dir)
+  - Run in background, give Ken the URL, stop it when done. Confirm before starting any listener, but a localhost dev server on 1337 is low-risk and within the local-build mandate.
+  - **Browser SSRF policy (verified 2026-07-18):** loopback preview URLs are NOT allowed by default. The fix is `browser.ssrfPolicy.allowedHostnames: ["localhost","127.0.0.1","[::1]"]` in openclaw.json — loopback-only, NOT `dangerouslyAllowPrivateNetwork: true`. See `.learnings/LEARNINGS.md#LRN-20260718-001`.
+
+### Project: To Do List app (`~/Agents/todo`)
+- **What it is:** a self-contained static To Do web app (Bootstrap + Bootstrap Icons + SortableJS, vanilla JS, localStorage). Cloned from `kendawson-online/todo`; agent work pushed to `kens-agents/todo`.
+- **Status (2026-07-18, verified in-browser):**
+  - Bumped deps to latest: **Bootstrap 5.3.8**, **Bootstrap Icons 1.13.1**, **SortableJS 1.15.7** (pinned — was `@latest`). Updated `lib/` files + icon fonts, `index.html` CDN links + Bootstrap SRI hashes, `lib/versions.txt` → 1.2.0-beta, `README.md`, and the `assets/todo.js` version comment. Both CDN and local-lib builds load with **0 console errors**.
+  - **Sample-data dates are now dynamic:** `loadSampleData()` in `assets/todo.js` uses `const now = new Date().toISOString();` instead of hardcoded `2024-02-01...` (6 items × created+updated). Verified all items show today's date on load. This was the first coding project completed together (Ken gave it a ⭐).
+- **Push discipline (proven 2026-07-18):** `~/Agents/todo` had `origin` = `kendawson-online/todo` AND a `kens-agents` remote. Pushed the upgrade commit to `kens-agents/todo` only; `kendawson-online` origin left untouched. This *confirming-real* instance of the remote-guard (see GitHub section) means the guard is now battle-tested, not just theoretical.
+- **⚠️ Fork stays byte-identical to source (Ken's rule, 2026-07-18):** the `kens-agents/<project>` fork must remain an EXACT copy of `kendawson-online/<project>` on `main` — **never customize fork files** (README, etc.). GitHub already shows a "Forked from kendawson-online/..." label, which is the only fork signal needed. (We tried adding a "Forked copy" note to the fork's README and Ken reverted it — extra messaging diverges the files for no benefit. Do NOT repeat.)
+- **Ken's move:** he pushes to `kendawson-online/todo` himself when ready. Agent does not.
+- **Deployed (2026-07-18, confirmed):** Ken merged the code to his own **`kendawson-online/todo`** (commit `04056b8` "Checking in new versions of the code", pushed ~04:26 UTC) and deployed it **live via FTP** to his public web server. Live at **https://kendawson.online/free/todolist/** (HTTP 200; verified serving Bootstrap 5.3.8 + SortableJS 1.15.7 — the upgraded code). Full loop proven: agent → `kens-agents/todo`, Ken → `kendawson-online/todo` + FTP → live.
+- **⚠️ FTP-deploy note:** unlike jesusprayer.net (git auto-deploy — see Hostinger Deployment exception), the todo site is deployed by Ken via **FTP** to `kendawson.online/free/todolist/`. This is a manual, out-of-band deploy; there is no git→host auto-publish link for it.
+- **Agent→Ken PR workflow (standard as of 2026-07-18):** after agent code work in `~/Agents/todo`, the preferred handoff is a **pull request** from the `kens-agents` fork into `kendawson-online/todo` (Ken reviews + merges). Mechanics (proven with test PR #1): (1) `kens-agents/todo` MUST be a real GitHub **fork** of `kendawson-online/todo` — a standalone repo with same code does NOT work; `gh pr create` fails with "No commits between..." because there's no fork graph. (2) Branch on the fork (e.g. `test/pr-mechanics`), commit, push to `kens-agents`. (3) `gh pr create --repo kendawson-online/todo --head kens-agents:<branch> --base main`. Ken merges; agent never pushes to `kendawson-online` directly. NOTE: deleting+re-forking `kens-agents/todo` requires the `delete_repo` scope on `gh` — run `gh auth refresh -h github.com -s delete_repo` first (Ken did this 2026-07-18). The 5 read-only PATs in `pass` cannot open PRs (read-only); only the `kens-agents` `gh` token (repo + delete_repo scopes) can.
+
+### Agent→Ken Code Workflow (CANONICAL — official as of 2026-07-18)
+This is the single source of truth for how agent code work flows to Ken. Proven end-to-end via the todo project (PR #1 merged 2026-07-18).
+1. **Source of truth:** Ken's `kendawson-online/<project>` repo. The `kens-agents/<project>` repo is a **fork** of it (set up once); it is NOT an independent project.
+2. **Start:** sync the fork's `main` from Ken's repo (`git pull` fork main / `gh repo sync`), then branch off it (e.g. `feat/...` or `test/...`).
+3. **Local work:** clone/use the repo under `~/Agents/<project>/`. Make changes, then **self-inspect**: run a dev server on :1337, check the browser console, verify the diff. Confirm before starting any listener.
+4. **Commit + push:** commit to the branch, push to `kens-agents/<project>` (the fork / agent account). **Never push to `kendawson-online`.** Do NOT edit fork files to add fork/attribution notices — the fork stays byte-identical to source (GitHub's "Forked from" label is sufficient; see fork discipline rule above).
+5. **Open PR:** `gh pr create --repo kendawson-online/<project> --head kens-agents:<branch> --base main`. Include a clear description + link the relevant Deck card.
+6. **Notify Ken:** post a PR comment that **`@mentions` Ken** (`@kendawson-online`). A formal "review requested" does NOT work because Ken *owns* the target repo (GitHub rejects owner-as-reviewer) — the `@mention` fires the mobile notification reliably. (Optionally add Ken as a collaborator on the fork to enable formal review requests.)
+7. **Ken reviews + merges (or closes).** Agent never merges into `kendawson-online`. Live deploy (e.g. FTP) is Ken's call.
+- **After merge:** the fork's `main` lags Ken's repo; next session syncs it before new work. No auto-deploy link exists for the todo FTP site.
+
+### Long-term aspiration: SOLACE Network
+- Ken's stated long-term vision (joked, but real signal): build his **own OS and networking protocol** under the SOLACE Network umbrella. Already tracked as a card on the Nextcloud Deck `Projects` board under the **Long Term** stack (as of 2026-07-18). Not a task yet — a north-star. Don't scaffold anything until Ken explicitly starts it; just don't be surprised when he does.
+
+### Nextcloud Deck is the AUTHORITATIVE source for project tracking
+- For any question about current project status, state, or what's being tracked, **Nextcloud Deck is the source of truth** — not MEMORY.md, not chat history, not my assumptions. When Deck and my notes disagree, Deck wins; reconcile my notes to Deck.
+- All **future** projects get tracked in Deck (the `Projects` board as index + per-project boards for real work). If a project exists or is underway, it should have a Deck presence; if it's only in my memory and not in Deck, that's a gap to close, not a parallel system.
+- MEMORY.md captures durable *rules/constraints* about how we work; Deck captures the *live state* of projects. The two are complementary, but Deck is authoritative on project reality.
+- **Sync behavior:** I reconcile my memory notes to Deck **manually, only when you ask** — I do NOT proactively poll/pull the Projects board to verify my notes. (You'll say something like "sync" or "check the board.")
 
 ## General Safety
 
