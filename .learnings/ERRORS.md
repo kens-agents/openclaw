@@ -4,6 +4,90 @@ Command failures and integration errors.
 
 ---
 
+## [ERR-20260718-002] agent_knowledge / misstated hook state
+
+**Logged**: 2026-07-18T15:18:00-04:00
+**Priority**: low
+**Status**: resolved
+**Area**: config
+
+### Summary
+Agent incorrectly told Ken the self-improving-agent hook was "not enabled" — it IS installed and active (set up 2026-07-16). The agent had simply forgotten it existed.
+
+### Error
+Verbal claim: "That hook is not currently enabled (we've never set it up)." — factually wrong.
+
+### Context
+- Hook dir `/home/ken/.openclaw/hooks/self-improvement/` exists (handler.js, HOOK.md, dated Jul 16 17:43).
+- openclaw.json (`/home/ken/.openclaw/openclaw.json`, NOT the workspace one) has `hooks.enabled: true` + `hooks.load.extraDirs: ['~/.openclaw/hooks']`.
+- Note: the workspace `openclaw.json` does not exist; runtime config is at `/home/ken/.openclaw/openclaw.json` (excluded from backups by design).
+
+### Suggested Fix
+Record the hook's active status in MEMORY.md (done: "Self-Improvement Hook — ACTIVE" section) so the agent stops re-denying its existence. When unsure about hook/config state, verify the dir + openclaw.json rather than asserting from memory.
+
+### Resolution
+- **Resolved**: 2026-07-18T15:18:00-04:00
+- **Notes**: MEMORY.md updated with ACTIVE hook note + correction directive.
+
+### Metadata
+- Reproducible: n/a
+- Related Files: MEMORY.md, /home/ken/.openclaw/hooks/self-improvement/HOOK.md
+- Pattern-Key: agent.misstated-config-state
+- Recurrence-Count: 1
+- First-Seen: 2026-07-18
+- Last-Seen: 2026-07-18
+
+---
+
+## [ERR-20260718-001] shell / inline pass token + heredoc collision
+
+**Logged**: 2026-07-18T15:06:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: shell
+
+### Summary
+Inline `$(pass show ...)` inside a command that ALSO contains a heredoc (`<<'PY'`) or an assignment+subshell on one line causes bash syntax errors (`syntax error near unexpected token ')'`). The unescaped `)` / special chars in the token output break the inline parse.
+
+### Error
+```
+bash: -c: line 1: syntax error near unexpected token `)'
+bash: -c: line 1: `TOKEN=$(pass show github-pat-kendawson-online 2>/dev/null)'
+```
+
+### Context
+- Attempted `TOKEN=$(pass show github-pat-kendawson-online 2>/dev/null)` followed by a heredoc or `export TOKEN=$(...)`.
+- Also failed as `export TOKEN=$(pass show ...)` and inline `TOKEN=$(...)` at top of a multi-line script.
+- Root cause: combining inline command-substitution with other shell constructs (heredoc, export) on the same logical line triggers the parse error; special chars in the secret worsen it.
+
+### Suggested Fix (WORKING PATTERN)
+Write the token to a temp file, then read it into a variable — avoids inline subshell parsing entirely:
+```bash
+pass show github-pat-kendawson-online > /tmp/ghtoken.txt 2>/dev/null
+TOKEN=$(cat /tmp/ghtoken.txt | tr -d '\n')
+# ... use $TOKEN ...
+rm -f /tmp/ghtoken.txt
+```
+Never nest `$(pass show ...)` inside a heredoc-bearing or export-joined line. Use the temp-file shim.
+
+### Broader trigger (updated 2026-07-18T15:12)
+The same failure class hits **any pipe-into-heredoc**, not just `pass`. Example that failed this session:
+`node scripts/nextcloud.js files list --path "/Dev" | python3 - <<'PY' ...` → `JSONDecodeError: Expecting value: line 1 column 1 (char 0)` (stdin empty/garbled when python read it). Robust fix for ALL of these: write the producer's stdout to a temp file, then parse the file in a separate python invocation. Applies to `node | python`, `curl | python`, etc.
+
+### Resolution
+- **Resolved**: 2026-07-18T15:06:00-04:00
+- **Notes**: Adopted temp-file shim; all subsequent `pass`-based API calls in this session worked.
+
+### Metadata
+- Reproducible: yes
+- Related Files: TOOLS.md (Email/Himalaya section notes `pass` usage)
+- Pattern-Key: shell.pass-token-inline
+- Recurrence-Count: 1
+- First-Seen: 2026-07-18
+- Last-Seen: 2026-07-18
+
+---
+
 ## [ERR-20260716-001] himalaya / email send
 
 **Logged**: 2026-07-16T17:34:00-04:00

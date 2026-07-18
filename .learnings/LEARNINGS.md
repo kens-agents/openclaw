@@ -90,7 +90,53 @@ When a token-authenticated API returns 403 with a Cloudflare error body (ray_id,
 - Last-Seen: 2026-07-17
 ---
 
-## [LRN-20260718-001] best_practice
+## [LRN-20260718-002] best_practice
+
+**Logged**: 2026-07-18T15:06:00-04:00
+**Priority**: high
+**Status**: pending
+**Area**: config
+
+### Summary
+To fetch a FILE (image/doc) from Ken's Nextcloud via the openclaw-nextcloud skill, use `files get` — it IS WebDAV under the hood and is the simplest path. Several fumbled attempts (wrong JSON nesting, latin-1/utf8 byte mangling) preceded finding the clean extractor.
+
+### Details
+- Skill command: `node scripts/nextcloud.js files get --path "/Dev/github-screenshot-branch-settings.jpg"` (run from `skills/openclaw-nextcloud/`, with `NEXTCLOUD_URL/USER/TOKEN` exported from `pass`).
+- The response JSON shape is `{"status":"success","data":{"path":..., "content":<str-of-bytes>, "size":...}}` — `data` is a DICT, and the file bytes live in `data.content` as a STRING (not raw bytes, not base64).
+- WRONG attempts that failed:
+  - Treating `data` as a string and `base64`-decoding it (it's a dict).
+  - Writing `data.content` with `open(...,'w').write(...)` → TypeError (dict) or UnicodeEncodeError (chars >255).
+  - Piping `node ... | python3 -c` → the pipe corrupted/reparented the JSON parse.
+- WORKING extractor (byte-safe):
+```bash
+cd skills/openclaw-nextcloud
+export NEXTCLOUD_URL="$(pass show nextcloud-url)"
+export NEXTCLOUD_USER="$(pass show nextcloud-user)"
+export NEXTCLOUD_TOKEN="$(pass show nextcloud-token)"
+node scripts/nextcloud.js files get --path "/Dev/<file>" > /tmp/nc/raw.json
+python3 - <<'PY'
+import json
+obj=json.loads(open('/tmp/nc/raw.json','rb').read().decode('utf-8'))
+content=obj["data"]["content"]  # string of bytes
+open('/tmp/nc/out.jpg','wb').write(content.encode('utf-8'))
+PY
+```
+  (Note: this still uses `$(pass show ...)` for the EXPORT lines only — those are simple assignments without heredocs, which parse fine. The earlier failure was `$(pass show)` COMBINED with a heredoc/export on the same line.)
+- Vision/image analysis is NOT configured (no image model), so the agent cannot auto-describe the downloaded image — user must paste the page text/HTML or describe it.
+
+### Suggested Action
+When Ken asks to fetch a file from Nextcloud: use the `files get` + byte-safe python extractor above in one shot. Do not re-derive the JSON shape. If the file is an image, tell Ken the agent can't view it (no vision model) and ask for the text/HTML instead.
+
+### Metadata
+- Source: error + user_feedback
+- Related Files: skills/openclaw-nextcloud/SKILL.md, TOOLS.md (Nextcloud section)
+- Tags: nextcloud, webdav, files-get, json-parsing
+- Pattern-Key: nextcloud.file-fetch
+- Recurrence-Count: 1
+- First-Seen: 2026-07-18
+- Last-Seen: 2026-07-18
+
+---
 
 **Logged**: 2026-07-18T00:14:00-04:00
 **Priority**: high

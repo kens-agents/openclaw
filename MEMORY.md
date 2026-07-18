@@ -2,6 +2,12 @@
 
 Permanent rules and standing constraints. Not a diary — only durable "always/never" guidance goes here.
 
+## Self-Improvement Hook — ACTIVE (set up 2026-07-16)
+- The **self-improving-agent** hook IS installed and enabled: `/home/ken/.openclaw/hooks/self-improvement/` (handler.js + HOOK.md, dated Jul 16). It is wired into `/home/ken/.openclaw/openclaw.json` under `hooks.enabled: true` + `hooks.load.extraDirs: ['~/.openclaw/hooks']`.
+- It fires on `agent:bootstrap` (inject reminder + pending-triage note when auto-detected errors await) and on `command:new`/`command:reset` (sweeps the ended session transcript for error patterns into `.learnings/ERRORS.md`).
+- **Correction to a past mistaken belief:** do NOT tell Ken this hook is "not enabled" — it IS active. Verify via the hook dir + openclaw.json above if uncertain.
+- The workspace `openclaw.json` does NOT exist; the real runtime config lives at `/home/ken/.openclaw/openclaw.json` (excluded from USB/GitHub brain backups by design).
+
 ## Email (Himalaya)
 
 - **Agent inbox:** `nextcloud@kendawson.cloud`.
@@ -50,7 +56,8 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 ## GitHub / Agent Account Boundary
 
 - Dedicated agent GitHub account **kens-agents** (github.com) is the agent's safe workspace.
-- `gh` is authenticated as kens-agents (scopes: repo, read:org, gist). Private repos: `openclaw-workspace` (the agent brain backup; old `openclaw`/`claw` repos were deleted 2026-07-17).
+- **Account visibility (2026-07-18):** the `kens-agents` GitHub account is now set to **PRIVATE** — profile page and activity are NOT viewable by others; only Ken and the agent. Access/capabilities are unchanged, just not public.
+- `gh` is authenticated as kens-agents (scopes: `repo`, `read:org`, `gist`, `workflow`, `delete_repo` — `delete_repo` added 2026-07-18 for re-forking). Private repos: `openclaw-workspace` (the agent brain backup; old `openclaw`/`claw` repos were deleted 2026-07-17).
 - **Rule:** commit/write code under kens-agents only. **Never** manipulate Ken's personal GitHub account or repos.
 - **Workspace backup repo:** `kens-agents/openclaw-workspace` (private) — mirrors `~/.openclaw/workspace` (the agent brain). Created 2026-07-16. Secrets are NOT in this repo (openclaw.json + pass store go to the thumb drive instead).
 - **Commit rule:** commits are made ON REQUEST only (Ken says "commit and push"). Never auto-commit. When asked: `git add -A && git commit -m "..." && git push origin master` (direct to master, no PR).
@@ -70,6 +77,19 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - **All five are READ-ONLY** (`Contents: Read` + `Metadata: Read`). Verified 2026-07-17: each authenticates as `kendawson-online` and lists only its own org's repos. The agent CANNOT push/commit/change anything on these accounts.
 - **Hard rule:** never attempt writes/commits/pushes to `kendawson-online` or any of these 4 orgs. Read/inspect only.
 - **Code-change workflow:** to modify code, clone the repo into **`kens-agents`**, do the work there, and merge back to Ken's account/org ONLY after Ken reviews it. Never push directly to the source org.
+
+### Collaborator access + branch protection (SET UP 2026-07-18)
+- **Ken is on the GitHub FREE plan.** Consequence: **branch protection rules are NOT available on private repos** (free plan only allows branch protection on PUBLIC repos). This is the key constraint shaping the workflow.
+- **`kens-agents` is now a WRITE collaborator on ALL 12 `kendawson-online` repos** (invitations sent + accepted 2026-07-18). Verified via `gh api /user/repos?affiliation=collaborator`: `push: True` on every repo, `admin: False` on every repo (write, not admin — cannot change repo settings/protection/delete).
+  - Public (7): `3d-cube-ui`, `aserve`, `jp`, `js-experiments`, `sss`, `todo`, `vantl`.
+  - Private (5): `bogenjs`, `code-context`, `kdo`, `pushupman`, `timeliner`.
+- **WHY collaborator was added:** specifically to enable the fork+PR flow on **private** repos — `kens-agents` (an individual account) cannot fork/PR a private repo it has no access to. Collaborator grants that access. It is NOT a license to push directly to Ken's repos.
+- **⚠️ Fork+PR REMAINS the standard even though the agent now has direct write.** Having `push` access does NOT change the discipline: the agent works in the `kens-agents` fork, pushes branches there, and opens PRs into `kendawson-online`. **NEVER push directly to any `kendawson-online` branch (esp. `main`), public or private — even though GitHub would now allow it.** On private repos there is no branch-protection backstop (free plan), so this discipline IS the only guardrail. Treat it as absolute.
+- **Branch protection status (2026-07-18, VERIFIED via read-only PAT):** ALL 7 PUBLIC repos now have `main` branch protection enabled (confirmed `protected: true` via `GET /repos/.../branches/main`). Private repos get NO protection (free-plan limit) → fork+PR discipline covers them.
+  - **Public repos protected (7):** `3d-cube-ui`, `aserve`, `jp`, `js-experiments`, `sss`, `todo`, `vantl`.
+  - **Rule settings used:** Branch name pattern `main` + Require a pull request before merging + Require approvals (1 = Ken) + Dismiss stale approvals on push + **Do not allow bypassing the above settings** (applies to admins too, so `kens-agents` write access cannot push/merge to `main` directly). **OFF:** Lock branch (too strict — would lock Ken out too), force pushes, deletions, status checks, signed commits, linear history.
+  - **Verification note:** the read-only PAT CAN see the `protected` flag but CANNOT read the rule's internal settings (`/branches/main/protection` returns "Resource not accessible by personal access token"). So "is it protected?" = yes via `protected: true`; "what are the exact rules?" = Ken's manual setup (cannot be read by agent). GitHub Free plan: branch protection only on public repos.
+- **PATs vs gh token:** the 5 read-only fine-grained PATs in `pass` (`github-pat-*`) are for READ/inspection of Ken's repos+orgs only and CANNOT write or open PRs. All write/fork/PR work uses the `kens-agents` `gh` token. Read-only PATs stay read-only.
 - **EM3K slug note:** the org's GitHub slug is **`edumatic3k`** (Ken wanted `em3k` but it was taken). Use `edumatic3k` for API calls and repo URLs (e.g. `github.com/edumatic3k/em3k-server`). "EM3K"/"em3k" is the display/casual name and is used in PAT entry names (`github-pat-em3k`) and conversation — NOT in URLs. EM3K is the per-repo template for the Nextcloud Deck repo-index work (#2).
 - **Repo-index work (#2, Approach C):** build the Projects→repo index ONE repo at a time as we work through Nextcloud Deck, not as a bulk dump. Keep Projects board as-is (time-horizon stacks); each card links to its per-repo Deck board; EM3K = template.
 

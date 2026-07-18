@@ -28,6 +28,39 @@ Skills are shared. Your setup is yours. Keeping them apart means you can update 
 
 Add whatever helps you do your job. This is your cheat sheet.
 
+## Tool Gotchas
+
+### Reading secrets from `pass` in shell
+- **Do NOT nest `$(pass show <name>)` inside a line that also has a heredoc (`<<'PY'`) or `export TOKEN=$(...)`** — bash throws `syntax error near unexpected token ')'`. The fix: write the token to a temp file, then read it:
+  ```bash
+  pass show github-pat-kendawson-online > /tmp/ghtoken.txt 2>/dev/null
+  TOKEN=$(cat /tmp/ghtoken.txt | tr -d '\n')
+  # ... use $TOKEN ...
+  rm -f /tmp/ghtoken.txt
+  ```
+- Simple `export X="$(pass show ...)"` on its own line is fine (no heredoc). The collision only happens when combined with heredocs / multi-construct lines.
+
+### Do NOT pipe command stdout into a `python3` heredoc
+- `node ... | python3 - <<'PY' ...` or `curl ... | python3 - <<'PY' ...` frequently arrives **empty/garbled** to python → `JSONDecodeError: Expecting value: line 1 column 1`. Instead, write the producer's output to a temp file and parse the file in a separate step:
+  ```bash
+  node scripts/nextcloud.js files list --path "/Dev" > /tmp/nc/list.json
+  python3 -c 'import json; d=json.load(open("/tmp/nc/list.json")); print([i["name"] for i in d["data"]])'
+  ```
+  The temp-file shim is the universal safe pattern for `node | python`, `curl | python`, etc. (Same root cause family as the `pass`+heredoc collision — avoid combining a producer and a heredoc consumer on one pipeline.)
+
+### Fetching a FILE from Nextcloud (openclaw-nextcloud skill)
+- Use `files get` — it's WebDAV under the hood, simplest path. Run from `skills/openclaw-nextcloud/` with `NEXTCLOUD_URL/USER/TOKEN` exported from `pass`.
+- Response shape: `{"data": {"content": <str-of-bytes>, ...}}` — the bytes are a STRING inside `data.content` (not raw bytes, not base64). Extract byte-safely:
+  ```bash
+  node scripts/nextcloud.js files get --path "/Dev/<file>" > /tmp/nc/raw.json
+  python3 - <<'PY'
+  import json
+  obj=json.loads(open('/tmp/nc/raw.json','rb').read().decode('utf-8'))
+  open('/tmp/nc/out.jpg','wb').write(obj["data"]["content"].encode('utf-8'))
+  PY
+  ```
+- **No vision/image model is configured** — the agent cannot auto-describe a downloaded image. If the file is an image, ask Ken for the text/HTML or a description.
+
 ## Email (Himalaya)
 
 - Agent inbox: `nextcloud@kendawson.cloud`. Himalaya now uses its default config at `~/.config/himalaya/config.toml` (working `nextcloud` account) — **no `--config` flag needed**; just run `himalaya ...`.
