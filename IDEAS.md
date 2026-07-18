@@ -33,6 +33,16 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **Why:** stated aspiration; not a task yet.
 - **Status:** dream/aspiration only. Do NOT scaffold until Ken explicitly starts it.
 
+## [IDEA-006] Nextcloud Tasks skill
+- **What:** a dedicated skill for interacting with Nextcloud **Tasks** (VTODO) — list/add/update tasks, beyond the existing calendar + files coverage in the openclaw-nextcloud skill.
+- **Why:** Ken asked (2026-07-15) whether a skill for Nextcloud tasks would make them easier to access "in the future." Currently the skill covers calendars + files, not tasks.
+- **Status:** suggested (Ken floated it). Not built. Revisit if Ken wants faster task access; could extend the existing openclaw-nextcloud skill or be standalone.
+
+## [IDEA-007] Hostinger Agentic Mail trial
+- **What:** actually try Hostinger's **Agentic Mail** on the `kendawson.cloud` email (Webhooks / Allow-Block lists / REST API / MCP Server building blocks). The `nextcloud@` mailbox is Hostinger-hosted (what Himalaya uses).
+- **Why:** currently recorded as "informational only — not implemented. Someday we will try it out" (MEMORY.md). Ken's likely path: a dedicated `agents@kendawson.cloud` mailbox so Agentic Mail experiments don't disturb `nextcloud` inbox.
+- **Status:** deferred/aspiration. Token discipline + dedicated mailbox approach noted in MEMORY.md. Do when Ken wants to experiment with agent-native email.
+
 ---
 
 *(Add new ideas above this line. Keep entries short — what / why / status.)*
