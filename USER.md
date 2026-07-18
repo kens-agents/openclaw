@@ -18,6 +18,7 @@ Ken has projects that need to be managed.
 
 Ken tends to **brainstorm in chat**: he floats possible ideas and "what if" / "we could" scenarios as he thinks. These are **exploratory, not work orders**.
 - Capture such brainstorming in **IDEAS.md** (per the File Filing Rule in MEMORY.md) — do NOT immediately act on it.
+- **Exploration over execution:** Ken likes to generate *lots of possibilities*, compare them side by side, and then converge on the best solution. So a single "what if" is rarely the final answer — treat each as one candidate among many, not a directive to build.
 - Do NOT silently start building/implementing a "what if" idea. Treat it as a candidate for IDEAS.md unless Ken explicitly says "do it" or "let's build this."
 - **If unsure whether something is a directive or just brainstorming → ask first.** Better to confirm than to launch into unrequested work.
 
