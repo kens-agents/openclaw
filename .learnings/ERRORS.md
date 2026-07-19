@@ -419,3 +419,43 @@ Never `grep -rl` the entire `/home/ken/.openclaw` tree. Scope searches to the sp
 ### Resolution
 - **Resolved**: 2026-07-19T08:31:00-04:00
 - **Notes**: Killed the hanging grep; re-ran scoped searches. Confirmed no workshop artifact existed in workspace.
+
+---
+
+## [ERR-20260719-005] branch-protection check used wrong endpoint (false negative)
+
+**Logged**: 2026-07-19T10:35:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: config
+
+### Summary
+Checking branch protection with `/repos/{o}/{r}/branches/{branch}/protection` returned HTTP 404 for repos where protection IS enabled. Misread the 404 as "no protection," giving a false-negative verdict.
+
+### Error
+```
+gh api repos/.../branches/main/protection
+-> {"message":"Not Found","status":404}
+```
+Also failed identically on `kendawson-online/todo` (known protected) — confirming 404 was a permission/visibility artifact, not absence.
+
+### Context
+- `gh` is authenticated as `kens-agents`, a collaborator/member but NOT the repo owner.
+- The single-branch protection endpoint requires owner/admin read context; collaborators get 404 even when a rule exists.
+- The correct signal: list endpoint `GET /repos/{o}/{r}/branches?protected=true` returns branches each with a readable `protected` boolean. Collaborators CAN read that.
+- On `todo` and all four org project repos it returned `main` with `"protected": true` — the real marker that a rule exists (rule *contents* still not readable by collaborators).
+
+### Suggested Fix
+When verifying branch protection as a collaborator (not owner), use `gh api "repos/{o}/{r}/branches?protected=true"` and check the `protected` field. NEVER infer "no protection" from a 404 on the single-branch protection endpoint.
+
+### Metadata
+- Reproducible: yes
+- Related Files: MEMORY.md (GitHub/collaborator + branch-protection section)
+- Pattern-Key: config.branch-protection-visibility
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
+
+### Resolution
+- **Resolved**: 2026-07-19T10:35:00-04:00
+- **Notes**: Re-verified all four org repos (freetv-server, freetv-viewer, em3k-server, em3k-viewer) + todo baseline via `?protected=true`; all show main protected=true. Confirmed collaborator access (kens-agents=write) matches. False-negative root cause identified.
