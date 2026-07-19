@@ -73,6 +73,7 @@ Add whatever helps you do your job. This is your cheat sheet.
 - Enumerate boards with `boards list`; read a single board's structure with `boards get`; read its **cards** with `cards list --board <id>`.
 - Before concluding a board is empty or creating/duplicate cards, always re-check with `cards list`.
 - Projects board = id 3; To Do List per-project board = id 9. Full board list: `boards list`.
+- **Projects board stack order (project lifecycle):** Long Term → Short Term → One Off → Archived → Ongoing → Idea Hopper → **Prototypes** (added 2026-07-19). Prototypes is an **OPTIONAL** step — used only when Ken is exploring UI/UX or building a proof of concept. NOT every idea gets a prototype, and some prototypes may never become active projects. It sits *after* Idea Hopper but *before* a full-blown active project. Ken placed `pushupman` + `timeliner` there (working but rough, minimal-function prototypes). Moving a card between Projects stacks does NOT affect the per-project boards.
 - Workflow notes: Projects board is the **source of truth for tracking projects** (stacks: Long Term / Short Term / One Off / Ongoing / Idea Hopper / Archived). It does NOT map 1:1 to GitHub repos. Populate one card at a time on Ken's signal — never bulk-scaffold from the repo list. See `.learnings/ERRORS.md` ERR-20260719-006/007 and LRN-20260719-003/004.
 
 ## Email (Himalaya)
