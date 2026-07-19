@@ -68,6 +68,13 @@ Add whatever helps you do your job. This is your cheat sheet.
   ```
 - **No vision/image model is configured** — the agent cannot auto-describe a downloaded image. If the file is an image, ask Ken for the text/HTML or a description.
 
+### Reading Nextcloud **Deck** data (openclaw-nextcloud skill)
+- **Read cards with `cards list --board <id>`, NOT `boards get`.** `boards get --board N` returns the board + stack list but does **NOT** expand the `cards` array (every stack shows 0 cards — a false empty). `cards list --board N` returns all cards with descriptions. Using `boards get` made the agent wrongly report an empty board and miss an existing card.
+- Enumerate boards with `boards list`; read a single board's structure with `boards get`; read its **cards** with `cards list --board <id>`.
+- Before concluding a board is empty or creating/duplicate cards, always re-check with `cards list`.
+- Projects board = id 3; To Do List per-project board = id 9. Full board list: `boards list`.
+- Workflow notes: Projects board is the **source of truth for tracking projects** (stacks: Long Term / Short Term / One Off / Ongoing / Idea Hopper / Archived). It does NOT map 1:1 to GitHub repos. Populate one card at a time on Ken's signal — never bulk-scaffold from the repo list. See `.learnings/ERRORS.md` ERR-20260719-006/007 and LRN-20260719-003/004.
+
 ## Email (Himalaya)
 
 - Agent inbox: `nextcloud@kendawson.cloud`. Himalaya now uses its default config at `~/.config/himalaya/config.toml` (working `nextcloud` account) — **no `--config` flag needed**; just run `himalaya ...`.

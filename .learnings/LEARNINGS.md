@@ -313,27 +313,58 @@ When authoring a skill, read `skills/skills-creator/SKILL.md` for format, then w
 
 ---
 
-## [LRN-20260719-002] best_practice
+## [LRN-20260719-003] correction
 
-**Logged**: 2026-07-19T08:40:00-04:00
-**Priority**: low
+**Logged**: 2026-07-19T11:44:00-04:00
+**Priority**: high
 **Status**: pending
-**Area**: config
+**Area**: memory-hygiene
 
 ### Summary
-Main-session OpenClaw cron jobs require `payload.kind="systemEvent"` (not `agentTurn`); `agentTurn` updates are rejected.
+The **Last updated** date on a Nextcloud Deck project card means *code was committed/pushed to that project's GitHub repo* — NOT "we did agent/tooling/session work around it." Session tasks involving tooling, connections, or access verification are **meta-data**, not project code, and must NOT bump the date.
 
 ### Details
-When editing/creating a cron owned by the main session, the payload must be `{"kind":"systemEvent","text":"..."}`. An `agentTurn` payload triggers: "main cron jobs require payload.kind=\"systemEvent\"". This pairs with ERR-20260719-003 (cron scope) and ERR-20260718-003 (trigger.script eval).
+- Ken corrected my instinct to update the To Do List card's "Last updated" to 2026-07-19 after a session of GitHub-access verification + Nextcloud task bookkeeping. He stated: "the only time we update the last updated date is when we check new code to that github repo. Session tasks involving tooling or connections are meta data related to projects. But the boards / lists in Nextcloud Deck focus solely on code for the project itself."
+- The To Do List card correctly stays at 2026-07-18 (real PR #1 merge date). Today's session touched no `todo` code.
+- Consequence rule: Deck project cards = code-tracking only. Agent plumbing (cron, GitHub collaborator setup, skill moves, deployment config) lives in MEMORY.md / .learnings / Nextcloud Tasks, never in a project card's Last updated.
 
 ### Suggested Action
-For scheduled main-session crons, use `systemEvent` payloads. Reserve `agentTurn` for isolated/current-session crons if ever needed.
+When a session involves a project but only does tooling/access/meta work, do NOT edit the Deck card's Last updated. Only bump it when an actual code commit lands in that repo. If unsure whether work was "code," ask Ken.
 
 ### Metadata
-- Source: error
-- Related Files: openclaw.json (cron config), .learnings/ERRORS.md (ERR-20260719-003, ERR-20260718-003)
-- Tags: cron, scheduling, openclaw
-- Pattern-Key: config.cron-payload
+- Source: user_feedback (correction)
+- Related Files: MEMORY.md (Nextcloud Deck authoritative), skills/openclaw-nextcloud/
+- Tags: deck, last-updated, code-only, meta
+- Pattern-Key: deck.last-updated-means-code-commit
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
+
+---
+
+## [LRN-20260719-004] correction
+
+**Logged**: 2026-07-19T11:33:00-04:00
+**Priority**: medium
+**Status**: pending
+**Area**: memory-hygiene
+
+### Summary
+The Nextcloud Deck **Projects board is the source of truth for tracking projects**; GitHub repos are where code lives. They do NOT map 1:1. Don't derive Deck structure from the repo list, and don't bulk-populate — populate one project at a time, Ken-driven.
+
+### Details
+- Ken: "The Project Boards (stacks) don't line up to the repos one to one. The Nextcloud Deck Projects board is the source of truth for tracking projects. The repos are where we store code. No need to analyze or do anything now. We will work on populating the data one at a time."
+- MEMORY.md already states Deck is authoritative over project state; this sharpens it: Projects board ≠ repo index. A project may span multiple repos or none; a repo may not be a tracked project.
+- Agents must not auto-scaffold boards/cards from the GitHub org repo enumeration. Wait for explicit per-project direction.
+
+### Suggested Action
+When asked to "continue with Nextcloud Deck Projects," do NOT scan GitHub repos and create cards. Confirm scope per project. Populate one card at a time on Ken's signal, in the correct stack (Long Term / Short Term / One Off / Ongoing / Idea Hopper / Archived), linking its board.
+
+### Metadata
+- Source: user_feedback (correction)
+- Related Files: MEMORY.md (Nextcloud Deck authoritative), skills/openclaw-nextcloud/
+- Tags: deck, projects-board, source-of-truth, one-at-a-time
+- Pattern-Key: deck.projects-board-not-repo-index
 - Recurrence-Count: 1
 - First-Seen: 2026-07-19
 - Last-Seen: 2026-07-19

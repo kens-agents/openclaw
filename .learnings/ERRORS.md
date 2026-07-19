@@ -459,3 +459,79 @@ When verifying branch protection as a collaborator (not owner), use `gh api "rep
 ### Resolution
 - **Resolved**: 2026-07-19T10:35:00-04:00
 - **Notes**: Re-verified all four org repos (freetv-server, freetv-viewer, em3k-server, em3k-viewer) + todo baseline via `?protected=true`; all show main protected=true. Confirmed collaborator access (kens-agents=write) matches. False-negative root cause identified.
+
+---
+
+## [ERR-20260719-006] nextcloud_deck wrong read endpoint (boards get vs cards list)
+
+**Logged**: 2026-07-19T11:46:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: config
+
+### Summary
+Reading Nextcloud Deck card data with `boards get --board N` returns the board + stack list but does NOT expand the cards array (all stacks show 0 cards). The correct read path is `cards list --board N`, which returns all cards with their descriptions. Using the wrong endpoint made the agent wrongly report the Projects board was "empty" and fail to find an existing To Do List card Ken could clearly see in the UI.
+
+### Error
+```
+node scripts/nextcloud.js boards get --board 3   -> stacks present, every stack.cards = [] (false empty)
+node scripts/nextcloud.js cards list --board 3   -> 17 cards returned, incl. To Do List (id 22)
+```
+
+### Context
+- Ken pointed at the live Deck page (https://ncken.ddns.net/index.php/apps/deck/board/3) where cards were visibly present.
+- Agent first used `boards get` (the wrong tool) and concluded the board had no cards — a false negative that cascaded into "the card doesn't exist" and an offer to CREATE a duplicate.
+- `boards list` enumerates boards; `boards get --board N` returns board metadata + stacks but not expanded cards; `cards list --board N` is the actual card reader.
+- Fix: always read Deck cards via `cards list --board N`; reserve `boards get` for stack/board structure only.
+
+### Suggested Fix
+When reading Deck content, use `cards list --board <id>` (not `boards get`). If a board looks empty via `boards get`, re-check with `cards list` before concluding/deleting/creating. Recorded in TOOLS.md (openclaw-nextcloud skill gotcha).
+
+### Metadata
+- Reproducible: yes
+- Related Files: skills/openclaw-nextcloud/scripts/nextcloud.js, TOOLS.md (openclaw-nextcloud section)
+- Pattern-Key: api.missing-endpoint
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
+
+### Resolution
+- **Resolved**: 2026-07-19T11:46:00-04:00
+- **Notes**: Confirmed `cards list --board 3` returns 17 real cards. To Do List card (id 22) already exists in One Off stack, description accurate. No card created/changed. Pattern promoted to TOOLS.md.
+
+---
+
+## [ERR-20260719-007] deck board inventory search looped 21 boards slowly
+
+**Logged**: 2026-07-19T11:46:00-04:00
+**Priority**: low
+**Status**: resolved
+**Area**: config
+
+### Summary
+A fallback "find the To Do card across all boards" loop called `boards get` 21 times in a shell for-loop; it ran slow enough to need a process poll, and still returned 0 cards everywhere because `boards get` doesn't expand cards (see ERR-20260719-006). The whole search was wasted effort on the wrong tool.
+
+### Error
+```
+for id in 3..23; do node scripts/nextcloud.js boards get --board $id ...; done   # 0 cards found (wrong tool)
+```
+
+### Context
+- Triggered by the false-empty reading from `boards get`. Once the correct `cards list` tool is used, a single `cards list --board 3` replaces the whole loop.
+- Lesson: don't brute-force a board scan when a targeted card-read endpoint exists; and don't scan with the wrong endpoint.
+
+### Suggested Fix
+Use `cards list --board <id>` directly. If searching across boards is truly needed, parallelize or use the board's known id (Projects = 3) rather than scanning all ids.
+
+### Metadata
+- Reproducible: yes
+- Related Files: skills/openclaw-nextcloud/scripts/nextcloud.js
+- Pattern-Key: api.missing-endpoint
+- See Also: ERR-20260719-006
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
+
+### Resolution
+- **Resolved**: 2026-07-19T11:46:00-04:00
+- **Notes**: Superseded by ERR-20260719-006 fix (use cards list). No scan needed.

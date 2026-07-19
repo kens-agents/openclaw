@@ -204,6 +204,9 @@ This is the single source of truth for how agent code work flows to Ken. Proven 
 - All **future** projects get tracked in Deck (the `Projects` board as index + per-project boards for real work). If a project exists or is underway, it should have a Deck presence; if it's only in my memory and not in Deck, that's a gap to close, not a parallel system.
 - MEMORY.md captures durable *rules/constraints* about how we work; Deck captures the *live state* of projects. The two are complementary, but Deck is authoritative on project reality.
 - **Sync behavior:** I reconcile my memory notes to Deck **manually, only when you ask** — I do NOT proactively poll/pull the Projects board to verify my notes. (You'll say something like "sync" or "check the board.")
+- **Deck card "Last updated" = CODE commits only.** The `Last updated:` line on a project card means code was committed/pushed to that project's GitHub repo. Session work that is tooling/connections/access/agent-plumbing is **meta-data**, NOT project code, and must NOT bump the date. Only update `Last updated` when an actual code commit lands in that repo (e.g. To Do List card stays 2026-07-18 = PR #1 merge; today's GitHub-access verification did not change it). If unsure whether work was "code," ask.
+- **Projects board ≠ repo index.** The Projects board is the source of truth for *tracking projects*; GitHub repos are where code lives. They do NOT map 1:1 (a project may span multiple repos or none; a repo may not be a tracked project). Do NOT auto-scaffold boards/cards from the GitHub repo list. Populate one card at a time on Ken's signal, in the correct stack.
+- **Reading Deck data:** use `cards list --board <id>` (NOT `boards get`, which returns empty stacks — a false empty). See TOOLS.md (openclaw-nextcloud section) + `.learnings/ERRORS.md` ERR-20260719-006/007.
 
 ## General Safety
 
