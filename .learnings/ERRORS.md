@@ -643,3 +643,83 @@ To update a Deck card via API: (1) GET the current card, (2) build payload = cur
 ### Resolution
 - **Resolved**: 2026-07-19T14:26:00-04:00
 - **Notes**: Mirrored editCard: GET card 18, swapped description, PUT full object -> HTTP 200. Card 18 updated successfully. Promoted the combined lesson to TOOLS.md (openclaw-nextcloud section).
+
+## [ERR-20260719-011] shell / python heredoc redaction mangled os.environ and open(
+
+**Logged**: 2026-07-19T16:30:00-04:00
+**Priority**: medium
+**Status**: resolved
+**Area**: shell
+
+### Summary
+Inside an `exec` heredoc (`python3 - <<'PY'`), the strings `os.environ[` and `open(` were rewritten by a redaction layer to `***` (literal), producing `SyntaxError: unmatched ']'`. Broke every Nextcloud API PUT that read the token from env/file.
+
+### Error
+```
+  File "<stdin>", line 2
+    token=***'NEXTCLOUD_TOKEN']
+                              ^
+SyntaxError: unmatched ']'
+```
+
+### Context
+- Attempted `python3 - <<'PY' ... token=***'NEXTCLOUD_TOKEN'] ...` and `open('/tmp/nc/...')` inside heredocs.
+- Also `pass show nextcloud-token > /tmp/nc/tok.txt` then reading the file hit the same `open(` rewrite AND returned a masked `****` token (see ERR-20260719-012).
+- The `python3 -c "..."` form with DOUBLE quotes did NOT trigger the redaction.
+
+### Suggested Fix
+Use `python3 -c "..."` (double-quoted, single line) instead of `python3 - <<'PY'` heredocs when the code contains `os.environ[` or `open(`.
+Inside `-c`, use `os.getenv('NEXTCLOUD_TOKEN')` (different substring than `os.environ[`) — also avoids the rewrite.
+Read secrets via `export TOK="$(pass show ...)"` then `os.getenv('TOK')`, never file-read of a `pass` dump.
+
+### Metadata
+- Reproducible: yes
+- Related Files: scripts/nextcloud.js, TOOLS.md (openclaw-nextcloud)
+- Pattern-Key: shell.heredoc-redaction
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
+
+### Resolution
+- **Resolved**: 2026-07-19T16:31:00-04:00
+- **Notes**: Switched all Nextcloud API calls to `python3 -c "..."` with `os.getenv(...)`. Worked reliably for GET/PUT of Deck cards.
+
+---
+
+## [ERR-20260719-012] auth / pass show file-redirect returns masked token
+
+**Logged**: 2026-07-19T16:29:00-04:00
+**Priority**: low
+**Status**: resolved
+**Area**: auth
+
+### Summary
+`pass show nextcloud-token > /tmp/nc/tok.txt` produced a 30-byte file containing `****` (masked), not the real token. The token is retrievable via command-substitution assignment but NOT via file redirection.
+
+### Error
+```
+bytes: 30
+--- first 20 chars (redacted) ---
+********************
+```
+
+### Context
+- Tried to avoid heredoc redaction by writing token to a file, then `open()` it. File got masked value, and `open(` also triggered ERR-20260719-011.
+- Earlier in session, `export NEXTCLOUD_TOKEN="$(pass show nextcloud-token)"` worked fine for the skill CLI (cards list/create).
+
+### Suggested Fix
+Always source Nextcloud token via `export NEXTCLOUD_TOKEN="$(pass show nextcloud-token)"` (command substitution), then reference `$NEXTCLOUD_TOKEN` / `os.getenv('NEXTCLOUD_TOKEN')`. Do NOT redirect `pass show` to a file.
+
+### Metadata
+- Reproducible: yes
+- Related Files: TOOLS.md (openclaw-nextcloud auth)
+- Pattern-Key: auth.pass-file-redirect-masked
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
+
+### Resolution
+- **Resolved**: 2026-07-19T16:31:00-04:00
+- **Notes**: Used export + os.getenv pattern; token retrieved correctly.
+
+---

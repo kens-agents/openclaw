@@ -368,3 +368,129 @@ When asked to "continue with Nextcloud Deck Projects," do NOT scan GitHub repos 
 - Recurrence-Count: 1
 - First-Seen: 2026-07-19
 - Last-Seen: 2026-07-19
+
+## [LRN-20260719-005] knowledge_gap
+
+**Logged**: 2026-07-19T16:34:00-04:00
+**Priority**: low
+**Status**: resolved
+**Area**: config
+
+### Summary
+Nextcloud Deck card `color` is a 6-char hex string WITHOUT the `#` prefix (e.g. BogenJS blue = `6ACDFF`). The openclaw-nextcloud skill CLI (`cards edit` / `cards create`) does NOT expose a `--color` flag, but the underlying Deck API accepts `color` on a card object via PUT. Card colors are COSMETIC ONLY per Ken — never read status/meaning into them; they dont affect code, dates, or status.
+
+### Details
+- Skill `scripts/nextcloud.js` editCard payload handles title/description/type/owner/order/duedate/done/archived — no color.
+- Direct API: `PUT .../boards/{b}/stacks/{s}/cards/{c}` with full object incl `"color": "6ACDFF"` works (HTTP 200).
+- UI does not show the raw hex; only the API reveals it.
+
+### Suggested Action
+To set a card color: GET card, add `"color": "<hex6>"` to payload, PUT full object. Promote the hex-without-# fact + cosmetic-only rule to TOOLS.md.
+
+### Metadata
+- Source: user_feedback + api discovery
+- Related Files: skills/openclaw-nextcloud/scripts/nextcloud.js, TOOLS.md
+- Tags: deck, color, cosmetic
+- Pattern-Key: deck.card-color-hex-no-hash
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
+
+### Resolution
+- **Resolved**: 2026-07-19T16:34:00-04:00
+- **Notes**: Applied 6ACDFF to EM3K/FreeTV/CodeContext Projects cards to match BogenJS. Promoted to TOOLS.md.
+
+---
+
+## [LRN-20260719-006] best_practice
+
+**Logged**: 2026-07-19T16:25:00-04:00
+**Priority**: medium
+**Status**: resolved
+**Area**: docs
+
+### Summary
+For a STALLED / half-done refactor branch, bootstrap Deck cards from the ACTUAL git diff state (what exists vs. stubbed) rather than waiting for user discovery. This is authorized bulk capture, distinct from the one-at-a-time rule (which guards against auto-scaffolding from repos WITHOUT user direction).
+
+### Details
+FreeTV server-refactor branch: diff showed `src/db/repositories/{playlistRepo,settingsRepo,userRepo}.js` as 0+0 (empty shells), `src/db/index.js` only exporting showRepo, partial PHP API conversion, incomplete `exportToJson`. From that, derived: Done card (DB schema, connector, showRepo, login+dashboard on DB) + 6 To Do cards (finish repos, wire index, convert endpoints, complete exportToJson, remove JSON fallback, validate import) + 1 Backlog card (frontend signals). User confirmed the "done" line exactly.
+
+### Suggested Action
+When a branch is mid-refactor and user says "bootstrap from git state", use `gh compare main...branch` + read key files to derive Done/To Do/Backlog. Mark Done card from user-confirmed completed work. Keep Last-updated frozen (no code added).
+
+### Metadata
+- Source: conversation
+- Related Files: skills/openclaw-nextcloud/, github (gh compare)
+- Tags: deck, bootstrap, git-diff, refactor
+- Pattern-Key: deck.bootstrap-from-git-diff
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
+
+### Resolution
+- **Resolved**: 2026-07-19T16:25:00-04:00
+- **Notes**: Bootstrapped FreeTV Server board (id 16) with 8 cards from server-refactor diff. User confirmed accurate.
+
+---
+
+## [LRN-20260719-007] correction
+
+**Logged**: 2026-07-19T16:22:00-04:00
+**Priority**: medium
+**Status**: resolved
+**Area**: backend
+
+### Summary
+FreeTV refactor is SERVER-ONLY. freetv-viewer is OUT OF SCOPE and keeps consuming JSON exactly as today. The server switching JSON->MariaDB must still EXPORT JSON as an artifact (the integration boundary the unchanged viewer depends on). So exportToJson is a REQUIRED boundary, not an optional end-state.
+
+### Details
+I initially framed card 58 (Complete exportToJson) as a "nice-to-have end-state." Ken corrected: viewer not touched; server exports JSON that viewer consumes; future separate project will refactor viewer. Later Ken clarified the export is a manual, admin-gated publish (button + dirty-state indicator), not auto-on-write.
+
+### Suggested Action
+When tracking FreeTV: keep viewer out of scope. Treat server JSON export as mandatory. Capture the export UX design (manual button, sync indicator, timestamp->viewer cache invalidation) on the card.
+
+### Metadata
+- Source: user_feedback
+- Related Files: freetv-server (server-refactor branch), FreeTV Server board (id 16) card 58
+- Tags: freetv, scope, json-export, viewer
+- Pattern-Key: deck.freetv-server-only-scope
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
+
+### Resolution
+- **Resolved**: 2026-07-19T16:32:00-04:00
+- **Notes**: Card 58 reframed as required boundary + export UX design appended. Projects index card 17 scoped note added.
+
+---
+
+## [LRN-20260719-008] knowledge_gap
+
+**Logged**: 2026-07-19T16:34:00-04:00
+**Priority**: low
+**Status**: resolved
+**Area**: config
+
+### Summary
+Ken confirmed Deck card COLORS are purely a visual aid for his own at-a-glance sense of active projects (blue=current, green=done/recent, gray=archived). They carry NO semantic meaning: not status, not code, not due dates. Do not let color influence any logic or tracking.
+
+### Details
+Reinforces LRN-20260719-005. Colors are cosmetic; the blue grouping (BogenJS, EM3K, FreeTV, CodeContext) is a visual "what am I working on" marker only.
+
+### Suggested Action
+Treat color as display-only. Never infer status or priority from card color.
+
+### Metadata
+- Source: user_feedback
+- Related Files: Nextcloud Deck
+- Tags: deck, color, cosmetic
+- Pattern-Key: deck.color-cosmetic-only
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
+
+### Resolution
+- **Resolved**: 2026-07-19T16:34:00-04:00
+- **Notes**: Logged; consistent with LRN-20260719-005.
+
+---
