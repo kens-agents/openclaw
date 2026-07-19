@@ -76,6 +76,11 @@ Add whatever helps you do your job. This is your cheat sheet.
 - **Projects board stack order (project lifecycle):** Long Term → Short Term → One Off → Archived → Ongoing → Idea Hopper → **Prototypes** (added 2026-07-19). Prototypes is an **OPTIONAL** step — used only when Ken is exploring UI/UX or building a proof of concept. NOT every idea gets a prototype, and some prototypes may never become active projects. It sits *after* Idea Hopper but *before* a full-blown active project. Ken placed `pushupman` + `timeliner` there (working but rough, minimal-function prototypes). Moving a card between Projects stacks does NOT affect the per-project boards.
 - Workflow notes: Projects board is the **source of truth for tracking projects** (stacks: Long Term / Short Term / One Off / Ongoing / Idea Hopper / Archived). It does NOT map 1:1 to GitHub repos. Populate one card at a time on Ken's signal — never bulk-scaffold from the repo list. See `.learnings/ERRORS.md` ERR-20260719-006/007 and LRN-20260719-003/004.
 
+### Editing / creating Deck cards — gotchas (learned 2026-07-19)
+- **`cards edit` REQUIRES `--stack <id>`** even when only changing `--description` (not optional). Get the card's stackId from `cards list --board N` first.
+- **Never inline a multi-line / special-char description into the exec command** (apostrophes, newlines break shell quoting — same class as the `pass` inline issue). Write the text to a temp file and call the API from a Python heredoc.
+- **Direct API `PUT .../cards/<id>` needs the FULL card object** (`title`, `description`, `type`, `owner`, `order`, `duedate`), not a partial `{description}` patch — a bare patch returns HTTP 400. The skill's `editCard` does GET-current → swap-field → PUT-full-object (scripts/nextcloud.js ~line 18941). Safest path: write desc to `/tmp/nc/*.txt`, then Python GET card → swap description → PUT full object. See `.learnings/ERRORS.md` ERR-20260719-008/009/010.
+
 ## Email (Himalaya)
 
 - Agent inbox: `nextcloud@kendawson.cloud`. Himalaya now uses its default config at `~/.config/himalaya/config.toml` (working `nextcloud` account) — **no `--config` flag needed**; just run `himalaya ...`.

@@ -532,6 +532,114 @@ Use `cards list --board <id>` directly. If searching across boards is truly need
 - First-Seen: 2026-07-19
 - Last-Seen: 2026-07-19
 
+## [ERR-20260719-008] nextcloud_deck cards edit requires --stack
+
+**Logged**: 2026-07-19T14:25:00-04:00
+**Priority**: medium
+**Status**: resolved
+**Area**: config
+
+### Summary
+`node scripts/nextcloud.js cards edit --board 3 --card 18 --description "..."` failed with "Missing --stack". The `cards edit` subcommand requires `--stack <stackId>` even when editing (not just `--board` + `--card`).
+
+### Error
+```
+Error: Missing --stack
+    at .../nextcloud.js:19476:40
+```
+
+### Context
+- Editing a Deck card needs the stack ID the card lives in (Projects board card 18 = stack 8 / One Off).
+- The skill's `editCard(boardId, stackId, cardId, updates)` signature requires all three.
+
+### Suggested Fix
+When editing a card, always pass `--stack <id>`. Get the card's stackId from `cards list --board N` (the `stackId` field) before editing.
+
+### Metadata
+- Reproducible: yes
+- Related Files: skills/openclaw-nextcloud/scripts/nextcloud.js
+- Pattern-Key: api.missing-param
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
+
 ### Resolution
-- **Resolved**: 2026-07-19T11:46:00-04:00
-- **Notes**: Superseded by ERR-20260719-006 fix (use cards list). No scan needed.
+- **Resolved**: 2026-07-19T14:26:00-04:00
+- **Notes**: Supplied --stack 8 on retry; proceeded to next error (shell quoting).
+
+---
+
+## [ERR-20260719-009] shell quoting broke on multi-line deck description
+
+**Logged**: 2026-07-19T14:25:00-04:00
+**Priority**: medium
+**Status**: resolved
+**Area**: shell
+
+### Summary
+Passing a multi-line description containing an apostrophe (`oldapp's`) as a shell variable to `node ... --description "$NEWDESC"` mangled the argument and the command failed/errored. Inline multi-line + special-char text in exec is unsafe.
+
+### Error
+```
+# description with newlines + 'oldapp's' apostrophe inside double-quoted var
+# -> arg parsing broke, call failed
+```
+
+### Context
+- Tried to update a Deck card description with a long multi-line string including an embedded apostrophe.
+- Shell variable interpolation of multi-line/special-char text into a node CLI arg is brittle (same failure class as ERR-20260718-001 pass-token inline).
+
+### Suggested Fix
+For any multi-line or special-char text sent to a CLI (Deck descriptions, JSON payloads), write it to a temp file and read it in a Python heredoc that calls the API directly — never inline it in the exec command. This is the established temp-file shim pattern.
+
+### Metadata
+- Reproducible: yes
+- Related Files: skills/openclaw-nextcloud/scripts/nextcloud.js, TOOLS.md (shell pass-token note)
+- Pattern-Key: shell.multiline-arg-quoting
+- See Also: ERR-20260718-001 (pass token inline), ERR-20260719-010 (deck PUT 400)
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
+
+### Resolution
+- **Resolved**: 2026-07-19T14:26:00-04:00
+- **Notes**: Wrote description to /tmp/nc/em3k_desc.txt; called API via Python heredoc. Led to ERR-20260719-010 (partial PUT).
+
+---
+
+## [ERR-20260719-010] nextcloud deck PUT needs full card object (400)
+
+**Logged**: 2026-07-19T14:25:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: config
+
+### Summary
+A direct `PUT .../boards/3/stacks/8/cards/18` with body `{"description": "..."}` returned HTTP 400. Nextcloud Deck's card-update endpoint requires the FULL card object, not a partial patch.
+
+### Error
+```
+HTTP ERROR 400
+PUT /index.php/apps/deck/api/v1.0/boards/3/stacks/8/cards/18
+body: {"description": "..."}
+```
+
+### Context
+- The skill's own `editCard` does a GET first, then PUTs `{title, description, type, owner, order, duedate}` (full object) — mirroring that succeeds (HTTP 200).
+- A bare `{description}` payload is rejected with 400.
+
+### Suggested Fix
+To update a Deck card via API: (1) GET the current card, (2) build payload = current fields with only the changed field swapped (title, type, owner, order, duedate, description), (3) PUT the full object. Or just use the skill's `cards edit` with `--stack` + `--description` (it handles the full-object assembly) — but pass the description via the safe temp-file/Python path, not inline shell quoting.
+
+### Metadata
+- Reproducible: yes
+- Related Files: skills/openclaw-nextcloud/scripts/nextcloud.js (editCard impl ~line 18941)
+- Pattern-Key: api.partial-patch-rejected
+- See Also: ERR-20260719-008, ERR-20260719-009
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
+
+### Resolution
+- **Resolved**: 2026-07-19T14:26:00-04:00
+- **Notes**: Mirrored editCard: GET card 18, swapped description, PUT full object -> HTTP 200. Card 18 updated successfully. Promoted the combined lesson to TOOLS.md (openclaw-nextcloud section).
