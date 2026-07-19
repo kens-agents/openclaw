@@ -26,6 +26,13 @@ Skills are shared. Your setup is yours. Keeping them apart means you can update 
 
 ---
 
+## OpenClaw Cron Gotchas
+
+- **`trigger.script` is CODE-evaluated, NOT a shell command.** Do NOT put shell one-liners (with `&&`, `.`, pipes) in it — they throw `SyntaxError: unexpected token in expression`. Fix: set `trigger: null` and put the run instruction in `payload.message` (an agentTurn payload tells the agent to run the script; cwd is the workspace root). Verified failure: hourly-github-backup cron errored 6× until fixed (see `.learnings/ERRORS.md` ERR-20260718-003).
+- Cron `schedule` (`kind: cron`, `expr`, `tz`) runs purely on schedule; no `trigger` needed for time-based jobs (the weather-cache cron uses `trigger: null` successfully).
+
+---
+
 Add whatever helps you do your job. This is your cheat sheet.
 
 ## Tool Gotchas

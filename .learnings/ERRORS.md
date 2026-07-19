@@ -230,3 +230,47 @@ When an org shows 0 repos, try the lowercase slug and confirm via `GET /user/org
 - Last-Seen: 2026-07-17
 
 ---
+
+## [ERR-20260718-003] openclaw cron trigger.script eval failure
+
+**Logged**: 2026-07-18T20:48:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: config
+
+### Summary
+The `hourly-github-backup` cron failed every run (6 consecutive errors) because its `trigger.script` field contained a shell command string (`cd /home/ken/.openclaw/workspace && bash scripts/backup/hourly_github_backup.sh`). OpenClaw evaluates `trigger.script` as CODE, not a shell command — the `&&` and `.` characters threw `SyntaxError: unexpected token in expression: '.'`.
+
+### Error
+```
+cron trigger evaluation failed (internal_error): SyntaxError: unexpected token in expression: '.'
+    at openclaw-code-mode:user.js:12:24
+```
+
+### Context
+- Command/operation attempted: created cron with a `trigger.script` field holding a shell one-liner.
+- Input: `{"trigger": {"script": "cd /home/ken/.openclaw/workspace && bash scripts/backup/hourly_github_backup.sh"}}`
+- Environment: OpenClaw cron system (ET tz), isolated agentTurn payload.
+- Working cron for comparison: the `10-day-weather-cache` cron has `trigger: null` and runs purely on schedule — no `trigger.script` needed.
+
+### Suggested Fix
+Do NOT put shell commands in `trigger.script`. Either:
+1. Set `trigger: null` and put the run instruction in `payload.message` (agentTurn tells the agent to run the script itself), OR
+2. Use the cron's `schedule` alone if no conditional gating is needed.
+The script path must be script-relative or absolute (cwd is the workspace root for agentTurn payloads).
+
+### Metadata
+- Reproducible: yes
+- Related Files: openclaw.json (cron config), scripts/backup/github/hourly_github_backup.sh
+- See Also: ERR-20260718-001 (shell.pass-token-inline — related shell/pipe gotcha)
+- Pattern-Key: config.invalid-cron-trigger
+- Recurrence-Count: 1
+- First-Seen: 2026-07-18
+- Last-Seen: 2026-07-18
+
+### Resolution
+- **Resolved**: 2026-07-18T20:48:00-04:00
+- **Commit/PR**: workspace commit 2dbbf1d (script moved to backup/github/ + cron fixed)
+- **Notes**: Set `trigger` to null, moved run instruction into `payload.message`. Verified `trigger` now null and script runs clean (pushed 2dbbf1d). Same lesson applies to any future cron: `trigger.script` is code-evaluated, not shell.
+- **Promoted**: TOOLS.md (OpenClaw Cron Gotchas)
+---
