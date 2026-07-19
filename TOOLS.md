@@ -83,6 +83,12 @@ Add whatever helps you do your job. This is your cheat sheet.
 - **Card COLOR: the skill CLI (`cards edit`/`create`) has NO `--color` flag**, but the Deck API accepts `color` on a card object via PUT (add `"color": "<hex6>"` to the full payload). Deck stores color as 6-char hex WITHOUT `#` (e.g. BogenJS blue = `6ACDFF`). Card colors are COSMETIC ONLY — Ken uses them as a visual "what am I working on" marker (blue=current, green=done/recent, gray=archived); they carry NO status/code/date meaning. Never read logic into color. See `.learnings/LEARNINGS.md` LRN-20260719-005/008.
 - **Bootstrapping a stalled/half-done refactor branch into Deck:** use `gh compare main...<branch>` + read key files to derive Done (user-confirmed completed work) / To Do (stubbed shells, unwired index, partially-converted endpoints, incomplete methods) / Backlog cards. This is AUTHORIZED bulk capture (user directed it) — distinct from the one-at-a-time rule which guards against auto-scaffolding WITHOUT direction. Keep Last-updated frozen (no code added). See `.learnings/LEARNINGS.md` LRN-20260719-006.
 
+## Browser (managed Chromium)
+- **Open a local page for QA:** call `browser` **`start`** (boots managed Chromium at `/usr/bin/chromium`, returns `cdpReady:true`, pid, `cdpPort`) FIRST, then `open` the URL with `profile="openclaw"`, then `act`/`snapshot` to verify.
+- **Do NOT** use `browser action=open` with `profile="user"` or `profile="openclaw"` as the first step — it fails when no Chrome is running with remote debugging (`Could not connect to Chrome` / `Could not find DevToolsActivePort`). The `open` action only works AFTER `start`.
+- **Dev server:** launch with exec `background: true` (a managed session pid). Inline `nohup ... &` inside a normal exec call gets SIGTERM'd before it binds. See `.learnings/ERRORS.md` ERR-20260719-014.
+- **Verify hover/focus CSS states** by reading the matched stylesheet rule (`document.styleSheets[...].cssRules`, `selectorText === '.x'`), NOT `getComputedStyle().opacity` — the automation cursor often leaves the element hovered, so computed reports the revealed state even at rest. See `.learnings/LEARNINGS.md` LRN-20260719-015.
+
 ## Email (Himalaya)
 
 - Agent inbox: `nextcloud@kendawson.cloud`. Himalaya now uses its default config at `~/.config/himalaya/config.toml` (working `nextcloud` account) — **no `--config` flag needed**; just run `himalaya ...`.

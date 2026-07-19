@@ -765,3 +765,38 @@ mv: cannot remove '/media/ken/USB STICK/openclaw-workspace/skills/skills-creator
 - **Notes**: User cleaned up the mess manually. Lessons captured as LRN-20260719-009/010. Agent to consult MEMORY.md Backup procedures before any future backup.
 
 ---
+
+---
+
+## [ERR-20260719-014] shell.background-server-sigterm
+
+**Logged**: 2026-07-19T18:35:00-04:00
+**Priority**: medium
+**Status**: pending
+**Area**: infra
+
+### Summary
+Starting a long-running dev server with inline `nohup python3 -m http.server 8080 ... &` inside the exec wrapper got killed by SIGTERM before it could serve. Two retries aborted the same way.
+
+### Error
+```
+Command aborted by signal SIGTERM
+```
+(repeated on every inline `nohup ... &` attempt; server never bound)
+
+### Context
+- Attempted to serve `~/Agents/3d-cube-ui` for a browser QA test.
+- Inline backgrounding inside the tool wrapper is terminated when the foreground command returns.
+- The tool's `background: true` flag (or `browser start` for the browser itself) is the correct mechanism.
+
+### Suggested Fix
+For long-running processes, launch with the exec tool's `background: true` flag (yields a managed session pid), or use `browser start` which boots a managed Chromium. Do NOT inline `nohup ... &` inside a normal exec call — it gets SIGTERM'd.
+
+### Metadata
+- Reproducible: yes
+- Related Files: ~/Agents/3d-cube-ui, skills/ (browser tooling)
+- Tags: shell, background, server, sigterm
+- Pattern-Key: shell.background-hang
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19

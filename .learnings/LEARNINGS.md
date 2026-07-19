@@ -556,3 +556,60 @@ On any "backup" request: (1) read MEMORY.md Backup procedures first; (2) USB -> 
 - **Notes**: Procedure confirmed intact in MEMORY.md. Agent to consult before acting.
 
 ---
+
+---
+
+## [LRN-20260719-011] best_practice
+
+**Logged**: 2026-07-19T18:47:00-04:00
+**Priority**: medium
+**Status**: promoted
+**Area**: frontend
+
+### Summary
+To open a local page in a browser for QA, use the `browser` tool's **`start`** action (boots managed Chromium at `/usr/bin/chromium`, CDP ready), then `open`/`act`/`snapshot`. The `open` action with `profile="user"` or `profile="openclaw"` FAILS when no Chrome is running with remote debugging ("Could not connect to Chrome / Could not find DevToolsActivePort").
+
+### Details
+First attempt used `browser action=open profile=user` → error: no Chrome with remote debugging. Fallback `open profile=openclaw` → timed out ("Restart the OpenClaw gateway"). The working path is `browser action=start profile=openclaw` (returns cdpReady:true, pid, cdpPort), THEN `open` with the same profile. We did this yesterday too and should have recalled it before re-litigating the dead-end.
+
+### Suggested Action
+On "open a browser / start a dev server and load the page": (1) for the server, launch with exec `background:true`; (2) for the browser, call `browser start profile=openclaw` first, then `open` the URL, then `act`/`snapshot` to verify. Do not use `open` against a profile that isn't already running.
+
+### Metadata
+- Source: conversation + error
+- Related Files: skills/ (browser tool), .learnings/ERRORS.md ERR-20260719-014
+- Tags: browser, chromium, qa, dev-server
+- Pattern-Key: browser.open-managed-chromium
+- Recurrence-Count: 1
+- First-Seen: 2026-07-18 (yesterday, same path)
+- Last-Seen: 2026-07-19
+
+### See Also
+- LEARNINGS.md LRN-20260719-015 (hover-reveal CSS verification trick — same session)
+
+---
+
+## [LRN-20260719-015] insight
+
+**Logged**: 2026-07-19T18:47:00-04:00
+**Priority**: low
+**Status**: promoted
+**Area**: frontend
+
+### Summary
+When verifying CSS `:hover`-reveal (e.g. `opacity:0` base, `:hover`→`opacity:1`), do NOT trust `getComputedStyle(el).opacity` — the automation cursor often leaves the element hovered, so computed reports `1` even at "rest". Instead read the matched stylesheet rule directly (`document.styleSheets[...].cssRules`, find `selectorText === '.hotspot'`, read `rule.style.opacity`).
+
+### Details
+During 3d-cube-ui QA, all four hotspots reported `computedNow: "1"` despite the design being hover-reveal. Reading the base rule returned `baseRuleOpacity: "0"`, confirming the CSS was correct and the `1` was just automation-hover pollution.
+
+### Suggested Action
+For hover/focus/active state verification, assert against the stylesheet rule, not computed style. For true interaction testing, dispatch a real pointer move off the element, or test via the `browser act` hover then move-away sequence.
+
+### Metadata
+- Source: conversation + verification
+- Related Files: ~/Agents/3d-cube-ui/assets/css/cube.css
+- Tags: css, hover, testing, verification
+- Pattern-Key: frontend.hover-state-verification
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
