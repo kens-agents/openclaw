@@ -277,3 +277,63 @@ Apply this checklist whenever creating/refactoring a skill. Prefer local skills 
 - Last-Seen: 2026-07-18
 
 ---
+
+---
+
+## [LRN-20260719-001] knowledge_gap
+
+**Logged**: 2026-07-19T08:40:00-04:00
+**Priority**: medium
+**Status**: resolved
+**Area**: docs
+
+### Summary
+Of the two skill-building skills (`skills-creator`, `agent-skills`), `skills-creator` is the actionable authoring guide; `agent-skills` is a thinner spec reference. Ken uninstalled `agent-skills`; going forward only `skills-creator` is used.
+
+### Details
+- `skills-creator` (v1.0.3): frontmatter rules, Description Writing Formula (trigger phrases), `{baseDir}` paths, complexity tiers, "never create `_meta.json`". ClawHub-centric (publish flow, quality checklist) — ignore those parts.
+- `agent-skills`: minimal SKILL.md spec + discovery/activation. Useful as a conformance baseline but not needed day-to-day.
+- Decision: uninstall `agent-skills`; use `skills-creator` for format/conventions; never publish (local skills only).
+
+### Suggested Action
+When authoring a skill, read `skills/skills-creator/SKILL.md` for format, then write `skills/<name>/SKILL.md` directly (no skill_workshop, no ClawHub).
+
+### Metadata
+- Source: user_feedback
+- Related Files: skills/skills-creator/SKILL.md, MEMORY.md (skill-creation rule)
+- Tags: skills, authoring, local-only
+- Pattern-Key: simplify.skill-authoring
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
+
+### Resolution
+- **Resolved**: 2026-07-19T08:41:00-04:00
+- **Promoted**: MEMORY.md (skill-creation rule updated to name skills-creator, drop agent-skills, skip publishing)
+
+---
+
+## [LRN-20260719-002] best_practice
+
+**Logged**: 2026-07-19T08:40:00-04:00
+**Priority**: low
+**Status**: pending
+**Area**: config
+
+### Summary
+Main-session OpenClaw cron jobs require `payload.kind="systemEvent"` (not `agentTurn`); `agentTurn` updates are rejected.
+
+### Details
+When editing/creating a cron owned by the main session, the payload must be `{"kind":"systemEvent","text":"..."}`. An `agentTurn` payload triggers: "main cron jobs require payload.kind=\"systemEvent\"". This pairs with ERR-20260719-003 (cron scope) and ERR-20260718-003 (trigger.script eval).
+
+### Suggested Action
+For scheduled main-session crons, use `systemEvent` payloads. Reserve `agentTurn` for isolated/current-session crons if ever needed.
+
+### Metadata
+- Source: error
+- Related Files: openclaw.json (cron config), .learnings/ERRORS.md (ERR-20260719-003, ERR-20260718-003)
+- Tags: cron, scheduling, openclaw
+- Pattern-Key: config.cron-payload
+- Recurrence-Count: 1
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
