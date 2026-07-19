@@ -24,10 +24,13 @@ import re
 import sys
 import urllib.request
 from datetime import datetime, timezone, date, timedelta
+from pathlib import Path
 
 # --- Default location: Pleasant Garden, NC ---
 DEFAULT_URL = "https://www.wunderground.com/forecast/us/nc/pleasant-garden/27313"
-DEFAULT_OUT = "10-day-weather.json"
+# Always resolve relative to this script's directory, so output lands in
+# scripts/weather/ regardless of the current working directory.
+DEFAULT_OUT = str(Path(__file__).resolve().parent / "10-day-weather.json")
 
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
