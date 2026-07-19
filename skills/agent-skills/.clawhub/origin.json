@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "registry": "https://clawhub.ai",
+  "slug": "agent-skills",
+  "ownerHandle": "openlark",
+  "installedVersion": "1.0.1",
+  "installedAt": 1784427869738,
+  "artifact": {
+    "kind": "archive",
+    "sha256": "8cf04928f5690a64bfe6482fc39312daa09edd5977ab4c245b34b66ee4198109",
+    "integrity": "sha256-jPBJKPVpCmS/5kgvw5MS2qCe3Vl3q0wkWzS2buQZgQk="
+  },
+  "skillFile": {
+    "path": "SKILL.md",
+    "sha256": "38ef133a5e027bfa42582386df09b62605d2b306f98ea86ece6f8e65e0d02eb7"
+  }
+}

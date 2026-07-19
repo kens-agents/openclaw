@@ -196,3 +196,84 @@ When capturing a forward idea, ask: "is there a solid plan to act on this now?" 
 - Recurrence-Count: 1
 - First-Seen: 2026-07-18
 - Last-Seen: 2026-07-18
+
+## [LRN-20260718-004] best_practice
+
+**Logged**: 2026-07-18T22:48:00-04:00
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+Scripts that write output files should resolve paths relative to the script's own location (`Path(__file__).resolve().parent / "out.json"`), NOT the current working directory. A cwd-relative default writes to whatever dir the script was launched from — causing stray duplicate files and breaking the chat-read path.
+
+### Details
+The weather script `scripts/weather/10-day-weather.py` had `DEFAULT_OUT = "10-day-weather.json"` (cwd-relative). When run from the workspace root it wrote to `/home/ken/.openclaw/workspace/10-day-weather.json` — a stray duplicate of the real `scripts/weather/` copy. Fixed to script-relative; verified from `/tmp` it lands correctly regardless of cwd.
+
+### Suggested Action
+When writing any script that produces files, default output paths to `Path(__file__).parent` (or accept an absolute `--out`). Never assume the launcher's cwd.
+
+### Metadata
+- Source: conversation (bug fix)
+- Related Files: scripts/weather/10-day-weather.py
+- Tags: script-authoring, paths, cwd
+- Pattern-Key: script.cwd-relative-output
+- Recurrence-Count: 1
+- First-Seen: 2026-07-18
+- Last-Seen: 2026-07-18
+
+---
+
+## [LRN-20260718-005] knowledge_gap
+
+**Logged**: 2026-07-18T22:48:00-04:00
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+The agent's email identity is its OWN mailbox `nextcloud@kendawson.cloud` (Hostinger IMAP/SMTP, sends via `smtp.hostinger.com`) — NOT Ken's personal `ken@kendawson.online`. `bert@kendawson.cloud` is a public alias for the `nextcloud@` mailbox. OpenClaw currently SHARES this inbox with the Nextcloud server. The agent has NO access to Ken's personal email account.
+
+### Details
+I incorrectly documented in an early README draft that the agent "sends via ken@kendawson.online". Ken corrected it: the agent has its own Hostinger mailbox, separate from his personal account. Verified via `~/.config/himalaya/config.toml` (account `nextcloud`, login `nextcloud@kendawson.cloud`, both IMAP + SMTP Hostinger).
+
+### Suggested Action
+When describing agent email, use `nextcloud@kendawson.cloud` (or its `bert@` alias). Never imply the agent sends from or accesses `ken@kendawson.online`. This is now correct in README.md §2 and USER.md.
+
+### Metadata
+- Source: user_feedback (correction)
+- Related Files: ~/.config/himalaya/config.toml, README.md, USER.md
+- Tags: email, himalaya, nextcloud, identity
+- Pattern-Key: email.agent-mailbox-not-personal
+- Recurrence-Count: 1
+- First-Seen: 2026-07-18
+- Last-Seen: 2026-07-18
+
+---
+
+## [LRN-20260718-006] best_practice
+
+**Logged**: 2026-07-18T22:48:00-04:00
+**Priority**: low
+**Status**: pending
+**Area**: docs
+
+### Summary
+When authoring OpenClaw/agent skills, follow the Agent Skills standard: (1) `description` is the highest-leverage field — use the formula [action verb] + [value prop] + 5+ trigger phrases ("Use when..."); (2) determine complexity tier first (Simple <150 lines / no scripts, Medium, Complex); (3) write for the LLM (actionable directives + tables), not human docs; (4) always include a `## Gotchas` section (most valuable content); (5) never create `_meta.json` (ClawHub auto-generates); (6) use `clawbot` key (not `openclaw`) in metadata, single-line JSON; (7) use `{baseDir}` for script paths; (8) keep SKILL.md <300–500 lines, split deep content to `references/`.
+
+### Details
+Learned from the `skills-creator` and `agent-skills` reference skills while packaging the `github-agent-workflow` skill (local-only, not published to ClawHub). The standard also warns against anti-patterns: Swiss-Army skill (one skill = one thing), vague description, over-prescription (give direction not exact scripts — except for fragile/proven commands), missing gotchas, monolithic files.
+
+### Suggested Action
+Apply this checklist whenever creating/refactoring a skill. Prefer local skills (no ClawHub publish) for internal workflows.
+
+### Metadata
+- Source: simplify-and-harden (skill authoring insight)
+- Related Files: skills/github-agent-workflow/SKILL.md, skills/skills-creator/, skills/agent-skills/
+- Tags: skill-authoring, clawhub, agent-skills
+- Pattern-Key: skill.authoring-standard
+- Recurrence-Count: 1
+- First-Seen: 2026-07-18
+- Last-Seen: 2026-07-18
+
+---

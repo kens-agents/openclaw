@@ -505,6 +505,264 @@
           "status": "unsigned"
         }
       }
+    },
+    "skills-creator": {
+      "version": "1.0.3",
+      "installedAt": 1784427553174,
+      "registry": "https://clawhub.ai",
+      "ownerHandle": "jau123",
+      "artifact": {
+        "kind": "archive",
+        "sha256": "3f2501a0ceb17e69763be4fb127f489d184c5eeffd0ef3b9c330213524f83cbe",
+        "integrity": "sha256-PyUBoM6xfml2O+T7En9InRhMXu/9DvO5wzAhNST4PL4="
+      },
+      "skillFile": {
+        "path": "SKILL.md",
+        "sha256": "ef7db4b9283fc85fd16945c09c67c6a8f64e37a1e37c54f416473d58b5eb8c4f"
+      },
+      "verification": {
+        "schema": "clawhub.skill.verify.v1",
+        "ok": false,
+        "decision": "fail",
+        "reasons": [
+          "security.status_not_clean"
+        ],
+        "card": {
+          "available": true,
+          "path": "skill-card.md",
+          "url": "https://wry-manatee-359.convex.site/api/v1/skills/skills-creator/card?ownerHandle=jau123&version=1.0.3",
+          "sha256": "df6ad33c006cd3bfa95a0b6dc49e8fc207ae74cc25a7dbfa043eabf20af26204",
+          "size": 2338,
+          "contentType": "text/markdown; charset=utf-8"
+        },
+        "artifact": {
+          "sourceFingerprint": "2b81692ed8edf7bc7ebc7b44b49154f6abcdd5da0c809bea3438505f680ceb8f",
+          "bundleFingerprints": [
+            "ca4f70e88d4d0a65cbf271abe73002cb5bfaac0d1fd508d5f6f420fc1b9763be"
+          ],
+          "files": [
+            {
+              "path": "README.md",
+              "size": 3724,
+              "sha256": "1bac4f7c24134721d9424069adf73d377ebcc160dc577b2a2c48866d1691afbe",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "SKILL.md",
+              "size": 12614,
+              "sha256": "ef7db4b9283fc85fd16945c09c67c6a8f64e37a1e37c54f416473d58b5eb8c4f",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "assets/skill-template.md",
+              "size": 1393,
+              "sha256": "8ac056ea26d9b9de849147b57cc534e2f47701d7cc3b48adc6d8b8f78d90510a",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "references/best-practices.md",
+              "size": 9327,
+              "sha256": "4f85403d54f1f12074ef70c7dc1aadf949dc2935b3d7a33eac171b67e55957e3",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "references/quality-checklist.md",
+              "size": 6204,
+              "sha256": "0e2f3e0a3a930e58cf610cb7c20bd08f44f093b4be73d305521dbbce1c68300a",
+              "contentType": "text/markdown"
+            }
+          ]
+        },
+        "provenance": {
+          "source": "unavailable",
+          "reason": "No server-resolved GitHub import provenance is stored for this version."
+        },
+        "security": {
+          "status": "suspicious",
+          "passed": false,
+          "rawStatus": "suspicious",
+          "verdict": "suspicious",
+          "confidence": "high",
+          "summary": "This skill is mostly a coherent skill-building guide, but it includes advice that can make generated skills less transparent to security review.",
+          "model": "gpt-5.5",
+          "checkedAt": 1779963405951,
+          "signals": {
+            "staticScan": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "reasonCodes": [],
+              "summary": "No suspicious patterns detected.",
+              "engineVersion": "v2.4.5",
+              "checkedAt": 1777525802069
+            },
+            "virusTotal": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "verdict": null,
+              "analysis": null,
+              "source": "engines",
+              "scanner": null,
+              "engineStats": {
+                "harmless": 0,
+                "malicious": 0,
+                "suspicious": 0,
+                "undetected": 66
+              },
+              "checkedAt": 1780089835070
+            },
+            "skillSpector": {
+              "status": "suspicious",
+              "rawStatus": "suspicious",
+              "score": 85,
+              "severity": "CRITICAL",
+              "recommendation": "DO_NOT_INSTALL",
+              "issueCount": 7,
+              "scannerVersion": "2.0.0",
+              "summary": null,
+              "error": null,
+              "checkedAt": 1779963382766
+            },
+            "dependencyRegistry": null
+          }
+        },
+        "signature": {
+          "status": "unsigned"
+        }
+      }
+    },
+    "agent-skills": {
+      "version": "1.0.1",
+      "installedAt": 1784427869738,
+      "registry": "https://clawhub.ai",
+      "ownerHandle": "openlark",
+      "artifact": {
+        "kind": "archive",
+        "sha256": "8cf04928f5690a64bfe6482fc39312daa09edd5977ab4c245b34b66ee4198109",
+        "integrity": "sha256-jPBJKPVpCmS/5kgvw5MS2qCe3Vl3q0wkWzS2buQZgQk="
+      },
+      "skillFile": {
+        "path": "SKILL.md",
+        "sha256": "38ef133a5e027bfa42582386df09b62605d2b306f98ea86ece6f8e65e0d02eb7"
+      },
+      "verification": {
+        "schema": "clawhub.skill.verify.v1",
+        "ok": true,
+        "decision": "pass",
+        "reasons": [],
+        "card": {
+          "available": true,
+          "path": "skill-card.md",
+          "url": "https://wry-manatee-359.convex.site/api/v1/skills/agent-skills/card?ownerHandle=openlark&version=1.0.1",
+          "sha256": "27b9eb72bea085e849c41e2e84d4a8c5a023acf6cce64d3a8ea90925d01a8ba0",
+          "size": 2121,
+          "contentType": "text/markdown; charset=utf-8"
+        },
+        "artifact": {
+          "sourceFingerprint": "9aa10606bfa2c2a066668b22591f637b6c169aa0b6333dc27a7462f47c4ab88d",
+          "bundleFingerprints": [
+            "87679cd8b9f0e40fc40a0f134b4cbc23d242e246912e06712e7c00f5ea440c97"
+          ],
+          "files": [
+            {
+              "path": "SKILL.md",
+              "size": 1505,
+              "sha256": "38ef133a5e027bfa42582386df09b62605d2b306f98ea86ece6f8e65e0d02eb7",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "references/anti-patterns.md",
+              "size": 1710,
+              "sha256": "9772ccf34a026a1d5f86827edfbe79eb35db6b282926dabb8ec37ec04966f0f8",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "references/authoring.md",
+              "size": 4468,
+              "sha256": "e06004b1f0d864450d7b662e7653a6b44dc1724292c8729d60cc3a05415a85e8",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "references/products.md",
+              "size": 724,
+              "sha256": "fb31400e9caddcd54bca622f7d615c10cd65905b4f12c633e039e288907ee47f",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "references/quick-start.md",
+              "size": 1057,
+              "sha256": "ffa2aa5b060a128b3d979530c2441085622c782fdd7cd6843f5f4b650ef72ef9",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "references/spec.md",
+              "size": 4512,
+              "sha256": "ba62bae5f621e714c6eb5ceab879e175a6748daf02761c690ce976c71201257f",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "references/using-scripts.md",
+              "size": 1527,
+              "sha256": "f39aa4cc35d7b9c3ee083ce7198052f6f8db1f25f6ff0c19d1e84cfff3ea56aa",
+              "contentType": "text/markdown"
+            }
+          ]
+        },
+        "provenance": {
+          "source": "unavailable",
+          "reason": "No server-resolved GitHub import provenance is stored for this version."
+        },
+        "security": {
+          "status": "clean",
+          "passed": true,
+          "rawStatus": "clean",
+          "verdict": "benign",
+          "confidence": "high",
+          "summary": "This is a documentation-only reference skill for creating and validating Agent Skills, with no bundled code, hidden execution, credential handling, or persistence.",
+          "model": "gpt-5.5",
+          "checkedAt": 1782474138365,
+          "signals": {
+            "staticScan": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "reasonCodes": [],
+              "summary": "No suspicious patterns detected.",
+              "engineVersion": "v2.4.25",
+              "checkedAt": 1782449842634
+            },
+            "virusTotal": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "verdict": null,
+              "analysis": null,
+              "source": "engines",
+              "scanner": null,
+              "engineStats": {
+                "harmless": 0,
+                "malicious": 0,
+                "suspicious": 0,
+                "undetected": 65
+              },
+              "checkedAt": 1782450107022
+            },
+            "skillSpector": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "score": 0,
+              "severity": "LOW",
+              "recommendation": "SAFE",
+              "issueCount": 0,
+              "scannerVersion": "2.3.7",
+              "summary": null,
+              "error": null,
+              "checkedAt": 1782474099084
+            },
+            "dependencyRegistry": null
+          }
+        },
+        "signature": {
+          "status": "unsigned"
+        }
+      }
     }
   }
 }
