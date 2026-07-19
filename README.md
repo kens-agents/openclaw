@@ -50,13 +50,14 @@ secrets live off-GitHub.
 
 ---
 
-## 3. Backup strategy (3 independent copies)
+## 3. Backup strategy (4 independent copies)
 
 | Copy | Where | How | Trigger |
 |------|-------|-----|---------|
 | **Local workspace** | `~/openclaw/workspace` | Live files | continuous |
 | **GitHub brain repo** | `kens-agents/openclaw-workspace` (private) | `scripts/backup/github/hourly_github_backup.sh` | `hourly-github-backup` cron (`:05` every hour) |
 | **USB drive** | `/media/ken/USB STICK/openclaw-backups/` | `scripts/backup/usb/openclaw_backup.py --run` | manual (Ken plugs in drive) |
+| **CloneZilla disk image** | offline image (305 GB, includes all Nextcloud files) | CloneZilla full-drive image | monthly (most recent: 2026-07-17) |
 
 **GitHub backup** — auto-commits + pushes uncommitted changes hourly. No-op
 when clean. Silent unless it **fails** (then alerts Telegram). Manual push also
@@ -125,6 +126,11 @@ check console, verify diff. Confirm before starting any listener.
 `workspace/` → `gpg -d openclaw.json.gpg > ~/.openclaw/openclaw.json` → restore
 himalaya config + `pass` store + `startup-gpg.sh`. Full steps in
 `scripts/backup/usb/README.md`.
+
+**From CloneZilla (full disk image):** once per month Ken images the **entire drive**
+(305 GB) with CloneZilla — a complete offline snapshot that also captures all
+Nextcloud files. Most recent image: **2026-07-17**. This is the deepest recovery
+layer (covers the whole machine, not just the agent brain).
 
 ---
 
