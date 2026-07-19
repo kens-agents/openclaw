@@ -41,7 +41,7 @@ how they work, and how to recover.
 | **GitHub** (`kens-agents`) | `gh` CLI, authed as `kens-agents` (noreply git identity). | Agent brain backup repo `kens-agents/openclaw-workspace`; fork+PR code workflow to `kendawson-online/*`. |
 | **Nextcloud** (`nextcloud@kendawson.cloud`) | `skills/openclaw-nextcloud/` — token from `pass`. | Tasks (to-do tracking), Deck (project tracking), Files, Notes. |
 | **Hostinger** (domains) | Custom read-only MCP server `scripts/hostinger/` — token from `pass`. | Domain/website portfolio as OpenClaw tools (`list_domains`, `get_domain_details`). |
-| **Himalaya** (email) | Default config at `~/.config/himalaya/config.toml`. | Agent inbox `nextcloud@kendawson.cloud`; sends via `ken@kendawson.online`. |
+| **Himalaya** (email) | Default config at `~/.config/himalaya/config.toml` (account `nextcloud`). | Agent's own mailbox `nextcloud@kendawson.cloud` (Hostinger IMAP/SMTP, sends via `smtp.hostinger.com`). `bert@kendawson.cloud` is a public alias for it. OpenClaw currently **shares this inbox with the Nextcloud server**. No access to Ken's personal `ken@kendawson.online` account. |
 | **Telegram** | OpenClaw channel `telegram:8563113206`. | Cron alerts + direct chat. |
 
 Secrets (tokens, `openclaw.json`, `~/.password-store`) come from `pass` — never
