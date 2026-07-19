@@ -264,7 +264,7 @@ The script path must be script-relative or absolute (cwd is the workspace root f
 - Related Files: openclaw.json (cron config), scripts/backup/github/hourly_github_backup.sh
 - See Also: ERR-20260718-001 (shell.pass-token-inline — related shell/pipe gotcha)
 - Pattern-Key: config.invalid-cron-trigger
-- Recurrence-Count: 1
+- Recurrence-Count: 2
 - First-Seen: 2026-07-18
 - Last-Seen: 2026-07-18
 
@@ -272,5 +272,5 @@ The script path must be script-relative or absolute (cwd is the workspace root f
 - **Resolved**: 2026-07-18T20:48:00-04:00
 - **Commit/PR**: workspace commit 2dbbf1d (script moved to backup/github/ + cron fixed)
 - **Notes**: Set `trigger` to null, moved run instruction into `payload.message`. Verified `trigger` now null and script runs clean (pushed 2dbbf1d). Same lesson applies to any future cron: `trigger.script` is code-evaluated, not shell.
-- **Promoted**: TOOLS.md (OpenClaw Cron Gotchas)
+- **Promoted**: TOOLS.md (OpenClaw Cron Gotchas); also documented in workspace README.md §5.
 ---
