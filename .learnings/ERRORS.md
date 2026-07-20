@@ -800,3 +800,37 @@ For long-running processes, launch with the exec tool's `background: true` flag 
 - Recurrence-Count: 1
 - First-Seen: 2026-07-19
 - Last-Seen: 2026-07-19
+
+## [ERR-20260720-1A5] openclaw_session_sweep
+
+**Logged**: 2026-07-20T18:17:17.664Z
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+Session-end sweep detected 4 possible errors in the previous OpenClaw session.
+
+### Error
+```
+"text": "The `sudo rm` failed because there's no terminal for the password — and `rm -rf` on a system path is exactly the kind of thing I shouldn't force through with stored creds anyway. `/var/www/ht…
+"text": "The agent run failed before producing a reply."
+Two of the three matched; the third had a leading-space mismatch. Let me fix just that comment (and the other two already applied — let me verify). Actually the error says edits[2] failed but edits[0]…
+Validation failed for tool "edit":
+```
+
+### Context
+- Detected by the self-improvement hook on `/new` (OpenClaw has no per-tool-call hook, so errors are swept from the session transcript at session end)
+- Session key: agent:main:main
+- Session transcript: /home/ken/.openclaw/agents/main/sessions/ecef7e6f-3715-46fb-aac9-e7b1573591fd.jsonl
+- Excerpts are truncated and redacted; check the transcript for full context
+
+### Suggested Fix
+Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+
+### Metadata
+- Source: openclaw-error-sweep
+- Reproducible: unknown
+- Pattern-Key: runtime.failure
+
+---
