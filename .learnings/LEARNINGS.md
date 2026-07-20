@@ -806,3 +806,90 @@ When focusing a region/wrapper for a11y, suppress the outline on the focused ele
 - Recurrence-Count: 1
 
 ---
+
+## [LRN-20260720-006] correction
+
+**Logged**: 2026-07-20T16:10:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: frontend
+
+### Summary
+The 3d-cube-ui bottom-face visible-text-spin bug: the rotation map's `targetFace` (label) does NOT always equal the geometrically-actual face (`currentFace = geoFront(cx,cy)`). The Phase-2 hide/fade/rotate machinery was keyed off `targetFace`, so when the map said "top" but the real orientation was "bottom", it hid TOP and left BOTTOM un-hidden + rotated visibly at transition end.
+
+### Details
+- `goToFace(targetFace)` computes `currentFace = geoFront(currentX,currentY)` (authoritative). But the fade block used `targetFace` for `getElementById(face-${targetFace}-content)`, `applyTextRotation(targetFace)`, `text-fade`, and `fadeInText(targetFace)`. When `targetFace !== currentFace` (happens for top/bottom reached via ring step), the wrong face got hidden and the real one spun visibly.
+- Fix: key all Phase-2 ops off `currentFace` (and capture `const settledFace = currentFace` for the post-transition timeout), never `targetFace`. `targetFace` is only used to pick the rotation *direction/axis*, not as face identity.
+- Verified in a FRESH browser tab (stale cache had masked the first attempt — see ERR-20260720-4): both `2->5->4->6->2` and `4->5->2->6->4` now show `minOpacity:0` + a single constant `rotateZ` on the bottom face during the transition. No visible spin.
+
+### Suggested Action
+When a face identity and a navigation target can diverge, derive face identity from geometry/state and use THAT for any per-face DOM ops — never the navigation label.
+
+### Metadata
+- Source: user_feedback (Ken: "4->6 and 2->6 still shows rotating text on 6")
+- Related Files: ~/Agents/3d-cube-ui/assets/js/app.js (goToFace Phase-2 block)
+- See Also: LRN-20260720-003, ERR-20260720-4
+- Tags: 3d-cube-ui, targetface-vs-geometric, text-readability, fade
+- Pattern-Key: frontend.targetface-identity
+- Recurrence-Count: 1
+
+---
+
+## [LRN-20260720-007] correction
+
+**Logged**: 2026-07-20T16:35:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: frontend
+
+### Summary
+3d-cube-ui: left/right (yaw) navigation while on the TOP or BOTTOM pole face was a no-op — it spun the cube in place and reloaded the same pole face. Up/down (pitch) off the pole worked.
+
+### Details
+- Cause: yaw accumulates `currentY` (rotateY). But a pole face is the front face for ALL values of `cy` (top at cx=-90, bottom at cx=+90, regardless of cy), so changing cy never changes `geoFront` → stays on the pole. The destination from TOP_MAP/BOTTOM_MAP was correct; the *rotation* applied (yaw) just couldn't leave the pole.
+- Fix in `step()`: when the SOURCE is a pole AND the direction is left/right (yaw), call `goToFace(dest, {axis:null})` to SNAP to the destination side face's canonical orientation ("roll off the pole"). Up/down from a pole and all side-face moves still accumulate (continuous spin). Verified in a fresh browser tab: face1->top->right=face2, ->left=face4; face2->top->right=face3, ->left=face1.
+
+### Suggested Action
+On a spherical/pole UI, yaw from the pole must snap (or be remapped), never accumulate — accumulation is a no-op there.
+
+### Metadata
+- Source: user_feedback
+- Related Files: ~/Agents/3d-cube-ui/assets/js/app.js (step())
+- See Also: LRN-20260720-006
+- Tags: 3d-cube-ui, pole, yaw, navigation, snap
+- Pattern-Key: frontend.pole-yaw
+- Recurrence-Count: 1
+
+---
+
+## [LRN-20260720-008] correction
+
+**Logged**: 2026-07-20T16:35:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: frontend
+
+### Summary
+3d-cube-ui: `TOP_MAP.right` (the top-face neighbor table when pitched from the RIGHT/face-2 side) had its left/right entries swapped, so from face2 on top, pressing right went to face1 instead of face3.
+
+### Details
+- The top face's four side neighbors form a ring: front(1)->right(2)->back(3)->left(4)->front (clockwise viewed from above). The correct TOP_MAP (verified against Ken's diagram) is:
+  - front:  up=back,  down=front, left=left,  right=right
+  - right:  up=left,  down=right, left=front, right=back   <-- left/right were swapped before fix
+  - back:   up=front, down=back,  left=right, right=left
+  - left:   up=right, down=left,  left=back,  right=front
+- Only `TOP_MAP.right` needed the left/right swap; the other three top entries and all four BOTTOM_MAP entries already matched. `BOTTOM_MAP` is the mirror of TOP_MAP with up/down flipped.
+- The destination must be derived from the physical adjacency ring, NOT assumed. Verified in fresh browser tabs against Ken's two test cases (face1 and face2 starting contexts).
+
+### Suggested Action
+For face-adjacency maps, derive neighbors from the physical ring order; cross-check both "from face1" and "from face2" contexts, since a swap is invisible from one context but wrong from the other.
+
+### Metadata
+- Source: user_feedback
+- Related Files: ~/Agents/3d-cube-ui/assets/js/app.js (TOP_MAP/BOTTOM_MAP)
+- See Also: LRN-20260720-007
+- Tags: 3d-cube-ui, adjacency, rotation-map, top-bottom
+- Pattern-Key: frontend.adjacency-ring
+- Recurrence-Count: 1
+
+---

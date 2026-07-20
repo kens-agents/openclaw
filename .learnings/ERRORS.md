@@ -909,3 +909,34 @@ curl -L https://localhost/3d-cube-ui/ -> 404   (wrong zone: port 80/443 = Nextcl
 - Recurrence-Count: 1
 
 ---
+
+## [ERR-20260720-4] stale-browser-cache-masks-fix
+
+**Logged**: 2026-07-20T16:10:00-04:00
+**Priority**: medium
+**Status**: resolved
+**Area**: frontend
+
+### Summary
+After fixing the 3d-cube-ui bottom-face visible-spin bug (key the hide/fade off `currentFace`, not the map's `targetFace`), a re-run probe on the OLD tab still showed the bug. Conclusion was nearly wrong — the fix "didn't work."
+
+### Error
+Probe on tab `t4` (opened before the file was re-cp'd, then only navigated within) reported `face-bottom-content` at `opacity:1` with `rotateZ(63.43deg)->rotateZ(-90deg)` flip during the transition — i.e. bug still present. But `fetch('/.../app.js', {cache:'no-store'})` FROM THAT SAME TAB returned the FIXED file.
+
+### Context
+- The `<script src>` was fetched at tab-open time (pre-fix). Subsequent in-tab navigation does NOT re-fetch the script; only a fresh page load revalidates. `fetch(no-store)` bypassed cache and proved the server had the fix.
+- Apache sends only `Last-Modified`/`ETag` (no `Cache-Control`/`Expires`), so a fresh tab correctly revalidated and got the new file.
+- Opening a NEW tab at the same URL and probing showed `minOpacity:0` + constant `rotateZ(-90deg)` — bug gone.
+
+### Suggested Fix
+When verifying a front-end fix in-browser, always open a FRESH tab (or hard-reload) after editing the served file — never trust a probe on a tab that was open before the edit. Confirm via `fetch(no-store)` if unsure whether the running code matches the file.
+
+### Metadata
+- Reproducible: yes (probe on stale tab)
+- Related Files: /var/www/html/3d-cube-ui/assets/js/app.js, ~/Agents/3d-cube-ui/assets/js/app.js
+- See Also: LRN-20260720-003, LRN-20260720-006
+- Tags: browser-cache, stale-js, verification
+- Pattern-Key: frontend.stale-cache
+- Recurrence-Count: 1
+
+---
