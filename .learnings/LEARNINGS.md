@@ -893,3 +893,32 @@ For face-adjacency maps, derive neighbors from the physical ring order; cross-ch
 - Recurrence-Count: 1
 
 ---
+
+## [LRN-20260720-009] correction
+
+**Logged**: 2026-07-20T17:06:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: frontend
+
+### Summary
+3d-cube-ui: correct face loaded but the cube spun the LONG way (~270deg / 180deg detour) on pole-yaw snaps. Repro: start face3, up->top, left->face2, up->top, right -> lands face3 but travels the long way around. face1/face2 sequences looked fine only because they happened to land on short paths.
+
+### Details
+- Cause: the SNAP branch in goToFace assigned the RAW canonical angle (currentX=rot.x; currentY=rot.y) regardless of the current accumulated angle. E.g. currentY had accumulated to -90, snap set it to back.y=180 -> animates -90->180 = +270deg (long way). Correct is -90 -> -180 (same face, short way).
+- Fix: snap to the NEAREST 360-equivalent of the canonical value:
+  `const nearestEquiv=(cur,target)=>target+360*Math.round((cur-target)/360); currentX=nearestEquiv(currentX,rot.x); currentY=nearestEquiv(currentY,rot.y);`
+- Hardens ALL snap paths (number keys, deep-link, drag-snap, pole-yaw), not just pole-yaw. Verified: face3 sequence now rolls yaw -90->-180 (short) and lands face3.
+
+### Suggested Action
+When snapping a continuously-accumulated rotation to a canonical angle, always resolve to the nearest 360-equivalent of the target, never the raw value, or you get long-way spins.
+
+### Metadata
+- Source: user_feedback
+- Related Files: ~/Agents/3d-cube-ui/assets/js/app.js (goToFace snap branch)
+- See Also: LRN-20260720-007
+- Tags: 3d-cube-ui, rotation, shortest-path, snap, mod360
+- Pattern-Key: frontend.snap-nearest-angle
+- Recurrence-Count: 1
+
+---
