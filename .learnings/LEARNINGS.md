@@ -613,3 +613,28 @@ For hover/focus/active state verification, assert against the stylesheet rule, n
 - Recurrence-Count: 1
 - First-Seen: 2026-07-19
 - Last-Seen: 2026-07-19
+
+---
+
+### Local dev server port — use 1337, NOT 8080
+
+**Status**: active
+**Area**: dev-server, ports
+
+### Summary
+When spinning up **any** local dev/test server (not just the cube UI), default to **port 1337**. The following ports are in use by other services on this machine — **avoid them**: `80`, `443`, `8080`, `2112`.
+
+### Details
+In an earlier session the cube UI dev server was started on 8080; that port collides with other services on Ken's machine, so it broke. Ken clarified (2026-07-19) this is a general rule for ALL local dev servers, and named the specific ports to avoid: 80, 443, 8080, 2112. 1337 is the safe default. If 1337 is ever taken, pick another free high-port rather than one of the reserved ones.
+
+### Suggested Action
+Before starting any local dev/test server, bind to 1337 (or another clearly-free high port). Never use 80, 443, 8080, or 2112. When in doubt, check with `ss -ltnp` first.
+
+### Metadata
+- Source: user correction (conversation)
+- Related Files: ~/Agents/3d-cube-ui (python3 -m http.server 1337)
+- Tags: dev-server, port, 1337, 8080, 80, 443, 2112, local-testing
+- Pattern-Key: devserver.use-port-1337-not-8080
+- Recurrence-Count: 2
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
