@@ -673,3 +673,136 @@ When Ken requests extended/multi-device testing: `cp -r ~/Agents/<project> /var/
 - Recurrence-Count: 1
 - First-Seen: 2026-07-19
 - Last-Seen: 2026-07-19
+
+## [LRN-20260720-001] correction
+
+**Logged**: 2026-07-20T15:03:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: infra
+
+### Summary
+When the preview 404'd on the wrong port, the agent guessed about redirects/HTTPS instead of checking the documented learning. Ken stopped it: "Don't start guessing. Check your skill … particularly your learning."
+
+### Details
+The local test-vhost rule (Apache on **port 1337**, `/var/www/html` = test copy, source of truth `~/Agents/<project>`) was already in `.learnings/LEARNINGS.md#LRN-20260719-001` and the session's MEMORY.md note. The agent had not internalized it and went down a wrong path (port 80→443 = Nextcloud/default zone → 404). The fix was trivial once the learning was consulted: use `:1337`.
+
+### Suggested Action
+Make "check learnings before guessing" a default behavior for environment/preview/port questions. Grep `.learnings/` and MEMORY.md first; never guess infrastructure details that are documented.
+
+### Metadata
+- Source: user_feedback
+- Related Files: .learnings/LEARNINGS.md#LRN-20260719-001, MEMORY.md (Local dev server), /etc/apache2/ports.conf
+- See Also: ERR-20260720-3
+- Tags: check-learnings-first, preview, 1337, guessing
+- Pattern-Key: infra.check-learning-first
+- Recurrence-Count: 1
+
+---
+
+## [LRN-20260720-002] knowledge_gap
+
+**Logged**: 2026-07-20T15:03:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: frontend
+
+### Summary
+Phase 2 (text readability) of the 3d-cube-ui refactor originally shipped a **guessed** per-face `rotateZ` lookup (`TEXT_Z`: side faces `norm180(cx)`, top `norm180(cy)`, bottom `norm180(-cy)`). It was a wrong guess — upright on some faces, tilted/upside-down on others.
+
+### Details
+The correct method (the matrix approach) derives each face's `rotateZ` from the cube's actual `(currentX, currentY)` composed with the face's **base transform from cube.css** (the ground truth: front `rotateY(0)`, right `rotateY(90)`, back `rotateY(180)`, left `rotateY(-90)`, top `rotateX(90)`, bottom `rotateX(-90)`). For the active (viewer-facing) face, `R_faceBase · rotateZ` is an in-plane spin, so we solve `textZ = -atan2(v.y, v.x)` where `v = Rx(cx)·Ry(cy)·(R_faceBase·e_x)`. This is exact for ANY accumulated angle (rotation matrices are periodic), not just canonical poses.
+Verified by brute-forcing all 81 reachable (cx,cy) orientations: active face's text +X maps to screen +X with worst error ~2e-16 (0 failures). All six canonical poses compute textZ=0 (matches the known-good Phase 1 baseline).
+
+### Suggested Action
+Never ship a guessed formula for 3D/coordinate math. Derive from the documented source-of-truth transforms and verify by brute-force over the reachable state space before declaring it correct.
+
+### Metadata
+- Source: user_feedback (Ken flagged "my TEXT_Z formula was a wrong guess")
+- Related Files: ~/Agents/3d-cube-ui/assets/js/app.js (computeTextZ), assets/css/cube.css (face base transforms)
+- Tags: 3d-cube-ui, phase2, text-readability, matrix-method, rotation
+- Pattern-Key: frontend.guessed-formula
+- Recurrence-Count: 1
+
+---
+
+## [LRN-20260720-003] correction
+
+**Logged**: 2026-07-20T15:40:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: frontend
+
+### Summary
+On the 3d-cube-ui refactor, the rotation graph produced a **state/URL desync**: pressing up repeatedly from a non-face-1 side face, the URL/active-face said "face5" while the cube visually showed face6 (and text rotated visibly on one step). Also a focus square appeared around the cube after rotating.
+
+### Details
+- Root cause of desync: `currentFace` was set to the rotation map's *target string* (`currentFace = targetFace`), which could lag the real geometric orientation — especially because the canonical `faceRotations` for `top`/`bottom` were inverted vs the actual CSS base transforms (top should be `rotateX(-90)` = `x:-90`, bottom `rotateX(90)` = `x:90`). The map logic for *which neighbor* was fine; the *resulting face label* was wrong.
+- The text-rotation (Phase 2 `computeTextZ`) was NOT the bug — it was already correct (verified by brute force over 81 orientations). The visible text spin was a separate over-eager "orient all six faces up front" change; fixed earlier by orienting only the target during transition and the rest after settle.
+- **The fix that actually worked:** derive `currentFace` from geometry — but my first `geoFront` (hand-rolled 3D normal math with a guessed sign convention) was WRONG (said up→bottom; the browser said up→top). Lesson: do NOT guess CSS 3D-convention signs by hand.
+- **Correct approach:** measure the real `(currentX,currentY) → visible-face` mapping empirically in a browser (drive the cube to each 90° state, read which `.face` has the largest `getBoundingClientRect` area — the one facing the viewer). Encode that as a literal 81-cell lookup table (`FRONT_BY_XY`). Then `currentFace = geoFront(currentX,currentY)` is always the true front. Zero desync, verified 81/81 against the measurement and against Ken's reported key sequences (2→5→4→6→2, 4→5→2→6→4, 1→5→3→6→1, 1→2→3→4→1).
+
+### Suggested Action
+For ANY CSS-3D / orientation problem, measure the truth in a real browser (getBoundingClientRect / DOMMatrix) rather than reasoning about rotation-matrix sign conventions. Encode empirical lookups as literals when the state space is small (multiples of 90 → only 81 cells). Don't ship a guessed matrix formula and call it done.
+
+### Metadata
+- Source: user_feedback (Ken: "URL says face5 but I see face6")
+- Related Files: ~/Agents/3d-cube-ui/assets/js/app.js (geoFront/FRONT_BY_XY), assets/css/cube.css (.face:focus outline fix)
+- See Also: LRN-20260720-002, ERR-20260720-3
+- Tags: 3d-cube-ui, geometry, empirical, desync, rotation, css-3d
+- Pattern-Key: frontend.guessed-convention
+- Recurrence-Count: 1
+
+---
+
+## [LRN-20260720-004] best_practice
+
+**Logged**: 2026-07-20T15:40:00-04:00
+**Priority**: medium
+**Status**: resolved
+**Area**: frontend
+
+### Summary
+Browser automation (managed Chromium via the `browser` tool) is the right way to empirically verify CSS-3D behavior and validate a `computeTextZ`-style math fix — without relying on the agent's own (often wrong) sign conventions.
+
+### Details
+For the 3d-cube-ui Phase-2 text readability, I verified `computeTextZ` by brute-forcing all 81 orientations in Node (text +X maps to screen +X, worst error 2e-16) — that proved the math at rest. For the *which-face-is-front* desync, I ran an in-page `evaluate` that set the cube transform to each `(cx,cy)` and read `getBoundingClientRect().width*height` per `.face` to find the largest (front-facing) one. That empirical table was encoded literally and matched Ken's manual test sequences exactly. The `browser` tool's `start`→`open`→`act(evaluate)` flow worked (CDP on Chromium at /usr/bin/chromium). Note: the SSRF allowlist for localhost must include `localhost`/`127.0.0.1` (see LRN-20260718-001).
+
+### Suggested Action
+When a CSS-3D / layout / visual claim needs checking, drive a real browser and MEASURE (rect area, computed transform, scroll position) instead of asserting from first principles. Keep the measurement script tiny and read-only.
+
+### Metadata
+- Source: simplify-and-harden
+- Related Files: ~/Agents/3d-cube-ui, /var/www/html/3d-cube-ui (test vhost :1337)
+- See Also: LRN-20260720-003
+- Tags: browser-verify, css-3d, empirical, 3d-cube-ui
+- Pattern-Key: frontend.browser-verify
+- Recurrence-Count: 1
+
+---
+
+## [LRN-20260720-005] correction
+
+**Logged**: 2026-07-20T15:40:00-04:00
+**Priority**: low
+**Status**: resolved
+**Area**: frontend
+
+### Summary
+A focus square appeared around the cube after navigation. Cause: `setActiveFace` calls `activeFaceEl.focus()` on the `.face` element (set `tabindex="-1"`) for screen-reader announcement, but only `.face-content:focus` had `outline:none` — the `.face` itself drew the ring.
+
+### Details
+Fix: added `.face:focus, .face.face-active:focus, .face.face-active { outline: none; }` in cube.css, mirroring the existing `.face-content:focus` rule. Note the square was *also* more visible because of the currentFace desync (wrong face got focused); fixing the desync (LRN-20260720-003) plus this CSS rule removes it entirely.
+
+### Suggested Action
+When focusing a region/wrapper for a11y, suppress the outline on the focused element too, not just its children.
+
+### Metadata
+- Source: user_feedback
+- Related Files: ~/Agents/3d-cube-ui/assets/css/cube.css, assets/js/app.js (setActiveFace)
+- See Also: LRN-20260720-003
+- Tags: focus, outline, a11y, 3d-cube-ui
+- Pattern-Key: frontend.focus-outline
+- Recurrence-Count: 1
+
+---

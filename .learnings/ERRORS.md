@@ -834,3 +834,78 @@ Triage this entry: if the error was real and non-obvious, keep it and fill in th
 - Pattern-Key: runtime.failure
 
 ---
+
+## [ERR-20260720-2] session-context-overflow-abort
+
+**Logged**: 2026-07-20T15:03:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: infra
+
+### Summary
+A working session (`agent:main:main`, 3d-cube-ui refactor) repeatedly died with "The agent run failed before producing a reply" and "LLM idle timeout (120s): no response from model" across models `tencent/hy3:free` and `gemma4:cloud`.
+
+### Error
+```
+The agent run failed before producing a reply.        (ollama / gemma4:cloud, repeated)
+LLM idle timeout (120s): no response from model       (tencent/hy3:free)
+```
+
+### Context
+- Root cause (per Ken): reading the large attached `cube.txt` file blew the context window, after which the session became unstable and aborted on subsequent turns.
+- The refactor work was NOT lost — it lives uncommitted in `~/Agents/3d-cube-ui` (branch `exercise/analyze-and-improve`) and was later copied to the `/var/www/html` test vhost on :1337.
+- Ken killed the session to recover; a fresh session picked up via workspace files + `git diff` (small, safe reads — NOT the attached file).
+
+### Suggested Fix
+- Never read large attached text files (e.g. `cube.txt`) into context. If their contents are needed, ask Ken to paste in small chunks, or read small repo files directly instead.
+- If a session shows repeated "agent run failed"/idle-timeout, suspect context bloat; stop, don't retry blindly, and recover from on-disk state.
+
+### Resolution
+- 2026-07-20: confirmed root cause with Ken; recovery path proven (read git diff + MEMORY/LEARNINGS only). No code lost.
+
+### Metadata
+- Reproducible: yes (reading a huge attachment)
+- Related Files: ~/Agents/3d-cube-ui, /var/www/html/3d-cube-ui
+- Tags: context-overflow, session-abort, attachment, cube.txt
+- Pattern-Key: runtime.context-overflow
+- Recurrence-Count: 1
+
+---
+
+## [ERR-20260720-3] local-preview-port-guess
+
+**Logged**: 2026-07-20T15:03:00-04:00
+**Priority**: medium
+**Status**: resolved
+**Area**: infra
+
+### Summary
+When asked to preview the 3d-cube-ui, the agent hit port 80→443 (default vhost / Nextcloud zone), got 301→404, and started guessing about HTTPS/redirects instead of checking the documented preview rule.
+
+### Error
+```
+curl http://localhost/3d-cube-ui/  -> 301
+curl -L https://localhost/3d-cube-ui/ -> 404   (wrong zone: port 80/443 = Nextcloud/default, no 3d-cube-ui)
+```
+
+### Context
+- Correct preview URL is the Apache test vhost on **port 1337**: `http://192.168.1.9:1337/3d-cube-ui/` (returns 200). Apache listens on 80/443 (Nextcloud + /var/www/cc on 2112), 8080 (occupied), and **1337** (the test vhost).
+- The rule was already documented in `.learnings/LEARNINGS.md#LRN-20260719-001` and the session's own MEMORY.md note, but the agent had NOT internalized it and guessed instead.
+- Ken intervened: "Don't start guessing. Check your skill … particularly your learning."
+
+### Suggested Fix
+- Before guessing any local preview URL/port, grep `.learnings/LEARNINGS.md` (and MEMORY.md) for the project's known preview setup. Use `:1337`, never `:80`/`:443`.
+- The `/var/www/html` vhost is a TEST COPY only; source of truth stays `~/Agents/<project>`.
+
+### Resolution
+- 2026-07-20: rule re-promoted into MEMORY.md (added explicit `/var/www/html` :1337 vhost bullet). Preview confirmed working at :1337.
+
+### Metadata
+- Reproducible: yes (hitting wrong port)
+- Related Files: /etc/apache2/ports.conf, /var/www/html, ~/Agents/3d-cube-ui
+- See Also: LRN-20260719-001
+- Tags: apache, vhost, 1337, preview, guessing
+- Pattern-Key: net.wrong-port
+- Recurrence-Count: 1
+
+---
