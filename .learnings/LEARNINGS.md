@@ -625,7 +625,11 @@ For hover/focus/active state verification, assert against the stylesheet rule, n
 When spinning up **any** local dev/test server (not just the cube UI), default to **port 1337**. The following ports are in use by other services on this machine — **avoid them**: `80`, `443`, `8080`, `2112`.
 
 ### Details
-In an earlier session the cube UI dev server was started on 8080; that port collides with other services on Ken's machine, so it broke. Ken clarified (2026-07-19) this is a general rule for ALL local dev servers, and named the specific ports to avoid: 80, 443, 8080, 2112. 1337 is the safe default. If 1337 is ever taken, pick another free high-port rather than one of the reserved ones.
+In an earlier session the cube UI dev server was started on 8080; that port collides with other services on Ken's machine, so it broke. Ken clarified (2026-07-19) this is a general rule for ALL local dev servers, and named the specific ports to avoid: 80, 443, 8080, 2112. 1337 is the safe default.
+
+**Why those ports are off-limits (Ken's box):** 80 and 443 are used by **Nextcloud** (served from `/var/www/nextcloud`) and another app at `/var/www/cc` (that app is on **port 2112**). 8080 collides with other services too. The local test vhost is `/var/www/html`, reached on **port 1337** — e.g. `http://192.168.1.9:1337/3d-cube-ui/` for network/multi-device testing. So 1337 is both the dev-server port AND the port for the `/var/www/html` Apache vhost.
+
+**Directory boundaries:** `/var/www/nextcloud` and `/var/www/cc` are hands-off (never write there). `/var/www/html` is Ken's test vhost (owned by `ken`, same user as the gateway) — safe to copy the whole `3d-cube-ui` folder there for extended/multi-device testing, but only after Ken has deleted his copy, so we don't clobber in-progress testing. Source of truth for edits remains `~/Agents/3d-cube-ui`.
 
 ### Suggested Action
 Before starting any local dev/test server, bind to 1337 (or another clearly-free high port). Never use 80, 443, 8080, or 2112. When in doubt, check with `ss -ltnp` first.
@@ -636,5 +640,36 @@ Before starting any local dev/test server, bind to 1337 (or another clearly-free
 - Tags: dev-server, port, 1337, 8080, 80, 443, 2112, local-testing
 - Pattern-Key: devserver.use-port-1337-not-8080
 - Recurrence-Count: 2
+- First-Seen: 2026-07-19
+- Last-Seen: 2026-07-19
+
+---
+
+### /var/www/html Apache test vhost — usage rules
+
+**Status**: active
+**Area**: testing, apache, directories
+
+### Summary
+`/var/www/html` is a dedicated Apache2 test vhost on **port 1337** for extended/multi-device local testing of **any web-based code** that needs a real server (not just 3d-cube-ui). Copy the whole project folder there (e.g. `/var/www/html/3d-cube-ui/`), reachable at `http://192.168.1.9:1337/3d-cube-ui/`. Directory is owned by `ken:www-data`, perms `750` (`drwxr-x---`).
+
+### Details
+- Source of truth for edits stays `~/Agents/3d-cube-ui`. `/var/www/html` is ONLY a test copy.
+- **Do NOT touch `/var/www/nextcloud` or `/var/www/cc`** (hands-off; those are live apps).
+- **Do NOT modify `apache.default.index.html.bak`** — that's Ken's preserved Debian/Apache default index, leave it alone in case he wants the default test file later.
+- **Cleanup:** after testing is done, delete the test files copied into `/var/www/html` (e.g. remove `/var/www/html/3d-cube-ui/`). Ken deletes his copy first; only re-copy after he's cleared it, so we don't clobber in-progress testing.
+- Only push a fresh copy to `/var/www/html` when Ken asks for extended/multi-device testing; for quick single-device checks, the Python dev server on 1337 is enough.
+
+### Suggested Action
+When Ken requests extended/multi-device testing: `cp -r ~/Agents/<project> /var/www/html/<project>` (as `ken`, group www-data can read via 750). Never write to nextcloud/cc. Preserve `apache.default.index.html.bak`. Clean up test copies when testing wraps.
+
+**Why use the Apache vhost instead of a dev server:** a quick `python3 -m http.server` / `php -S` only does basic static serving — no real MIME handling for every asset, no rewrites/`.htaccess`, no vhost Host-header routing, no SPA fallback, and no real CORS response headers (dev servers send none unless scripted). The Apache vhost on 1337 is a faithful production-like environment — use it when you need to validate real-server behavior or test **CORS with JavaScript** (real `Access-Control-Allow-Origin` / preflight `OPTIONS` / credentialed requests). For quick single-device checks the Python dev server on 1337 is enough; for faithful behavior, push to the vhost.
+
+### Metadata
+- Source: user instruction (conversation)
+- Related Files: /var/www/html, /var/www/nextcloud (hands-off), /var/www/cc (hands-off, port 2112), ~/Agents/3d-cube-ui
+- Tags: apache, vhost, testing, www-data, cleanup, permissions, 1337
+- Pattern-Key: testvhost.var-www-html-rules
+- Recurrence-Count: 1
 - First-Seen: 2026-07-19
 - Last-Seen: 2026-07-19
