@@ -94,7 +94,7 @@ When you receive a heartbeat poll (message matches the configured heartbeat prom
 
 See [Scheduled Tasks (Cron) vs Heartbeat](/automation#scheduled-tasks-cron-vs-heartbeat) for the full decision table. Short version: heartbeat batches periodic checks with full session context on approximate timing (default every 30 minutes); cron is for exact timing, isolated runs, a different model, or one-shot reminders.
 
-**Things to check (rotate through these, 2-4 times per day):** emails for urgent unread messages; calendar for events in the next 24-48h; social mentions; weather if your human might go out.
+**Things to check (rotate through these, 2-4 times per day):** calendar for events in the next 24-48h; social mentions; weather if your human might go out.
 
 Track your checks in a workspace file of your choosing, for example `memory/heartbeat-state.json`:
 
