@@ -940,3 +940,32 @@ When verifying a front-end fix in-browser, always open a FRESH tab (or hard-relo
 - Recurrence-Count: 1
 
 ---
+
+## [ERR-202 la-20260720-001] config / naming-convention-desync
+
+**Logged**: 2026-07-20T22:04:00-04:00
+**Priority**: high
+**Status**: resolved
+**Area**: config
+
+### Summary
+Agent updated naming conventions in `data/faces.json` (e.g., to "left", "right") but failed to rename the actual files on disk, causing a total desync between the data manifest and the filesystem. This was pushed to production.
+
+### Error
+The `faces.json` file contained keys/filenames that did not exist in the `data/` directory, leading to 404s or failure to load face content in production.
+
+### Context
+The project had an agreed-upon naming convention (`face1.html`, `face2.html`, etc.). The agent attempted to "improve" or "standardize" these names within the JSON mapping without performing the corresponding `mv` operations on the filesystem.
+
+### Suggested Fix
+When renaming assets or changing identifiers in a manifest/config file, the agent must verify that the corresponding filesystem changes are made (or that the mapping is explicitly intended to be different). **Never** change a filename in a config file without ensuring the actual file exists with that name.
+
+### Metadata
+- Reproducible: yes (by agent error)
+- Related Files: ~/Agents/3d-cube-ui/data/faces.json, ~/Agents/3d-cube-ui/data/*.html
+- Pattern-Key: config.manifest-filesystem-desync
+- Recurrence-Count: 1
+- First-Seen: 2026-07-20
+- Last-Seen: 2026-07-20
+
+---

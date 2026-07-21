@@ -953,3 +953,30 @@ For scroll on rotated CSS-3D faces, forward wheel events in JS to the active fac
 - Recurrence-Count: 1
 
 ---
+
+## [LRN-20260720-011] correction
+
+**Logged**: 2026-07-20T21:22:00-04:00
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+PR notifications for Ken are not automatic on owner-owned repos; the agent must explicitly `@mention` `@kendawson-online` in the PR body or a comment to trigger a GitHub Mobile notification.
+
+### Details
+The agent opened a PR for `3d-cube-ui` but did not include a mention of `@kendawson-online`. While the PR exists, Ken won't receive the push notification on his mobile app without the explicit mention. This rule was documented in `README.md` §6 but was missing from `MEMORY.md`, causing the agent to overlook it.
+
+### Suggested Action
+Always include `@kendawson-online` in the PR body when opening a pull request into Ken's personal or org repos. Promote this to the GitHub section of `MEMORY.md`.
+
+### Metadata
+- Source: user_feedback
+- Related Files: README.md, MEMORY.md
+- Tags: github, pr, notification, mention
+- Pattern-Key: vcs.pr-notification-mention
+- Recurrence-Count: 1
+- First-Seen: 2026-07-20
+- Last-Seen: 2026-07-20
+
+---

@@ -90,7 +90,7 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
   - `github-pat-solacenetwork` → org `solacenetwork` (2 private repos: `solace-main`, `ai-tools`; board created for `solace-main` only, `ai-tools` not tracked yet) — NOTE: org slug is all-lowercase `solacenetwork`, NOT `SOLACE-Network`
 - **All five are READ-ONLY** (`Contents: Read` + `Metadata: Read`). Verified 2026-07-17: each authenticates as `kendawson-online` and lists only its own org's repos. The agent CANNOT push/commit/change anything on these accounts.
 - **Hard rule:** never attempt writes/commits/pushes to `kendawson-online` or any of these 4 orgs. Read/inspect only.
-- **Code-change workflow:** to modify code, clone the repo into **`kens-agents`**, do the work there, and merge back to Ken's account/org ONLY after Ken reviews it. Never push directly to the source org.
+- **Code-change workflow:** to modify code, clone the repo into **`kens-agents`**, do the work there, and merge back to Ken's account/org ONLY after Ken reviews it. Never push directly to the source org. When opening a PR, always include a mention of `@kendawson-online` in the description to ensure it surfaces via his GitHub Mobile app.
 
 ### Collaborator access + branch protection (SET UP 2026-07-18)
 - **Ken is on the GitHub FREE plan.** Consequence: **branch protection rules are NOT available on private repos** (free plan only allows branch protection on PUBLIC repos). This is the key constraint shaping the workflow.
