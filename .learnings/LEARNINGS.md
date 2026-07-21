@@ -922,3 +922,34 @@ When snapping a continuously-accumulated rotation to a canonical angle, always r
 - Recurrence-Count: 1
 
 ---
+
+## [LRN-20260720-010] discovery
+
+**Logged**: 2026-07-20T20:05:00-04:00
+**Priority**: medium
+**Status**: resolved
+**Area**: frontend
+
+### Summary
+3d-cube-ui: scrolling only worked on the front face; every rotated-but-visually-flat face (right/back/left/top/bottom) ignored the mouse wheel and scrollbar.
+
+### Details
+- Root cause: CSS-3D hit-testing limitation. Only the screen-parallel face (front at rest) has an identity element transform; every other ACTIVE face still carries a non-identity transform (e.g. right = rotateY(90)) and only LOOKS flat because the cube counter-rotates. Chromium can't reliably land pointer/wheel hit-tests on such a face, so events fall through to the flat `.scene` ancestor (`transform-style: flat`). Confirmed by elementFromPoint at the face center returning `.scene`, and the face's computed matrix3d being a 90deg rotation while front's was identity. preserve-3d on ancestors did NOT fix it.
+- Fix: JS wheel-forwarding. Add a `wheel` listener on `#scene` (passive:false) that finds `.face.face-active .face-content`, and if it overflows, does `fc.scrollTop += e.deltaY; e.preventDefault()`. Respects edges (lets page over-scroll at top/bottom, no trap). Verified working on all 6 faces incl. poles.
+- Text selection (`user-select:none`) is a SEPARATE intentional thing (prevents highlight while drag-rotating); not touched.
+
+### Also: stale-JS cache trap (recurrence)
+- app.js has no Cache-Control header, so Chromium heuristically caches it; in-tab testing kept running old JS even after cp to the vhost (fetch(no-store) showed server was fresh, but the <script> ran cached). Permanent fix: add `?v=YYYYMMDDx` cache-buster to local <script src> in index.html and BUMP IT on every deploy. This also fixes real-user staleness.
+
+### Suggested Action
+For scroll on rotated CSS-3D faces, forward wheel events in JS to the active face's scroll container. Always version local script URLs (?v=) so deploys bust cache.
+
+### Metadata
+- Source: user_feedback
+- Related Files: ~/Agents/3d-cube-ui/assets/js/app.js (scene wheel handler), index.html (?v= busters)
+- See Also: ERR-20260720-4
+- Tags: 3d-cube-ui, css-3d, scroll, wheel-forward, hit-test, cache-bust
+- Pattern-Key: frontend.css3d-scroll
+- Recurrence-Count: 1
+
+---
