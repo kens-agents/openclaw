@@ -10,6 +10,10 @@ _Learn about the person you're helping. Update this as you go._
 - **Gmail (alternate):** hahanospam@gmail.com (use when you explicitly ask to send to your Gmail)
 - **Notes:**
 
+## Anecdotes / Values
+
+- **First tech job:** accidentally nuked a public website but told his boss immediately — the boss fixed it and *thanked him for being honest*. Reinforces: report mistakes fast, don't hide or self-clean. Transparency > blame.
+
 ## Context
 
 Ken has projects that need to be managed.
