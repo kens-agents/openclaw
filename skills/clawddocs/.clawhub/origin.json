@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "registry": "https://clawhub.ai",
+  "slug": "clawddocs",
+  "ownerHandle": "nicholasspisak",
+  "installedVersion": "1.2.2",
+  "installedAt": 1784684680513,
+  "artifact": {
+    "kind": "archive",
+    "sha256": "1bfd9a7d2d2b635880ab775db4d8230aa9fc6c2d6a1f6a880f2a0283299b740b",
+    "integrity": "sha256-G/2afS0rY1iAq3ddtNgjCqn8bC1qH2qIDyoCgymbdAs="
+  },
+  "skillFile": {
+    "path": "SKILL.md",
+    "sha256": "114fb5408ffe9f0b037980bf7e36b31de8b26150daa26ecaf542be8240b7f2b7"
+  }
+}
