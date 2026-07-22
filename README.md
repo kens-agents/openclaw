@@ -21,7 +21,7 @@ how they work, and how to recover.
 | `HEARTBEAT.md` | Heartbeat template (empty = no scheduled heartbeat calls). |
 | `memory/` | Daily timeline logs (`YYYY-MM-DD.md`). Raw "what happened when." |
 | `.learnings/` | Self-improvement logs: `ERRORS.md`, `LEARNINGS.md`, `FEATURE_REQUESTS.md`. |
-| `skills/` | Installed skills: `github`, `openclaw-nextcloud`, `self-improving-agent`. |
+| `skills/` | Installed skills: `clawddocs`, `github`, `github-agent-workflow`, `openclaw-nextcloud`, `self-improving-agent`, `skills-creator`, `10day-forecast`. |
 | `scripts/` | Utility scripts (weather, backup, memory scan, Hostinger MCP). See §4. |
 | `avatars/` | Agent avatar images. |
 
@@ -77,7 +77,7 @@ breaks, there's always a local + GitHub copy.
 
 | Path | Purpose | Cadence |
 |------|---------|---------|
-| `weather/10-day-weather.py` | Fetches Wunderground 10-day forecast → `weather/10-day-weather.json` (script-relative path). No API key. | `10-day-weather-cache` cron (06:30 ET). |
+| `10day-forecast/fetch.py` | Fetches Wunderground 10-day forecast → `10-day-weather.json`. No API key. | `10-day-weather-cache` cron (06:30 ET). |
 | `backup/usb/openclaw_backup.py` | USB thumb-drive full backup (disaster recovery). `--dry-run` default. | manual. |
 | `backup/github/hourly_github_backup.sh` | Hourly GitHub brain-repo sync. | `hourly-github-backup` cron (`:05`). |
 | `memory/promote_scan.py` | Scans `memory/*.md` (7d) for durable-fact candidates → `memory/scan-log.jsonl`. Report-only. | `memory-promote-scan` cron (10:00/15:00/21:00 ET). |

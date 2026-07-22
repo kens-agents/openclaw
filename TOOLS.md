@@ -121,3 +121,38 @@ Add whatever helps you do your job. This is your cheat sheet.
   - `user.name = "Ken's Agents"`, `user.email = "94186770+kens-agents@users.noreply.github.com"`
 - So **future pushes just work** — no per-commit amending needed. The amend/env-var dance above is only for OTHER repos (e.g. `~/Agents/<project>` clones) that still have a stale/personal git email.
 - **Account context:** `kens-agents` primary email is `agents@kendawson.online` (verified), proton is backup. "Keep my email private" is LEFT ON intentionally — GitHub uses the noreply for web ops, and we use noreply in CLI git too, so the real email never lands in commit history. Do NOT uncheck email privacy (would leak `agents@kendawson.online` into commits).
+
+## Pass Credential Entries
+All credentials in Linux `pass`. Refreshed 2026-07-16.
+
+| Entry | Purpose |
+|-------|---------|
+| `brave-search-api-key` | Brave search API |
+| `email-pass` | Email password (GPG decryption) |
+| `github-pass` | GitHub personal account PAT |
+| `github-url` | GitHub base URL |
+| `github-user` | GitHub username |
+| `nextcloud-token` | Nextcloud app password |
+| `nextcloud-url` | Nextcloud URL |
+| `nextcloud-user` | Nextcloud username |
+| `telegram-bot` | Telegram bot token |
+| `telegram-id` | Telegram user ID |
+| `openclaw-auth-token` | OpenClaw auth token |
+| `hostinger-api-token` | Hostinger API (full-access) |
+| `test/secret` | Testing/verification |
+
+**GPG unlock:** GPG agent may time out. Ken must re-unlock via `~/bin/startup-gpg.sh`. If `pass show` fails with a GPG prompt, flag it rather than retrying blindly.
+
+## Hostinger Domains MCP — BUILT + WIRED + LIVE
+
+- **Read-only MCP server**, registered as `hostinger` via `openclaw mcp add ... --transport stdio`. Three tools: `list_domains`, `list_websites`, `get_domain_details`.
+- **Code path:** `scripts/hostinger/hostinger-domains-mcp-server.js`
+- **API base:** `https://developers.hostinger.com`
+  - `/api/domains/v1/portfolio` — domain portfolio (filters: status/search/limit/cursor)
+  - `/api/domains/v1/portfolio/{domain}` — per-domain detail
+  - `/api/hosting/v1/websites` — classic hosting websites
+- **Token:** `pass` entry `hostinger-api-token` (FULL-ACCESS). Read at startup via `pass show` — NOT hardcoded, NOT in openclaw.json.
+- **⚠️ Cloudflare:** API behind Cloudflare; 403s default script user-agents (Error 1010). Handler sends a browser-like `User-Agent` header.
+- **Live domains:** kendawson.cloud, freetv.today, solacenetwork.org, kendawson.online, em3k.org, jesusprayer.net (expire 2027–2028).
+- **node_modules/** excluded from USB backup.
+- **Forward plan:** migrate to official Hostinger MCP server (`npm install -g hostinger-api-mcp`) when next doing Hostinger MCP work. Our custom read-only server is deprecated in favor of the official one.
