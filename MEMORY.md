@@ -53,6 +53,9 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - **Jesus Prayer site (jesusprayer.net)** is git-auto-deploy — deploy ONLY through GitHub repo, never FTP/out-of-band.
 - **Skill creation — use `skills-creator`, skip `skill_workshop` + publishing.** Local skills only.
 
+## Verified Facts
+- Agent can use FTP and SSH without a specialized skill.
+
 ## User Notes
 - Ken's outgoing messages fan to BOTH browser desktop session AND phone Telegram → treat duplicates as one, don't double-respond.
 - Ken uses "thinking out loud" style — exploratory ideas go to IDEAS.md, not acted on immediately. Ask before acting on brainstorming.
