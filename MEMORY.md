@@ -35,7 +35,10 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - **NEVER move/delete files on the stick without explicit ask.** If stray files appear, report and wait.
 - Restore: untar `workspace/` → `gpg -d openclaw.json.gpg > ~/.openclaw/openclaw.json` → restore himalaya config + `pass` store + `startup-gpg.sh`.
 - Eject: `udisksctl unmount -b /dev/sdb1 && udisksctl power-off -b /dev/sdb1`.
-
+ 
+## User History
+- Ken's first tech job: accidentally nuked a public website, told the boss immediately, boss fixed it + thanked him. Reinforces "report mistakes fast, don't hide/self-clean."
+ 
 ### GitHub backup (offsite, no secrets)
 - Repo: `kens-agents/openclaw-workspace` (private). Hourly cron (`hourly-github-backup`, :05 past each hour) auto-commits+pushes. Silent unless it FAILS.
 - On request: `git add -A && git commit -m "..." && git push origin master`. No PRs.
