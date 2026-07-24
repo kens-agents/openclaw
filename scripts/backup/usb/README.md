@@ -35,6 +35,10 @@ python3 openclaw_backup.py --run
 
 # Choose a specific drive when several are mounted:
 python3 openclaw_backup.py --run --drive MyDrive
+
+# Custom log file path (or 'none' to disable file logging):
+python3 openclaw_backup.py --run --log-file /path/to/backup_log.jsonl
+python3 openclaw_backup.py --run --log-file none
 ```
 
 The script auto-discovers a mounted drive under `/media/ken/`. If none or
@@ -62,3 +66,12 @@ drive is short on space.
 - `openclaw.json` on the drive is `.gpg` (encrypted) — never cleartext.
 - The script defaults to `--dry-run`; real runs require `--run`.
 - Audit lines are printed as JSON to stderr for logging.
+
+## Backup Log
+
+- **Log file:** `backup_log.jsonl` (JSON Lines format, one JSON record per line).
+- **Location:** same directory as the script (`scripts/backup/usb/`).
+- **Contents:** each backup run appends records for `backup_start`, `source_missing`, `rotate_delete`, `insufficient_space`, `dry_run_complete`, `no_drive`, and `backup_complete` events.
+- **Fields:** `ts` (UTC ISO-8601), `event`, `actor`, plus context like `drive`, `dest`, `bytes`, `sources`, `archive`, etc.
+- **Disable:** pass `--log-file none` to skip file logging (stderr output still happens).
+- **Custom path:** pass `--log-file /path/to/file` to write elsewhere.

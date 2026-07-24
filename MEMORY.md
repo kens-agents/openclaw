@@ -31,6 +31,7 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 ## Backup Procedures
 ### USB thumb drive (full restore)
 - Script: `scripts/backup/usb/openclaw_backup.py`. Manifest: `scripts/backup/usb/backup-manifest.json`. Archives to `<drive>/openclaw-backups/openclaw-backup-<ts>.tar.gz`. Encrypted config: `home/ken/.openclaw/openclaw.json.gpg`.
+- **Log file:** `scripts/backup/usb/backup_log.jsonl` (JSON Lines, append-only). Each run logs `backup_start`, `backup_complete`, `source_missing`, `rotate_delete`, etc. with timestamps. To check backup status/history, read this file — do NOT re-scan the USB drive manually.
 - **NEVER hand-roll rsync/cp/mv to/from stick** — always use the script.
 - **NEVER move/delete files on the stick without explicit ask.** If stray files appear, report and wait.
 - Restore: untar `workspace/` → `gpg -d openclaw.json.gpg > ~/.openclaw/openclaw.json` → restore himalaya config + `pass` store + `startup-gpg.sh`.

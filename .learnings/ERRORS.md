@@ -51,3 +51,44 @@ gh repo list kens-agents
 - Last-Seen: 2026-07-23
 
 ---
+
+## [ERR-20260724-001] hourly-github-backup cron job path mismatch
+
+**Logged**: 2026-07-24T17:30:00Z
+**Priority**: high
+**Status**: resolved
+**Area**: infra
+
+### Summary
+Cron job failed because `~` resolves differently in cron environment vs interactive shell
+
+### Error
+```
+⚠️ Agent couldn't generate a response. Note: some tool actions may have already been executed — please verify before retrying.
+```
+
+### Context
+- Cron job payload used `~/openclaw/workspace` instead of `/home/ken/.openclaw/workspace`
+- In cron's isolated session, `~` resolves to `/home/ken` → path became `/home/ken/openclaw/workspace` (doesn't exist)
+- Correct path: `/home/ken/.openclaw/workspace`
+- Manual script execution worked fine when run from correct directory
+- Fix: Updated cron payload to use absolute paths:
+  - Changed: `bash /home/ken/.openclaw/workspace/scripts/backup/github/hourly_github_backup.sh`
+  - Set cwd explicitly: `/home/ken/.openclaw/workspace`
+
+### Suggested Fix
+✅ Applied: Always use absolute paths in cron job payloads, never `~` shorthand.
+
+### Resolution
+- **Resolved**: 2026-07-24T17:30:00Z
+- **Notes**: Updated cron job `hourly-github-backup` (id: 727f2a39-9b1a-4a1c-86d4-62ddc490aa4c) payload to use absolute paths. Manual test confirmed script works when run from `/home/ken/.openclaw/workspace`.
+
+### Metadata
+- Reproducible: yes
+- Related Files: `scripts/backup/github/hourly_github_backup.sh`, `cron` job configuration
+- Pattern-Key: cron.path-resolution
+- Recurrence-Count: 1
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+
+---
