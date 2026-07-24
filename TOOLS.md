@@ -91,11 +91,26 @@ Add whatever helps you do your job. This is your cheat sheet.
 
 ## Email (Himalaya)
 
-- Agent inbox: `nextcloud@kendawson.cloud`. Himalaya now uses its default config at `~/.config/himalaya/config.toml` (working `nextcloud` account) — **no `--config` flag needed**; just run `himalaya ...`.
+- Agent inbox: `nextcloud@kendawson.cloud`. **Hosted on Hostinger** (`imap.hostinger.com` / `smtp.hostinger.com`) — standard IMAP, not Nextcloud mail. The account name is "nextcloud" only because it's shared with the Nextcloud server for notifications. Himalaya now uses its default config at `~/.config/himalaya/config.toml` (working `nextcloud` account) — **no `--config` flag needed**; just run `himalaya ...`.
 - **Never** use `--account Kens-Agents` or restore `~/.config/himalaya/config.toml.dead` — that old default account hangs on IMAP connect. The real account name is `nextcloud`.
 - **Send cap (hard rule):** Himalaya may report an error even when SMTP send SUCCEEDED (the post-send "save to Sent" IMAP step can fail). A failed-looking send is NOT safe to blindly retry. **MAX 3 send attempts per email, then STOP and report to the user.** Prevents duplicate-blast loops.
 - Auth via Linux `pass` (`pass show email-pass`) — no password needed/remembered. GPG agent may time out; if `pass show` fails with a GPG prompt, flag it rather than retrying blindly.
 - Confirm before sending, deleting, or moving many messages.
+
+### Hostinger IMAP namespace (fixed 2026-07-24)
+- **This is Hostinger mail** (`imap.hostinger.com` / `smtp.hostinger.com`), not Nextcloud — the account name is `nextcloud@kendawson.cloud` only because it's shared with the Nextcloud server. Standard IMAP, not Nextcloud mail.
+- **Trash folder alias** was wrong: `folder.aliases.trash = "Trash"` → fixed to `"INBOX.Trash"`. Without this, `himalaya message delete` fails with `Client tried to access nonexistent namespace` because Hostinger uses the `INBOX.` prefix for all subfolders.
+- **Deleting permanently:** `message delete` moves to Trash; to permanently purge, move messages to `INBOX.Trash` first (via `message move INBOX.Trash <ids>`), then run `message delete <ids> --folder INBOX.Trash`. If messages linger after delete, run `himalaya folder expunge INBOX.Trash`.
+
+## Hostinger Mail API (Agentic Mail)
+
+- **CLI wrapper**: `scripts/email-api/hostinger_mail.py` — same pattern as `scripts/nextcloud.js`. All commands output JSON.
+- **Mailbox**: `agents@kendawson.cloud` (resource ID: `AC4ff97111c6451fcbe67f2be5d228`). This is a **separate** mailbox from the himalaya account (`nextcloud@kendawson.cloud`).
+- **Auth**: `pass show hostinger-api-token-email` (NOT `hostinger-api-token` — that's for the domains MCP server).
+- **Run with venv**: `.venv/bin/python3 hostinger_mail.py <command>` from `scripts/email-api/`. The SDK is in `.venv/` (LMDE blocks system-wide pip).
+- **Hostinger namespace**: all subfolders use `INBOX.` prefix (INBOX, INBOX.Sent, INBOX.Trash, INBOX.Junk, INBOX.Drafts).
+- **Safety**: send cap = 3 attempts max per email. Delete is PERMANENT (no Trash) — always move to `INBOX.Trash` first for safe deletion. Confirm before sending, deleting, or moving many messages.
+- **Diagnostic**: `test_api.py` in same directory — prints raw API responses for troubleshooting.
 
 ## Related
 
@@ -129,6 +144,7 @@ All credentials in Linux `pass`. Refreshed 2026-07-16.
 |-------|---------|
 | `brave-search-api-key` | Brave search API |
 | `email-pass` | Email password (GPG decryption) |
+| `email-user` | Email account username (agents@kendawson.cloud) |
 | `github-pass` | GitHub personal account PAT |
 | `github-url` | GitHub base URL |
 | `github-user` | GitHub username |
@@ -138,7 +154,8 @@ All credentials in Linux `pass`. Refreshed 2026-07-16.
 | `telegram-bot` | Telegram bot token |
 | `telegram-id` | Telegram user ID |
 | `openclaw-auth-token` | OpenClaw auth token |
-| `hostinger-api-token` | Hostinger API (full-access) |
+| `hostinger-api-token` | Hostinger API (full-access, domains/portfolio MCP) |
+| `hostinger-api-token-email` | Hostinger Agentic Mail API (scoped to agents@kendawson.cloud) |
 | `test/secret` | Testing/verification |
 
 **GPG unlock:** GPG agent may time out. Ken must re-unlock via `~/bin/startup-gpg.sh`. If `pass show` fails with a GPG prompt, flag it rather than retrying blindly.

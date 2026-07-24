@@ -92,3 +92,45 @@ Cron job failed because `~` resolves differently in cron environment vs interact
 - Last-Seen: 2026-07-24
 
 ---
+
+## [ERR-20260724-002] himalaya message delete namespace failure
+
+**Logged**: 2026-07-24T17:02:00Z
+**Priority**: high
+**Status**: resolved
+**Area**: config
+
+### Summary
+himalaya `message delete` command failed because Hostinger IMAP requires `INBOX.` prefix for subfolders
+
+### Error
+```
+Client tried to access nonexistent namespace. (Mailbox name should probably be prefixed with: INBOX.)
+```
+
+### Context
+- Command attempted: `himalaya message delete <id>`
+- himalaya config had: `folder.aliases.trash = "Trash"`
+- Hostinger IMAP namespace: all subfolders use `INBOX.` prefix (e.g., `INBOX.Trash`, `INBOX.Sent`, `INBOX.Drafts`)
+- The delete command tried to move to "Trash" but Hostinger only recognizes "INBOX.Trash"
+- Workaround: manually move to INBOX.Trash first, then delete from there
+
+### Suggested Fix
+✅ Applied: Updated `~/.config/himalaya/config.toml`:
+```toml
+folder.aliases.trash = "INBOX.Trash"
+```
+
+### Resolution
+- **Resolved**: 2026-07-24T17:02:00Z
+- **Notes**: Fixed himalaya config to use Hostinger's namespace convention. Messages now delete correctly.
+
+### Metadata
+- Reproducible: yes
+- Related Files: `~/.config/himalaya/config.toml`, `himalaya` skill
+- Pattern-Key: imap.namespace-mismatch
+- Recurrence-Count: 1
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+
+---

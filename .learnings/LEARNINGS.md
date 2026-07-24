@@ -94,3 +94,35 @@ Format weather responses as concise data only:
 - Last-Seen: 2026-07-24
 
 ---
+
+## [LRN-20260724-003] knowledge_gap
+
+**Logged**: 2026-07-24T17:02:00Z
+**Priority**: high
+**Status**: resolved
+**Area**: config
+
+### Summary
+Email account `nextcloud@kendawson.cloud` is hosted on Hostinger IMAP, not Nextcloud — account name is misleading
+
+### Details
+When checking email with himalaya, I incorrectly assumed the account was a Nextcloud mail account because of the email address `nextcloud@kendawson.cloud`. Ken clarified: "FYI this isn't nextcloud. This is a personal email account hosted on Hostinger.com. The name just happens to be 'nextcloud@kendawson.cloud' because you share this account with the Nextcloud server."
+
+This is a standard Hostinger IMAP account (`imap.hostinger.com` / `smtp.hostinger.com`) that happens to be shared with the Nextcloud server for administrative purposes. The account name in himalaya config is `[nextcloud]` but it's not Nextcloud mail.
+
+### Suggested Action
+When working with the `nextcloud@kendawson.cloud` email account:
+- Treat it as Hostinger IMAP, not Nextcloud mail
+- Use standard IMAP commands (himalaya works fine)
+- Remember Hostinger's namespace convention: all subfolders use `INBOX.` prefix
+- Don't confuse the account name with the mail provider
+
+### Metadata
+- Source: user_correction
+- Related Files: `~/.config/himalaya/config.toml`, `himalaya` skill, `TOOLS.md`
+- Pattern-Key: email.provider-misidentification
+- Recurrence-Count: 1
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+
+---
