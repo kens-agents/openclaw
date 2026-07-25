@@ -72,6 +72,10 @@ Quick reference:
 | `hostinger-openapi-1.8.0.json` | Hostinger | 570KB | General API: domains, DNS, hosting, VPS, billing, ecommerce, agency-hosting (173 endpoints) |
 | `email-api/hostinger-mail-api.json` | Hostinger Mail | 104KB | Agentic Mail API: mailbox message ops, folders, send, search, webhooks (18 endpoints) |
 
+**Live docs (latest specs always available here):**
+- General API: https://developers.hostinger.com
+- Agentic Mail API: https://api.mail.hostinger.com
+
 ### Three-layer API structure
 
 | API | Scope | MCP Server | SDK |
