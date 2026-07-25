@@ -253,3 +253,39 @@ When editing shared code patterns in multiple functions, include enough surround
 - Last-Seen: 2026-07-24
 
 ---
+
+## [ERR-20260724-006] apply_patch failed with context mismatch
+
+**Logged**: 2026-07-24T23:00:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: tools
+
+### Summary
+`apply_patch` tool failed to apply README.md updates because the context lines in the patch didn't exactly match the current file content
+
+### Error
+```
+Failed to find expected lines in /home/ken/.openclaw/workspace/README.md:
+```
+Followed by the full patch content that failed to match.
+
+### Context
+- Attempted to update README.md with Hostinger architecture changes using `apply_patch`
+- Patch used standard diff format with `@@` line number hunks
+- Tool rejected the patch because context lines didn't match exactly (even minor whitespace/wording differences cause failure)
+- Multiple retry attempts failed with same error
+- Root cause: context lines in patch were generated from an earlier version of the file; even small drift causes rejection
+
+### Suggested Fix
+For files with scattered changes (multiple sections), use `edit` tool with multiple `oldText`/`newText` pairs instead of `apply_patch`. The `edit` tool matches on unique text blocks rather than exact line numbers, making it more resilient to file drift.
+
+### Metadata
+- Reproducible: yes
+- Related Files: `README.md`
+- Pattern-Key: tool.patch-context-mismatch
+- Recurrence-Count: 1
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+
+---

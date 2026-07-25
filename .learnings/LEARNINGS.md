@@ -395,3 +395,46 @@ Add this to TOOLS.md as a gotcha. Never run `openclaw memory index --force`. Use
 - Last-Seen: 2026-07-24
 
 ---
+## [LRN-20260724-012] best_practice
+
+**Logged**: 2026-07-24T23:06:00Z
+**Priority**: high
+**Status**: pending
+**Area**: tools
+
+### Summary
+For files with multiple scattered changes, use `edit` tool instead of `apply_patch` — `edit` matches on unique text blocks, not exact line numbers
+
+### Details
+The `apply_patch` tool requires exact context line matching in its hunks. Even a single character difference (extra space, different wording, line number drift) causes the entire patch to fail. This makes it fragile for:
+- Files that may have been modified since the patch was generated
+- Changes spread across multiple non-contiguous sections
+- Patches created from memory or summary rather than fresh `git diff`
+
+The `edit` tool is more robust because:
+- Matches on unique `oldText` patterns rather than line numbers
+- Each replacement is independent (no cascading failures)
+- Easier to verify that `oldText` exactly matches current file content
+- Can target multiple scattered changes in a single call with multiple `edits[]` entries
+
+### Suggested Action
+**Use `apply_patch` when**:
+- Changes are contiguous (single code block)
+- You have a clean `git diff` from the exact current file state
+- The file hasn't been modified since patch generation
+
+**Use `edit` when**:
+- Changes are scattered across multiple sections
+- File may have drifted since patch was created
+- You need to make multiple small changes to different parts of a file
+- Context lines are uncertain or hard to match exactly
+
+### Metadata
+- Source: error
+- Related Files: `README.md`, `TOOLS.md`
+- Pattern-Key: tool.edit-vs-patch
+- Recurrence-Count: 1
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+
+---
