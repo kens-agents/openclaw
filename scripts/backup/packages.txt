@@ -1,0 +1,30 @@
+# packages.txt — Reinstallable global packages for disaster recovery
+#
+# These packages are NOT backed up to USB (regeneratable from package managers).
+# After restoring workspace + openclaw.json from USB, reinstall these.
+#
+# To refresh this file: npm list -g --prefix ~/.npm-global --depth=0
+#                          + .venv/bin/python3 -m pip list (for email-api)
+# Compare: diff this file against current npm/pip output to catch drift.
+
+## npm-global (~/.npm-global)
+
+hostinger-api-mcp@1.22.0   # Official Hostinger MCP server (268 tools, stdio)
+openclaw@2026.7.1-2         # OpenClaw gateway + agent runtime
+
+## Python venvs (scripts/hostinger/email-api/.venv/)
+
+hostinger_mail_api@1.15.0   # Agentic Mail SDK — pip install from requirements.txt
+# Dependencies (auto-installed): annotated-types, pydantic, pydantic_core,
+#   python-dateutil, six, typing_extensions, typing-inspection, urllib3
+
+## Reinstall commands
+
+# npm (system-wide needs sudo on LMDE; use npm-global prefix)
+npm install -g hostinger-api-mcp --prefix ~/.npm-global
+npm install -g openclaw --prefix ~/.npm-global
+
+# Python email-api venv
+cd scripts/hostinger/email-api
+python3 -m venv .venv
+.venv/bin/python3 -m pip install -r requirements.txt
