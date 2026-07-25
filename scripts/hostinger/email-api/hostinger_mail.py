@@ -178,7 +178,7 @@ def cmd_messages_list(args):
                     try:
                         val = getattr(m, attr)
                     except AttributeError:
-                        alt = {"from": "from_", "to": "to_", "flags": "flags_"}
+                        alt = {"from": "var_from", "date": "var_date", "to": "to_", "flags": "flags_"}
                         try:
                             val = getattr(m, alt.get(attr, attr))
                         except AttributeError:
@@ -190,6 +190,8 @@ def cmd_messages_list(args):
                     elif isinstance(val, list) and val and hasattr(val[0], "address"):
                         d[attr] = [{"address": getattr(v, "address", str(v)), "name": getattr(v, "name", None)} for v in val]
                     else:
+                        if hasattr(val, "isoformat"):  # datetime
+                            val = val.isoformat()
                         d[attr] = val
                 out.append(d)
             result = {"data": out}
@@ -411,7 +413,7 @@ def cmd_messages_search(args):
                     try:
                         val = getattr(m, attr)
                     except AttributeError:
-                        alt = {"from": "from_", "to": "to_", "flags": "flags_"}
+                        alt = {"from": "var_from", "date": "var_date", "to": "to_", "flags": "flags_"}
                         try:
                             val = getattr(m, alt.get(attr, attr))
                         except AttributeError:
@@ -423,6 +425,8 @@ def cmd_messages_search(args):
                     elif isinstance(val, list) and val and hasattr(val[0], "address"):
                         d[attr] = [{"address": getattr(v, "address", str(v)), "name": getattr(v, "name", None)} for v in val]
                     else:
+                        if hasattr(val, "isoformat"):  # datetime
+                            val = val.isoformat()
                         d[attr] = val
                 out.append(d)
             result = {"data": out}
