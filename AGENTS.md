@@ -182,15 +182,26 @@ Session tooling/plumbing work is meta-data, NOT project code. Only update "Last 
 ### Reading Deck data
 Use `cards list --board <id>` (NOT `boards get` — returns false-empty stacks). See TOOLS.md + `.learnings/ERRORS.md`.
 
-## Weather (10-day forecast cache)
+## Weather — Two Separate Skills
 
+### Short-term / current conditions → Built-in `weather` skill
+- OpenClaw's built-in weather skill (loaded from `~/.npm-global/skills/weather/`). Handles "What's today's forecast?", "Is it going to rain?", current conditions, and short-term (next few hours) forecasts.
+- Trigger phrases: "weather", "forecast", "is it raining", "what's it like outside", "today's weather".
+
+### Extended / 10-day forecast → `10day-forecast` skill
 - Self-contained local skill: `skills/10day-forecast/` (SKILL.md + `fetch.py` + `10-day-weather.json` cache). Trigger phrases and chat behavior in the skill — read `skills/10day-forecast/SKILL.md` as canonical source.
 - Cron `10-day-weather-cache` refreshes cache once/day at **06:30 America/New_York** via `python3 skills/10day-forecast/fetch.py` (delivery none).
-- **Chat rule:** for a 10-day/extended ask, read `skills/10day-forecast/10-day-weather.json` and render the emoji list. Do NOT re-fetch the server; only run `fetch.py` if cache is missing or `fetched_at` > 24h old. Result-only — never narrate cache age. Current conditions/short forecast → built-in `weather` skill instead.
+- Trigger phrases: "10 day forecast", "extended forecast", "next week's weather", "upcoming week", "next 10 days".
+- **Chat rule:** for a 10-day/extended ask, read `skills/10day-forecast/10-day-weather.json` and render the emoji list. Do NOT re-fetch the server; only run `fetch.py` if cache is missing or `fetched_at` > 24h old. Result-only — never narrate cache age.
+
+### Routing rule
+- "Today / right now / this afternoon" → built-in `weather` skill
+- "This week / next week / 10 day / extended" → `10day-forecast` skill
+- If ambiguous, default to built-in `weather` (short-term) unless "10 day" or "extended" is explicitly mentioned.
 
 ## Scripts layout
 
-- `skills/10day-forecast/` — 10-day forecast cache + fetcher
+- `skills/10day-forecast/` — 10-day forecast cache + fetcher (see Weather section below)
 - `scripts/backup/usb/` — USB thumb drive backup
 - `scripts/backup/github/` — hourly GitHub brain-repo sync
 - `scripts/hostinger/` — Hostinger tools (official MCP server + Agentic Mail CLI)
