@@ -1,0 +1,24 @@
+*** Begin Patch ***
+--- Dockerfile
++++ Dockerfile
+@@ -1,4 +1,6 @@
++# Dockerfile for running Playwright E2E tests
+ # Uses Playwright's official image with browsers preinstalled
+ FROM mcr.microsoft.com/playwright:v1.57.0-jammy
+ ARG NPM_VERSION=11.8.0
+ RUN npm install -g npm@$NPM_VERSION
+ 
+@@ -13,6 +15,11 @@ WORKDIR /work
+ COPY package*.json ./
+ RUN npm ci --silent
+ 
++# Download missing vendor files (gitignored but required by demos)
++RUN mkdir -p demo/assets/vendor && \
++    cd demo/assets/vendor && \
++    curl -s -o github.min.css https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css && \
++    curl -s -o highlight.min.js https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js
++
+ # Copy full repo, build assets, and install Playwright browsers
+ COPY . .
+ RUN npm run build
+*** End Patch ***
