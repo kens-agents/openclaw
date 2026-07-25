@@ -89,28 +89,23 @@ Add whatever helps you do your job. This is your cheat sheet.
 - **Dev server:** launch with exec `background: true` (a managed session pid). Inline `nohup ... &` inside a normal exec call gets SIGTERM'd before it binds. See `.learnings/ERRORS.md` ERR-20260719-014.
 - **Verify hover/focus CSS states** by reading the matched stylesheet rule (`document.styleSheets[...].cssRules`, `selectorText === '.x'`), NOT `getComputedStyle().opacity` — the automation cursor often leaves the element hovered, so computed reports the revealed state even at rest. See `.learnings/LEARNINGS.md` LRN-20260719-015.
 
-## Email (Himalaya)
-
-- Agent inbox: `nextcloud@kendawson.cloud`. **Hosted on Hostinger** (`imap.hostinger.com` / `smtp.hostinger.com`) — standard IMAP, not Nextcloud mail. The account name is "nextcloud" only because it's shared with the Nextcloud server for notifications. Himalaya now uses its default config at `~/.config/himalaya/config.toml` (working `nextcloud` account) — **no `--config` flag needed**; just run `himalaya ...`.
-- **Never** use `--account Kens-Agents` or restore `~/.config/himalaya/config.toml.dead` — that old default account hangs on IMAP connect. The real account name is `nextcloud`.
-- **Send cap (hard rule):** Himalaya may report an error even when SMTP send SUCCEEDED (the post-send "save to Sent" IMAP step can fail). A failed-looking send is NOT safe to blindly retry. **MAX 3 send attempts per email, then STOP and report to the user.** Prevents duplicate-blast loops.
-- Auth via Linux `pass` (`pass show email-pass`) — no password needed/remembered. GPG agent may time out; if `pass show` fails with a GPG prompt, flag it rather than retrying blindly.
-- Confirm before sending, deleting, or moving many messages.
-
-### Hostinger IMAP namespace (fixed 2026-07-24)
-- **This is Hostinger mail** (`imap.hostinger.com` / `smtp.hostinger.com`), not Nextcloud — the account name is `nextcloud@kendawson.cloud` only because it's shared with the Nextcloud server. Standard IMAP, not Nextcloud mail.
-- **Trash folder alias** was wrong: `folder.aliases.trash = "Trash"` → fixed to `"INBOX.Trash"`. Without this, `himalaya message delete` fails with `Client tried to access nonexistent namespace` because Hostinger uses the `INBOX.` prefix for all subfolders.
-- **Deleting permanently:** `message delete` moves to Trash; to permanently purge, move messages to `INBOX.Trash` first (via `message move INBOX.Trash <ids>`), then run `message delete <ids> --folder INBOX.Trash`. If messages linger after delete, run `himalaya folder expunge INBOX.Trash`.
-
 ## Hostinger Mail API (Agentic Mail)
 
-- **CLI wrapper**: `scripts/email-api/hostinger_mail.py` — same pattern as `scripts/nextcloud.js`. All commands output JSON.
-- **Mailbox**: `agents@kendawson.cloud` (resource ID: `AC4ff97111c6451fcbe67f2be5d228`). This is a **separate** mailbox from the himalaya account (`nextcloud@kendawson.cloud`).
+- **CLI wrapper**: `scripts/hostinger/email-api/hostinger_mail.py` — same pattern as `scripts/nextcloud.js`. All commands output JSON.
+- **Mailbox**: `agents@kendawson.cloud` (resource ID: `AC4ff97111c6451fcbe67f2be5d228`). This is the agent's **own** mailbox — no longer shared with Nextcloud.
 - **Auth**: `pass show hostinger-api-token-email` (NOT `hostinger-api-token` — that's for the domains MCP server).
-- **Run with venv**: `.venv/bin/python3 hostinger_mail.py <command>` from `scripts/email-api/`. The SDK is in `.venv/` (LMDE blocks system-wide pip).
+- **Run with venv**: `.venv/bin/python3 hostinger_mail.py <command>` from `scripts/hostinger/email-api/`. The SDK is in `.venv/` (LMDE blocks system-wide pip).
 - **Hostinger namespace**: all subfolders use `INBOX.` prefix (INBOX, INBOX.Sent, INBOX.Trash, INBOX.Junk, INBOX.Drafts).
 - **Safety**: send cap = 3 attempts max per email. Delete is PERMANENT (no Trash) — always move to `INBOX.Trash` first for safe deletion. Confirm before sending, deleting, or moving many messages.
+- **Signature**: every outgoing message MUST append `signature.txt`. Gives humans a contact path (`help@kendawson.online`). `--no-signature` for machine-to-machine only.
+- **Duplicate cooldown**: same message (same recipients + subject) blocked within 15 minutes. Prevents blast loops.
 - **Diagnostic**: `test_api.py` in same directory — prints raw API responses for troubleshooting.
+
+### Himalaya (deprecated for this mailbox)
+- Himalaya (`himalaya` CLI) is **no longer the primary email tool** for the agent. It remains installed and may be repurposed for a different account (e.g. Gmail) later.
+- The old `nextcloud@kendawson.cloud` inbox (shared with Nextcloud server) is **no longer the agent's mailbox**. The agent now has its own: `agents@kendawson.cloud`.
+- Config still exists at `~/.config/himalaya/config.toml` but should not be used for agent email operations. If repurposed for Gmail, update the config and TOOLS.md accordingly.
+- **Do not** delete the himalaya config — preserve it for future repurposing.
 
 ## Related
 
@@ -143,7 +138,8 @@ All credentials in Linux `pass`. Refreshed 2026-07-16.
 | Entry | Purpose |
 |-------|---------|
 | `brave-search-api-key` | Brave search API |
-| `email-pass` | Email password (GPG decryption) |
+| `email-pass` | Email password for agents@kendawson.cloud (agent's own Hostinger mailbox) |
+| `email-user` | Email account username (agents@kendawson.cloud) |
 | `email-user` | Email account username (agents@kendawson.cloud) |
 | `github-pass` | GitHub personal account PAT |
 | `github-url` | GitHub base URL |
@@ -160,16 +156,16 @@ All credentials in Linux `pass`. Refreshed 2026-07-16.
 
 **GPG unlock:** GPG agent may time out. Ken must re-unlock via `~/bin/startup-gpg.sh`. If `pass show` fails with a GPG prompt, flag it rather than retrying blindly.
 
-## Hostinger Domains MCP — BUILT + WIRED + LIVE
+## Hostinger Official MCP Server — LIVE
 
-- **Read-only MCP server**, registered as `hostinger` via `openclaw mcp add ... --transport stdio`. Three tools: `list_domains`, `list_websites`, `get_domain_details`.
-- **Code path:** `scripts/hostinger/hostinger-domains-mcp-server.js`
-- **API base:** `https://developers.hostinger.com`
-  - `/api/domains/v1/portfolio` — domain portfolio (filters: status/search/limit/cursor)
-  - `/api/domains/v1/portfolio/{domain}` — per-domain detail
-  - `/api/hosting/v1/websites` — classic hosting websites
-- **Token:** `pass` entry `hostinger-api-token` (FULL-ACCESS). Read at startup via `pass show` — NOT hardcoded, NOT in openclaw.json.
-- **⚠️ Cloudflare:** API behind Cloudflare; 403s default script user-agents (Error 1010). Handler sends a browser-like `User-Agent` header.
+- **Official Hostinger API MCP server**, registered as `hostinger-api` via `openclaw mcp add ... --transport stdio`. 268 tools covering domains, DNS, hosting, VPS, billing, mail provisioning, WordPress, ecommerce.
+- **Install:** `npm install -g hostinger-api-mcp --prefix ~/.npm-global` (LMDE, system-wide npm needs sudo). Binary: `hostinger-api-mcp`
+- **Env:** `HOSTINGER_API_TOKEN` set in openclaw.json (reads from `pass show hostinger-api-token`). OAuth bypassed when token is present.
+- **Tool name format:** `hostinger-api__<category>_<method>V1` (e.g. `hostinger-api__domains_getDomainDetailsV1`). Names are auto-truncated to fit provider-safe length.
+- **Scope:** we expose a subset of tools via `openclaw mcp tools --include` filter (domains, DNS, hosting-website-info, mail-provisioning, billing-catalog). 268 is too many for the agent context window — only include what we need.
 - **Live domains:** kendawson.cloud, freetv.today, solacenetwork.org, kendawson.online, em3k.org, jesusprayer.net (expire 2027–2028).
-- **node_modules/** excluded from USB backup.
-- **Forward plan:** migrate to official Hostinger MCP server (`npm install -g hostinger-api-mcp`) when next doing Hostinger MCP work. Our custom read-only server is deprecated in favor of the official one.
+
+### Previous custom MCP server (deprecated)
+- Old code at `scripts/old-mcp-code/` — Node.js MCP server with 3 read-only tools (`list_domains`, `list_websites`, `get_domain_details`).
+- Replaced by official `hostinger-api-mcp` on 2026-07-24. Kept for reference only — do NOT re-register.
+- **⚠️ Cloudflare gotcha** from old server still documented in `.learnings/` for future reference.

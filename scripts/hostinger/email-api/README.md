@@ -17,6 +17,9 @@ from `agents@kendawson.cloud` via the official Python SDK.
 |------|---------|
 | `hostinger_mail.py` | CLI wrapper — the main tool. Same pattern as `scripts/nextcloud.js`. |
 | `test_api.py` | Diagnostic script — verifies API connectivity, prints raw field names and response structure. Keep for troubleshooting. |
+| `signature.txt` | Outgoing email signature — auto-appended to every sent message. |
+| `.send_log.json` | Duplicate-send cooldown tracker (auto-pruned, keeps only last 15 min). Not backed up. |
+| `hostinger-mail-api.json` | Official Hostinger Mail API OpenAPI spec (104KB) — reference for endpoint details, request/response schemas, field names. Consult this when SDK field names don't match expectations. |
 | `requirements.txt` | Python deps for the venv. |
 | `.venv/` | Virtual environment (pip-installed SDK). NOT backed up to USB/GitHub. |
 
@@ -84,6 +87,21 @@ Useful for debugging when the SDK's field names differ from expectations:
 .venv/bin/python3 test_api.py
 ```
 
+## Outgoing message signature — MANDATORY
+
+All outgoing emails **must** append the contents of `signature.txt`. This gives humans a way to report problems to Ken (`help@kendawson.online`) instead of trying to communicate with the agent directly. The `--no-signature` flag exists for edge cases only (e.g. system notifications where the signature would be redundant) — **never skip the signature on messages to real people.**
+
+Current signature:
+
+```
+This email message was sent by an automated software agent working for Ken Dawson.
+If you notice problems, or wish to report issues, please do not reply back to the agent.
+Instead, forward this message to help@kendawson.online and a human will respond.
+```
+
+- **Text emails:** appended as `---` separator block below the body.
+- **HTML emails:** appended as a styled `<p>` block (small, gray, italic).
+
 ## Credentials (pass)
 
 | Entry | Purpose |
@@ -95,6 +113,8 @@ Useful for debugging when the SDK's field names differ from expectations:
 
 ## Safety rules
 
-- **Send cap**: MAX 3 send attempts per email, then STOP and report. Prevents duplicate blasts.
+- **Send cap (retry):** MAX 3 attempts per email, then STOP and report. Prevents infinite retry loops.
+- **Duplicate cooldown:** the same message (same recipients + subject) cannot be sent more than once within 15 minutes. Prevents duplicate-blast loops. Checked via `.send_log.json` (auto-pruned, only keeps recent entries).
 - **Confirm before**: sending, deleting, or moving many messages.
 - **Permanent deletes**: the API's `delete` is PERMANENT (no Trash). For safe deletion, move to `INBOX.Trash` first, then confirm before deleting from Trash.
+- **Signature — MANDATORY**: every outgoing message to humans must append `signature.txt`. Use `--no-signature` only for machine-to-machine webhook triggers.

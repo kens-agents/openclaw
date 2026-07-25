@@ -29,8 +29,10 @@ Ken tends to **brainstorm in chat**: he floats possible ideas and "what if" / "w
 ## Email Setup
 
 - Ken's email: **ken@kendawson.online** — default destination when he asks me to email him files or text.
-- Agent mailbox: **nextcloud@kendawson.cloud** — shared with Ken's Nextcloud server. (Operational rules for sending live in MEMORY.md → Email/Himalaya.)
-- Agent public alias: **bert@kendawson.cloud** — forwarding alias for Bert. Login/IMAP still uses the `nextcloud@kendawson.cloud` mailbox; only give out the `bert@` alias publicly, never the main account address.
+- Agent mailbox: **agents@kendawson.cloud** — the agent's own Hostinger mailbox via Agentic Mail API (no longer shared with Nextcloud). See TOOLS.md → Hostinger Mail API for operational rules.
+- Agent public alias: **bert@kendawson.cloud** — forwarding alias for Bert, now forwarding to `agents@kendawson.cloud` (not the old Nextcloud inbox). Use `bert@` as the public-facing address, never give out the main `agents@` account address. This protects the privacy of the actual inbox.
+- **Previous mailbox** (`nextcloud@kendawson.cloud`) is no longer the agent's inbox. Himalaya is deprecated for agent email — may be repurposed later for a different account (e.g. Gmail).
+- **`email-pass` in `pass`** now holds the password for `agents@kendawson.cloud` (agent's own mailbox). The agent no longer has access to the Nextcloud inbox password — Ken will change that separately.
 
 ---
 

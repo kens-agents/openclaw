@@ -134,3 +134,122 @@ folder.aliases.trash = "INBOX.Trash"
 - Last-Seen: 2026-07-24
 
 ---
+
+## [ERR-20260724-003] hostinger-mail-api SDK field name mismatches
+
+**Logged**: 2026-07-24T19:09:00Z
+**Priority**: high
+**Status**: resolved
+**Area**: backend
+
+### Summary
+Hostinger Mail Python SDK field names differ from expected/natural names — every assumption about field naming was wrong
+
+### Error
+```
+AttributeError: 'V1MeResourceData' object has no attribute 'account_id'
+AttributeError: 'V1FoldersFolder' object has no attribute 'messages_count'
+AttributeError: 'V1FolderMessagesMessage' object has no attribute 'from_'
+TypeError: Object of type V1FolderMessagesMessageAddress is not JSON serializable
+TypeError: Object of type datetime is not JSON serializable
+```
+
+### Context
+- Building CLI wrapper `hostinger_mail.py` against SDK v1.15.0
+- Assumed standard field names (account_id, messages_count, from_, body, html as bool, in_reply_to as string)
+- Actual names: order_resource_id (not account_id), message_count (not messages_count), from is a V1FolderMessagesMessageAddress object
+- V1SendRequest uses `text`/`html` (not `body`), `html` is Optional[str] (not bool), `in_reply_to` is V1SendMessageRef(uid, folder) object
+- `send_email` method is on `SendApi` class, NOT `MessagesApi`
+- Response objects contain pydantic models and datetime objects that aren't JSON-serializable
+
+### Suggested Fix
+✅ Applied: Use `test_api.py` to discover actual field names before building CLI. Added flexible field extraction loop with getattr + fallback alt names + to_dict()/sanitize() for JSON serialization. Fixed send to use SendApi, text/html fields, V1SendMessageRef for threading.
+
+### Resolution
+- **Resolved**: 2026-07-24T19:09:00Z
+- **Notes**: All SDK field name issues resolved in hostinger_mail.py. test_api.py kept as diagnostic tool for future SDK version changes.
+
+### Metadata
+- Reproducible: yes
+- Related Files: `scripts/email-api/hostinger_mail.py`, `scripts/email-api/test_api.py`
+- Pattern-Key: api.schema-mismatch
+- Recurrence-Count: 6
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+
+---
+
+## [ERR-20260724-004] edit tool triple-quote docstring corruption
+
+**Logged**: 2026-07-24T19:09:00Z
+**Priority**: medium
+**Status**: resolved
+**Area**: config
+
+### Summary
+The `edit` tool occasionally mangles triple-quote docstrings, producing `""` instead of `"""`, causing SyntaxError
+
+### Error
+```
+SyntaxError: unterminated triple-quoted string literal (detected at line 551)
+```
+
+### Context
+- When using the `edit` tool to replace blocks containing Python docstrings, the tool sometimes drops one of the three quotes
+- `"""Send an email message."""` became `""Send an email message."""` after an edit
+- Also happened with `"""Load the send log"""` → `""Load the send log"""`
+- Hard to catch visually in the edit diff; only shows up when Python tries to parse the file
+
+### Suggested Fix
+After any edit that modifies docstrings, run `python3 -c "import ast; ast.parse(open('file').read())"` to verify syntax before testing.
+
+### Resolution
+- **Resolved**: 2026-07-24T19:09:00Z
+- **Notes**: Fixed all corrupted docstrings manually. Added syntax-check habit after edits.
+
+### Metadata
+- Reproducible: yes
+- Related Files: `scripts/email-api/hostinger_mail.py`
+- Pattern-Key: runtime.docstring-corruption
+- Recurrence-Count: 2
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+
+---
+
+## [ERR-20260724-005] edit tool can't match duplicate code blocks
+
+**Logged**: 2026-07-24T19:09:00Z
+**Priority**: medium
+**Status**: resolved
+**Area**: config
+
+### Summary
+The `edit` tool requires unique `oldText` — can't edit when the same code pattern appears in two functions
+
+### Error
+```
+Found 2 occurrences of the text in file. The text must match exactly — please provide more context to make it unique.
+```
+
+### Context
+- `cmd_messages_list` and `cmd_messages_search` both had identical message-dict construction blocks
+- edit tool refused to match because oldText appeared in both locations
+- Required expanding oldText to include surrounding unique context (function-specific lines before/after the shared block)
+
+### Suggested Fix
+When editing shared code patterns in multiple functions, include enough surrounding context to make oldText unique. Alternatively, refactor shared logic into a helper function first, then edit the single helper.
+
+### Resolution
+- **Resolved**: 2026-07-24T19:09:00Z
+- **Notes**: Refactored message dict construction into a flexible field-extraction loop, then edited each occurrence with unique surrounding context.
+
+### Metadata
+- Reproducible: yes
+- Related Files: `scripts/email-api/hostinger_mail.py`
+- Pattern-Key: shell.edit-duplicate-block
+- Recurrence-Count: 2
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+
+---

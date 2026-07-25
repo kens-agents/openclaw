@@ -13,3 +13,10 @@ skills/10day-forecast/10-day-weather.json
 # Node build artifacts inside skills (if any)
 node_modules/
 *.log
+
+# Python venvs (regeneratable from requirements.txt)
+scripts/hostinger/email-api/.venv/
+scripts/hostinger/email-api/.send_log.json
+
+# Old MCP code (deprecated, kept for reference)
+scripts/old-mcp-code/node_modules/

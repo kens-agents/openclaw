@@ -25,6 +25,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 # Use the venv's site-packages
 VENV_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".venv")
@@ -40,6 +41,9 @@ from hostinger_mail_api.rest import ApiException
 
 PASS_TOKEN_ENTRY = "hostinger-api-token-email"
 MAILBOX_RESOURCE_ID = "AC4ff97111c6451fcbe67f2be5d228"
+SEND_LOG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".send_log.json")
+SEND_COOLDOWN_SECONDS = 900  # 15 minutes — no duplicate send to same recipient within this window
+MAX_SEND_RETRIES = 3
 
 
 def get_token():
@@ -60,6 +64,52 @@ def get_api_client():
     token = get_token()
     configuration = hostinger_mail_api.Configuration(access_token=token)
     return hostinger_mail_api.ApiClient(configuration)
+
+
+def load_send_log():
+    """Load the send log from disk. Returns list of send records."""
+    if not os.path.isfile(SEND_LOG_FILE):
+        return []
+    try:
+        with open(SEND_LOG_FILE, "r") as f:
+            return json.load(f)
+    except (json.JSONDecodeError, IOError):
+        return []
+
+
+def save_send_log(log):
+    """Save the send log to disk."""
+    with open(SEND_LOG_FILE, "w") as f:
+        json.dump(log, f)
+
+
+def check_duplicate_send(recipients, subject):
+    """Check if the same message was sent to the same recipients with the same subject within SEND_COOLDOWN_SECONDS."""
+    log = load_send_log()
+    now = time.time()
+    for rec in log:
+        if rec.get("subject") == subject and set(rec.get("to", [])) == set(recipients):
+            if now - rec.get("timestamp", 0) < SEND_COOLDOWN_SECONDS:
+                return rec
+    return None
+
+
+def record_send(recipients, subject, status, retries=0):
+    """Record a send event in the log."""
+    log = load_send_log()
+    log.append({
+        "to": sorted(recipients),
+        "subject": subject,
+        "timestamp": time.time(),
+        "status": status,
+        "retries": retries,
+    })
+    # Prune records older than cooldown window to keep file small
+    cutoff = time.time() - SEND_COOLDOWN_SECONDS
+    log = [r for r in log if r.get("timestamp", 0) > cutoff]
+    save_send_log(log)
+
+
 
 
 def cmd_account(args):
@@ -121,19 +171,27 @@ def cmd_messages_list(args):
                 mailbox_id, args.folder,
                 page=args.page, per_page=args.per_page, sort=args.sort
             )
-            out = [
-                {
-                    "uid": m.uid,
-                    "subject": m.subject,
-                    "from": m.from_,
-                    "to": m.to,
-                    "date": m.date,
-                    "flags": m.flags,
-                    "size": m.size,
-                    "has_attachments": m.has_attachments,
-                }
-                for m in messages.data
-            ]
+            out = []
+            for m in messages.data:
+                d = {"uid": m.uid}
+                for attr in ["subject", "from", "to", "date", "flags", "size", "has_attachments"]:
+                    try:
+                        val = getattr(m, attr)
+                    except AttributeError:
+                        alt = {"from": "from_", "to": "to_", "flags": "flags_"}
+                        try:
+                            val = getattr(m, alt.get(attr, attr))
+                        except AttributeError:
+                            val = None
+                    if hasattr(val, "to_dict"):
+                        d[attr] = val.to_dict()
+                    elif isinstance(val, list) and val and hasattr(val[0], "to_dict"):
+                        d[attr] = [v.to_dict() for v in val]
+                    elif isinstance(val, list) and val and hasattr(val[0], "address"):
+                        d[attr] = [{"address": getattr(v, "address", str(v)), "name": getattr(v, "name", None)} for v in val]
+                    else:
+                        d[attr] = val
+                out.append(d)
             result = {"data": out}
             pag = messages.pagination if hasattr(messages, "pagination") else None
             if pag:
@@ -171,7 +229,20 @@ def cmd_messages_get(args):
         mailbox_id = args.mailbox_id or MAILBOX_RESOURCE_ID
         try:
             msg = api.get_message(mailbox_id, args.folder, args.uid)
-            print(json.dumps({"data": msg.data.to_dict()}, indent=2))
+            # Convert to dict, then sanitize non-JSON types
+            raw = msg.data.to_dict()
+            def sanitize(obj):
+                if isinstance(obj, dict):
+                    return {k: sanitize(v) for k, v in obj.items()}
+                elif isinstance(obj, list):
+                    return [sanitize(v) for v in obj]
+                elif hasattr(obj, "isoformat"):  # datetime
+                    return obj.isoformat()
+                elif hasattr(obj, "to_dict"):  # nested SDK objects
+                    return sanitize(obj.to_dict())
+                else:
+                    return obj
+            print(json.dumps({"data": sanitize(raw)}, indent=2))
         except ApiException as e:
             print(json.dumps({"error": str(e)}), file=sys.stderr)
             sys.exit(1)
@@ -179,8 +250,26 @@ def cmd_messages_get(args):
 
 def cmd_messages_send(args):
     """Send an email message."""
+    # Check duplicate send — block if same recipients + subject within cooldown window
+    dup = check_duplicate_send(args.to, args.subject)
+    if dup:
+        elapsed = int(time.time() - dup.get("timestamp", 0))
+        remaining = SEND_COOLDOWN_SECONDS - elapsed
+        print(json.dumps({
+            "error": "duplicate_send_blocked",
+            "message": f"Same message was sent {elapsed}s ago. Cooldown {remaining}s remaining."
+        }), file=sys.stderr)
+        sys.exit(1)
+
+    # Load signature file
+    sig_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "signature.txt")
+    signature = ""
+    if os.path.isfile(sig_file) and not args.no_signature:
+        with open(sig_file, "r") as f:
+            signature = f.read().strip()
+
     with get_api_client() as api_client:
-        api = hostinger_mail_api.MessagesApi(api_client)
+        api = hostinger_mail_api.SendApi(api_client)
         mailbox_id = args.mailbox_id or MAILBOX_RESOURCE_ID
         body_content = args.body
         # If --body-file is specified, read from file
@@ -188,21 +277,48 @@ def cmd_messages_send(args):
             with open(args.body_file, "r") as f:
                 body_content = f.read()
 
+        # Append signature to body
+        if signature:
+            if args.html:
+                body_content += f"\n<br><br>---<br><p style=\"font-size:0.85em;color:#666;font-style:italic;white-space:pre-line;\">{signature}</p>"
+            else:
+                body_content += f"\n\n---\n{signature}"
+
+        # Build in_reply_to ref if specified
+        reply_ref = None
+        if args.in_reply_to_uid and args.in_reply_to_folder:
+            reply_ref = hostinger_mail_api.V1SendMessageRef(
+                uid=args.in_reply_to_uid,
+                folder=args.in_reply_to_folder
+            )
+
         send_req = hostinger_mail_api.V1SendRequest(
             to=args.to,
             subject=args.subject,
-            body=body_content,
+            text=body_content if not args.html else None,
+            html=body_content if args.html else None,
             cc=args.cc if args.cc else None,
             bcc=args.bcc if args.bcc else None,
-            in_reply_to=args.in_reply_to if args.in_reply_to else None,
-            html=args.html,
+            in_reply_to=reply_ref,
         )
-        try:
-            api.send_email(mailbox_id, v1_send_request=send_req)
-            print(json.dumps({"data": {"status": "sent", "to": args.to, "subject": args.subject}}))
-        except ApiException as e:
-            print(json.dumps({"error": str(e)}), file=sys.stderr)
-            sys.exit(1)
+
+        # Retry logic: max MAX_SEND_RETRIES attempts
+        last_error = None
+        for attempt in range(1, MAX_SEND_RETRIES + 1):
+            try:
+                api.send_email(mailbox_id, v1_send_request=send_req)
+                record_send(args.to, args.subject, "sent", retries=attempt - 1)
+                print(json.dumps({"data": {"status": "sent", "to": args.to, "subject": args.subject, "signature": bool(signature), "attempt": attempt}}))
+                return
+            except ApiException as e:
+                last_error = str(e)
+                if attempt < MAX_SEND_RETRIES:
+                    time.sleep(2 * attempt)  # Back off: 2s, 4s, ...
+
+        # All retries exhausted
+        record_send(args.to, args.subject, "failed", retries=MAX_SEND_RETRIES)
+        print(json.dumps({"error": "max_retries_exceeded", "detail": last_error}), file=sys.stderr)
+        sys.exit(1)
 
 
 def cmd_messages_delete(args):
@@ -288,19 +404,27 @@ def cmd_messages_search(args):
                 v1_folder_messages_search_request=search_req,
                 page=args.page, per_page=args.per_page, sort=args.sort
             )
-            out = [
-                {
-                    "uid": m.uid,
-                    "subject": m.subject,
-                    "from": m.from_,
-                    "to": m.to,
-                    "date": m.date,
-                    "flags": m.flags,
-                    "size": m.size,
-                    "has_attachments": m.has_attachments,
-                }
-                for m in messages.data
-            ]
+            out = []
+            for m in messages.data:
+                d = {"uid": m.uid}
+                for attr in ["subject", "from", "to", "date", "flags", "size", "has_attachments"]:
+                    try:
+                        val = getattr(m, attr)
+                    except AttributeError:
+                        alt = {"from": "from_", "to": "to_", "flags": "flags_"}
+                        try:
+                            val = getattr(m, alt.get(attr, attr))
+                        except AttributeError:
+                            val = None
+                    if hasattr(val, "to_dict"):
+                        d[attr] = val.to_dict()
+                    elif isinstance(val, list) and val and hasattr(val[0], "to_dict"):
+                        d[attr] = [v.to_dict() for v in val]
+                    elif isinstance(val, list) and val and hasattr(val[0], "address"):
+                        d[attr] = [{"address": getattr(v, "address", str(v)), "name": getattr(v, "name", None)} for v in val]
+                    else:
+                        d[attr] = val
+                out.append(d)
             result = {"data": out}
             pag = messages.pagination if hasattr(messages, "pagination") else None
             if pag:
@@ -411,10 +535,12 @@ def main():
     p_msend.add_argument("--subject", required=True)
     p_msend.add_argument("--body", default="", help="Plain-text body")
     p_msend.add_argument("--body-file", default=None, help="Read body from file")
-    p_msend.add_argument("--html", default=False, action="store_true", help="Send as HTML")
+    p_msend.add_argument("--html", default=False, action="store_true", help="Send body as HTML (use --body for HTML string)")
     p_msend.add_argument("--cc", nargs="+", default=None)
     p_msend.add_argument("--bcc", nargs="+", default=None)
-    p_msend.add_argument("--in-reply-to", default=None)
+    p_msend.add_argument("--in-reply-to-uid", type=int, default=None, help="UID of message to reply to")
+    p_msend.add_argument("--in-reply-to-folder", default=None, help="Folder of message to reply to")
+    p_msend.add_argument("--no-signature", default=False, action="store_true", help="Skip appending signature to outgoing message")
 
     # messages delete
     p_mdel = m_sub.add_parser("delete", help="Delete messages (permanent)")

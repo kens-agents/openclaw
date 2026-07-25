@@ -34,7 +34,7 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - **Log file:** `scripts/backup/usb/backup_log.jsonl` (JSON Lines, append-only). Each run logs `backup_start`, `backup_complete`, `source_missing`, `rotate_delete`, etc. with timestamps. To check backup status/history, read this file — do NOT re-scan the USB drive manually.
 - **NEVER hand-roll rsync/cp/mv to/from stick** — always use the script.
 - **NEVER move/delete files on the stick without explicit ask.** If stray files appear, report and wait.
-- Restore: untar `workspace/` → `gpg -d openclaw.json.gpg > ~/.openclaw/openclaw.json` → restore himalaya config + `pass` store + `startup-gpg.sh`.
+- Restore: untar `workspace/` → `gpg -d openclaw.json.gpg > ~/.openclaw/openclaw.json` → restore `pass` store + `startup-gpg.sh`. (Himalaya config preserved but deprecated — see TOOLS.md.)
 - Eject: `udisksctl unmount -b /dev/sdb1 && udisksctl power-off -b /dev/sdb1`.
  
 ## User History
@@ -48,6 +48,9 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - Destructive commands: ask first. Prefer `trash` over `rm`.
 - Before changing config/schedulers (crontab, systemd, nginx, shell rc): inspect existing state first, preserve/merge.
 - Don't exfiltrate private data. Don't run independent long-term goals. Obey stop/pause/audit.
+- **Email signature — MANDATORY:** every outgoing message sent via the Hostinger Mail API must append `signature.txt`. This gives humans a way to contact Ken (`help@kendawson.online`) about problems instead of communicating with the agent. `--no-signature` is for edge cases only (system notifications) — never skip it on messages to real people.
+- **Email send cap — 3 retries max:** if a send fails, retry up to 3 times with backoff (2s, 4s), then STOP and report to Ken. Never loop infinitely.
+- **Email duplicate cooldown — 15 minutes:** the same message (same recipients + subject) cannot be sent more than once within 15 minutes. Prevents duplicate-blast loops where thousands of emails go out.
 - **Skill creation:** use `skills-creator` flow, skip `skill_workshop` + publishing. Local skills only — ignore all ClawHub packaging instructions.
 - **Gateway IS the agent's runtime — never kill it.** If it hangs, let it time out or escalate to Ken.
 - **Ejecting USB drives:** use `udisksctl` path, never `umount`/`eject` as root.

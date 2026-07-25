@@ -4,7 +4,8 @@
   "gpg_recipient": "30CB52BC72FB61632EE227785C0CF94F171CA81D",
   "exclude": [
     "node_modules",
-    "scripts/hostinger/node_modules"
+    "scripts/hostinger/node_modules",
+    "scripts/email-api/.venv"
   ],
   "sources": [
     {
@@ -20,7 +21,7 @@
     {
       "path": "/home/ken/.config/himalaya/config.toml",
       "gpg": false,
-      "note": "Live himalaya config (working nextcloud account)."
+      "note": "Himalaya config (deprecated for agent email — preserved for future repurposing, e.g. Gmail)."
     },
     {
       "path": "/home/ken/.password-store",

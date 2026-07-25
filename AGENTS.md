@@ -193,6 +193,9 @@ Use `cards list --board <id>` (NOT `boards get` — returns false-empty stacks).
 - `skills/10day-forecast/` — 10-day forecast cache + fetcher
 - `scripts/backup/usb/` — USB thumb drive backup
 - `scripts/backup/github/` — hourly GitHub brain-repo sync
+- `scripts/hostinger/` — Hostinger tools (official MCP server + Agentic Mail CLI)
+- `scripts/hostinger/email-api/` — Hostinger Agentic Mail CLI wrapper + SDK
+- `scripts/old-mcp-code/` — Old custom Hostinger domains MCP server (deprecated, kept for reference)
 - `scripts/README.md` — index of what each script does
 
 ## Make It Yours

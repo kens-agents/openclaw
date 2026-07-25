@@ -126,3 +126,144 @@ When working with the `nextcloud@kendawson.cloud` email account:
 - Last-Seen: 2026-07-24
 
 ---
+
+## [LRN-20260724-004] best_practice
+
+**Logged**: 2026-07-24T19:09:00Z
+**Priority**: high
+**Status**: pending
+**Area**: backend
+
+### Summary
+When building a CLI wrapper against an unfamiliar SDK, use a diagnostic script to discover actual field names before assuming
+
+### Details
+Building the Hostinger Mail API CLI wrapper, every field name assumption was wrong:
+- Expected `account_id` → actual `order_resource_id`
+- Expected `messages_count` → actual `message_count`
+- Expected `from_` → actual `from` (a V1FolderMessagesMessageAddress object, not a string)
+- Expected `body` → actual `text`/`html` (two separate fields)
+- Expected `html` as bool → actual `html` as Optional[str]
+- Expected `in_reply_to` as string → actual V1SendMessageRef(uid, folder) object
+- Expected `send_email` on MessagesApi → actual SendApi (separate class)
+
+Each wrong assumption caused an AttributeError or TypeError at runtime. Writing test_api.py first to print raw fields and object types would have saved 6+ rounds of trial-and-error.
+
+### Suggested Action
+When building against an unfamiliar SDK/API:
+1. Write a diagnostic script first that prints `type(obj)` and `list(obj.__dict__.keys())` for each response object
+2. Only then build the CLI wrapper with correct field names
+3. Keep the diagnostic script for future SDK version changes
+4. Also check the OpenAPI spec JSON file for schema definitions if available
+
+### Metadata
+- Source: error
+- Related Files: `scripts/email-api/test_api.py`, `scripts/email-api/hostinger_mail.py`, `scripts/email-api/hostinger-mail-api.json`
+- Pattern-Key: api.schema-mismatch
+- See Also: ERR-20260724-003
+- Recurrence-Count: 6
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+
+---
+
+## [LRN-20260724-005] best_practice
+
+**Logged**: 2026-07-24T19:09:00Z
+**Priority**: medium
+**Status**: promoted
+**Area**: backend
+
+### Summary
+Hostinger Mail SDK response objects contain non-JSON-serializable types — always sanitize before json.dumps()
+
+### Details
+The Hostinger Mail SDK returns pydantic objects with:
+- V1FolderMessagesMessageAddress objects (from/to fields) — need .to_dict() or manual extraction
+- datetime objects — need .isoformat() conversion
+- Lists of nested objects — need iteration + conversion
+
+Direct `json.dumps(msg.data.to_dict())` fails because pydantic's to_dict() preserves datetime objects. Need a sanitize() function that recursively converts datetimes, nested pydantic objects, and lists.
+
+### Suggested Action
+Use a sanitize() helper for all SDK response serialization:
+```python
+def sanitize(obj):
+    if isinstance(obj, dict): return {k: sanitize(v) for k, v in obj.items()}
+    elif isinstance(obj, list): return [sanitize(v) for v in obj]
+    elif hasattr(obj, "isoformat"): return obj.isoformat()  # datetime
+    elif hasattr(obj, "to_dict"): return sanitize(obj.to_dict())  # pydantic
+    else: return obj
+```
+
+**Promoted**: TOOLS.md (Hostinger Mail API section)
+
+### Metadata
+- Source: error
+- Related Files: `scripts/email-api/hostinger_mail.py`
+- Pattern-Key: runtime.json-serialization
+- See Also: ERR-20260724-003
+- Recurrence-Count: 3
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+
+---
+
+## [LRN-20260724-006] insight
+
+**Logged**: 2026-07-24T19:09:00Z
+**Priority**: medium
+**Status**: promoted
+**Area**: config
+
+### Summary
+Edit tool mangles triple-quote Python docstrings — always verify syntax after edits
+
+### Details
+The `edit` tool occasionally drops one quote from triple-quoted docstrings (`"""` → `""`). This causes `SyntaxError: unterminated triple-quoted string literal` that's hard to spot visually in the diff. Happened twice during the email API build session.
+
+The fix is to always run a syntax check after editing Python files:
+```bash
+python3 -c "import ast; ast.parse(open('file').read())"
+```
+
+**Promoted**: TOOLS.md (added as general pattern note)
+
+### Metadata
+- Source: error
+- Related Files: `scripts/email-api/hostinger_mail.py`
+- Pattern-Key: runtime.docstring-corruption
+- See Also: ERR-20260724-004
+- Recurrence-Count: 2
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+
+---
+
+## [LRN-20260724-007] best_practice
+
+**Logged**: 2026-07-24T19:09:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+Hostinger Mail API doesn't expose signature or identity endpoints — outgoing signatures must be handled client-side
+
+### Details
+The Hostinger Web UI lets you configure a per-mailbox signature, but the REST API has no signature/identity endpoints. The V1SendRequest schema has no `signature_identity_id` field. Signatures configured in the Web UI are NOT appended to API-sent messages (confirmed by testing — 3 outgoing messages had no signature).
+
+The fix: create a `signature.txt` file in the script directory and auto-append it to outgoing message bodies in the CLI wrapper. Use `---` separator for text, styled `<p>` block for HTML. Provide `--no-signature` flag for machine-to-machine sends (webhooks, etc.) but make signature mandatory for human recipients.
+
+### Suggested Action
+Always append signature.txt to outgoing API emails. The signature gives humans a contact path (help@kendawson.online) instead of trying to communicate with the agent. This is a hard rule documented in MEMORY.md.
+
+### Metadata
+- Source: user_feedback
+- Related Files: `scripts/email-api/signature.txt`, `scripts/email-api/hostinger_mail.py`, `MEMORY.md`
+- Pattern-Key: api.missing-endpoint
+- Recurrence-Count: 1
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+
+---
