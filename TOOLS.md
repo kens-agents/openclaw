@@ -26,6 +26,12 @@ Skills are shared. Your setup is yours. Keeping them apart means you can update 
 
 ---
 
+## OpenClaw Memory Search — DO NOT REBUILD INDEX
+
+- `memory_search` requires an **OpenAI embedding API key** which we don't have. When it fails with "index metadata is missing" or suggests `openclaw memory index --force`, **ignore it** — we can't use that feature.
+- Our memory system is **file-based**: read `MEMORY.md`, `memory/*.md`, and `.learnings/` directly with `read` / `grep` instead.
+- Never run `openclaw memory index --force` — it will just fail without the API key.
+
 ## OpenClaw Cron Gotchas
 
 - **`trigger.script` is CODE-evaluated, NOT a shell command.** Do NOT put shell one-liners (with `&&`, `.`, pipes) in it — they throw `SyntaxError: unexpected token in expression`. Fix: set `trigger: null` and put the run instruction in `payload.message` (an agentTurn payload tells the agent to run the script; cwd is the workspace root). Verified failure: hourly-github-backup cron errored 6× until fixed (see `.learnings/ERRORS.md` ERR-20260718-003).

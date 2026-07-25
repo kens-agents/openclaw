@@ -8,8 +8,11 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - The workspace `openclaw.json` does NOT exist; runtime config is at `/home/ken/.openclaw/openclaw.json` (excluded from backups).
 
 ## Models
-- **`ollama/gemma4:cloud`** = permanent model. All cron jobs run on this.
-- **`modelstudio/qwen3.7-plus`** = 90-day free trial (temporary). Not used by crons.
+- **`ollama/gemma4:cloud`** = permanent fallback model. Cron jobs run on this when primary models fail.
+- **`modelstudio/qwen3.6-plus`** = default model (current).
+- **`modelstudio/glm-5.1`** = model used when explicitly selected.
+- Models rotate — check `session_status` for the active model at any given time.
+- Cron jobs use whatever model is configured per-job (check with `cron list`).
 
 ## GitHub / Agent Account Boundary
 - Dedicated agent account **kens-agents** is the safe workspace. Commit/write code under kens-agents only. **Never** manipulate Ken's personal GitHub account (`kendawson-online`) or any of his orgs.
@@ -55,7 +58,23 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - **Gateway IS the agent's runtime — never kill it.** If it hangs, let it time out or escalate to Ken.
 - **Ejecting USB drives:** use `udisksctl` path, never `umount`/`eject` as root.
 - **Jesus Prayer site (jesusprayer.net)** is git-auto-deploy — deploy ONLY through GitHub repo, never FTP/out-of-band.
-- **Skill creation — use `skills-creator`, skip `skill_workshop` + publishing.** Local skills only.
+
+## Hostinger Official MCP — LIVE
+
+- **Official MCP server** (`hostinger-api-mcp`), registered as `hostinger-api` via `openclaw mcp add ... --transport stdio`. 268 tools covering domains, DNS, hosting, VPS, billing, mail provisioning, WordPress, ecommerce.
+- **Install:** `npm install -g hostinger-api-mcp --prefix ~/.npm-global`. Binary: `hostinger-api-mcp`.
+- **Env:** `HOSTINGER_API_TOKEN` set in openclaw.json (from `pass show hostinger-api-token`). OAuth bypassed when token present.
+- **Scope:** include filter exposes only domains, DNS, hosting (website info), mail provisioning, billing catalog. Add more via `openclaw mcp tools hostinger-api --include "..."`.
+- **Tool names:** `hostinger-api__<category>_<method>V1` (auto-truncated). E.g. `hostinger-api__domains_getDomainDetailsV1`.
+- **Three-layer Hostinger API:** General (domains/DNS/hosting/VPS/billing) → MCP; Mail Provisioning (mailbox CRUD/tokens/forwarders) → MCP `mail_*` tools; Agentic Mail (message read/send/search/move/delete) → CLI wrapper `scripts/hostinger/email-api/hostinger_mail.py`. Do NOT confuse these layers.
+- **Token separation:** `hostinger-api-token` (full-access, for MCP) vs `hostinger-api-token-email` (mailbox-scoped, for Agentic Mail CLI). NEVER confuse them.
+- **Old custom MCP server** archived and removed. Code at `scripts/old-mcp-code/` was archived by Ken.
+
+## Memory Search — DO NOT REBUILD INDEX
+
+- `memory_search` requires an **OpenAI embedding API key** we don't have. When it fails with "index metadata is missing" or suggests `openclaw memory index --force`, **ignore it**.
+- Our memory is **file-based**: read `MEMORY.md`, `memory/*.md`, `.learnings/` directly. Use `grep` / `read` when semantic search is unavailable.
+- Never run `openclaw memory index --force`.
 
 ## Verified Facts
 - Agent can use FTP and SSH without a specialized skill.

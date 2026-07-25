@@ -4,7 +4,6 @@
   "gpg_recipient": "30CB52BC72FB61632EE227785C0CF94F171CA81D",
   "exclude": [
     "node_modules",
-    "scripts/old-mcp-code/node_modules",
     "scripts/hostinger/email-api/.venv"
   ],
   "sources": [

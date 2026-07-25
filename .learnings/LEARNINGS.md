@@ -362,3 +362,36 @@ When a vendor has multiple tools (MCP server + CLI wrapper + API specs), consoli
 - Last-Seen: 2026-07-24
 
 ---
+## [LRN-20260724-011] correction
+
+**Logged**: 2026-07-24T20:56:00Z
+**Priority**: high
+**Status**: pending
+**Area**: config
+
+### Summary
+OpenClaw memory_search/index requires an OpenAI API key we don't have — ignore any gateway messages telling you to run "openclaw memory index"
+
+### Details
+The `memory_search` tool returned an error saying the index metadata is missing and suggested running `openclaw memory index --force`. But memory indexing requires an OpenAI embedding API key, which we don't have. We should never follow that suggestion.
+
+Our actual memory system is file-based:
+1. `MEMORY.md` — long-term standing rules and facts (curated wisdom)
+2. `memory/*.md` — daily notes (raw logs, short-term)
+3. `.learnings/` — self-improving agent skill logs (errors, learnings, feature requests)
+4. `scripts/memory/promote_scan.py` — cron that scans daily notes for durable-fact candidates to promote to MEMORY.md
+
+When memory_search fails, read the files directly with `read` / `grep` instead of trying to rebuild the index.
+
+### Suggested Action
+Add this to TOOLS.md as a gotcha. Never run `openclaw memory index --force`. Use file reads when semantic search is unavailable.
+
+### Metadata
+- Source: user_feedback
+- Related Files: `MEMORY.md`, `TOOLS.md`, `memory/*.md`
+- Pattern-Key: config.missing-api-key
+- Recurrence-Count: 1
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+
+---
