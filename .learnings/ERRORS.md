@@ -166,14 +166,14 @@ TypeError: Object of type datetime is not JSON serializable
 ✅ Applied: Use `test_api.py` to discover actual field names before building CLI. Added flexible field extraction loop with getattr + fallback alt names + to_dict()/sanitize() for JSON serialization. Fixed send to use SendApi, text/html fields, V1SendMessageRef for threading.
 
 ### Resolution
-- **Resolved**: 2026-07-24T19:09:00Z
-- **Notes**: All SDK field name issues resolved in hostinger_mail.py. test_api.py kept as diagnostic tool for future SDK version changes.
+- **Resolved**: 2026-07-24T21:43:00Z
+- **Notes**: Initial fix was incomplete — alt map used `"from_"` but SDK uses `"var_from"` and `"var_date"`. Fixed on second pass: updated alt map to `{"from": "var_from", "date": "var_date", ...}` and added datetime.isoformat() serialization. Also needed datetime serialization in list/search output loops.
 
 ### Metadata
 - Reproducible: yes
-- Related Files: `scripts/email-api/hostinger_mail.py`, `scripts/email-api/test_api.py`
+- Related Files: `scripts/hostinger/email-api/hostinger_mail.py`, `scripts/hostinger/email-api/test_api.py`
 - Pattern-Key: api.schema-mismatch
-- Recurrence-Count: 6
+- Recurrence-Count: 7
 - First-Seen: 2026-07-24
 - Last-Seen: 2026-07-24
 
