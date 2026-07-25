@@ -93,7 +93,7 @@ Add whatever helps you do your job. This is your cheat sheet.
 
 - **CLI wrapper**: `scripts/hostinger/email-api/hostinger_mail.py` — same pattern as `scripts/nextcloud.js`. All commands output JSON.
 - **Mailbox**: `agents@kendawson.cloud` (resource ID: `AC4ff97111c6451fcbe67f2be5d228`). This is the agent's **own** mailbox — no longer shared with Nextcloud.
-- **Auth**: `pass show hostinger-api-token-email` (NOT `hostinger-api-token` — that's for the domains MCP server).
+- **Auth**: `pass show hostinger-api-token-email` (NOT `hostinger-api-token` — that's for the general Hostinger MCP server).
 - **Run with venv**: `.venv/bin/python3 hostinger_mail.py <command>` from `scripts/hostinger/email-api/`. The SDK is in `.venv/` (LMDE blocks system-wide pip).
 - **Hostinger namespace**: all subfolders use `INBOX.` prefix (INBOX, INBOX.Sent, INBOX.Trash, INBOX.Junk, INBOX.Drafts).
 - **Safety**: send cap = 3 attempts max per email. Delete is PERMANENT (no Trash) — always move to `INBOX.Trash` first for safe deletion. Confirm before sending, deleting, or moving many messages.

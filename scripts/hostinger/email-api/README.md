@@ -1,7 +1,8 @@
-# scripts/email-api/
+# scripts/hostinger/email-api/
 
 CLI wrapper for Hostinger Mail API (Agentic Mail). Sends and receives email
 from `agents@kendawson.cloud` via the official Python SDK.
+Part of the `scripts/hostinger/` tool suite (official MCP server + email CLI).
 
 ## Architecture
 
