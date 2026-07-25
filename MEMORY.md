@@ -8,11 +8,9 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - The workspace `openclaw.json` does NOT exist; runtime config is at `/home/ken/.openclaw/openclaw.json` (excluded from backups).
 
 ## Models
-- **`ollama/gemma4:cloud`** = permanent fallback model. Cron jobs run on this when primary models fail.
-- **`modelstudio/qwen3.6-plus`** = default model (current).
-- **`modelstudio/glm-5.1`** = model used when explicitly selected.
-- Models rotate — check `session_status` for the active model at any given time.
+- Models rotate frequently — check `session_status` for the active model at any given time.
 - Cron jobs use whatever model is configured per-job (check with `cron list`).
+- Permanent fallback model is configured in openclaw.json — never reference specific model names in long-term docs (MEMORY.md, TOOLS.md, AGENTS.md). Only mention them in daily `memory/*.md` notes.
 
 ## GitHub / Agent Account Boundary
 - Dedicated agent account **kens-agents** is the safe workspace. Commit/write code under kens-agents only. **Never** manipulate Ken's personal GitHub account (`kendawson-online`) or any of his orgs.
