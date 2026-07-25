@@ -76,6 +76,13 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - Our memory is **file-based**: read `MEMORY.md`, `memory/*.md`, `.learnings/` directly. Use `grep` / `read` when semantic search is unavailable.
 - Never run `openclaw memory index --force`.
 
+## Memory Architecture
+
+1. **`MEMORY.md`** — long-term memory: curated standing rules and verified facts. Not a diary — only durable "always/never" guidance goes here.
+2. **`memory/*.md`** — short-term daily notes: raw logs, task tracking, session context. `memory/YYYY-MM-DD.md` per day.
+3. **`.learnings/`** — part of the `self-improving-agent` skill (`skills/self-improving-agent/SKILL.md`). Holds `LEARNINGS.md`, `ERRORS.md`, `FEATURE_REQUESTS.md`. Captured during sessions when things fail or get corrected.
+4. **`scripts/memory/promote_scan.py`** — cron job (10:00/15:00/21:00) that scans daily notes + learnings for durable-fact candidates to escalate to `MEMORY.md`. Report-only, never edits automatically.
+
 ## Verified Facts
 - Agent can use FTP and SSH without a specialized skill.
 

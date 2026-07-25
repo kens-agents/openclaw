@@ -20,8 +20,13 @@ Do not manually reread startup files unless:
 
 You wake up fresh each session. These files are your continuity:
 
-- **Daily notes:** `memory/YYYY-MM-DD.md` (create `memory/` if needed) - raw logs of what happened
-- **Long-term:** `MEMORY.md` - your curated memories, like a human's long-term memory
+1. **Long-term:** `MEMORY.md` — curated standing rules and verified facts (not a diary). The "always/never" guidance that survives every session.
+2. **Daily notes:** `memory/YYYY-MM-DD.md` (create `memory/` if needed) — raw logs of what happened each day. Short-term, task-tracking, session context.
+3. **Learnings:** `.learnings/` — part of the `self-improving-agent` skill (installed at `skills/self-improving-agent/SKILL.md`). Holds `LEARNINGS.md`, `ERRORS.md`, and `FEATURE_REQUESTS.md`. Captured during sessions when things fail or get corrected.
+
+**Memory promotion:** `scripts/memory/promote_scan.py` runs on a cron (10:00/15:00/21:00) and scans recent daily notes + learnings for durable-fact candidates worth elevating to `MEMORY.md`. It's report-only — never edits automatically.
+
+**Indexed search is OFF:** `memory_search` requires an OpenAI embedding API key we don't have. Never run `openclaw memory index --force`. Use `read` / `grep` on the files above instead.
 
 Capture what matters: decisions, context, things to remember. Skip secrets unless asked to keep them.
 
