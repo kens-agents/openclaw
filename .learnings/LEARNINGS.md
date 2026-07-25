@@ -267,3 +267,98 @@ Always append signature.txt to outgoing API emails. The signature gives humans a
 - Last-Seen: 2026-07-24
 
 ---
+## [LRN-20260724-008] knowledge_gap
+
+**Logged**: 2026-07-24T20:30:00Z
+**Priority**: high
+**Status**: promoted
+**Area**: config
+
+### Summary
+Hostinger API has three separate layers — General, Mail Provisioning, and Agentic Mail — each with different SDKs, specs, and MCP servers
+
+### Details
+The Hostinger API is not one monolithic thing. It has three distinct layers:
+
+1. **General API** (domains, DNS, hosting, VPS, billing, ecommerce) — OpenAPI spec at https://developers.hostinger.com, SDK via `hostinger/api-python-sdk`, MCP via `hostinger-api-mcp` npm package (268 tools, stdio transport)
+2. **Mail Provisioning** (mailbox CRUD, tokens, forwarders, autoreplies, webhooks) — included in the General API spec and MCP server (31 tools like `mail_listMailboxesV1`, `mail_listAPITokensV1`)
+3. **Agentic Mail** (message read/send/search/move/delete/flags) — SEPARATE API at https://api.mail.hostinger.com, SEPARATE OpenAPI spec (hostinger-mail-api.json, 18 endpoints), SEPARATE SDK (`hostinger-mail-api` pip package), SEPARATE MCP server (remote HTTP at `mcp.mail.hostinger.com/mcp`)
+
+The General API OpenAPI spec (v1.8.0) has ZERO mail endpoints — Agentic Mail is entirely separate. This caused confusion when we assumed the MCP server's `mail_*` tools covered day-to-day email. They do NOT — those are provisioning tools only. Day-to-day email operations (read, send, search, move, delete, flags) use the Agentic Mail API, which requires its own token (scoped to a specific mailbox, not full-access).
+
+### Suggested Action
+Always clarify which "Hostinger Mail" layer you're talking about. The MCP server's `mail_*` tools = admin/provisioning. The CLI wrapper at `scripts/hostinger/email-api/` = day-to-day messaging. Never confuse `hostinger-api-token` (full-access) with `hostinger-api-token-email` (mailbox-scoped).
+
+### Metadata
+- Source: conversation
+- Related Files: `scripts/hostinger/README.md`, `TOOLS.md`
+- Pattern-Key: api.architecture-mismatch
+- Recurrence-Count: 1
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+- **Promoted**: TOOLS.md, scripts/hostinger/README.md
+
+---
+
+## [LRN-20260724-009] best_practice
+
+**Logged**: 2026-07-24T20:30:00Z
+**Priority**: medium
+**Status**: promoted
+**Area**: config
+
+### Summary
+Official Hostinger MCP server (`hostinger-api-mcp`) replaces custom hand-rolled MCP server with zero maintenance burden
+
+### Details
+Hostinger publishes an official MCP server as an npm package (`hostinger-api-mcp`). It covers the full General API (268 tools) via stdio transport, requires only Node.js 24+ and an API token env var. Our previous custom MCP server had 3 read-only domain tools and required custom Node.js code with Cloudflare User-Agent workaround.
+
+Migration was simple: `npm install -g hostinger-api-mcp --prefix ~/.npm-global`, wire into OpenClaw via `openclaw mcp add hostinger-api ... --transport stdio`, remove old registration. The official server handles auth (token or OAuth), Cloudflare, and all API quirks internally.
+
+Key considerations:
+- 268 tools is too many for agent context window — use `openclaw mcp tools --include` filter to expose only needed categories
+- Tool names auto-truncated to fit provider-safe length (e.g. `agency-hosting_changeAgencyPlanWebsiteWordPressCo` instead of full `...WordPressCoreVersionV1`)
+- Scoped binaries available (`hostinger-domains-mcp`, `hostinger-dns-mcp`, etc.) if you want lighter per-category servers
+- The old custom server code archived at `scripts/old-mcp-code/` — kept for reference only, never re-register
+
+### Suggested Action
+Prefer official vendor MCP servers over hand-rolled ones when available. Less maintenance, better coverage, handles edge cases (like Cloudflare) internally. Archive custom code but keep it for reference in case the official server drops a feature you relied on.
+
+### Metadata
+- Source: conversation
+- Related Files: `scripts/hostinger/README.md`, `scripts/old-mcp-code/`, `TOOLS.md`
+- Pattern-Key: deps.official-over-custom
+- Recurrence-Count: 1
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+- **Promoted**: TOOLS.md, scripts/hostinger/README.md
+
+---
+
+## [LRN-20260724-010] insight
+
+**Logged**: 2026-07-24T20:30:00Z
+**Priority**: low
+**Status**: pending
+**Area**: infra
+
+### Summary
+Consolidate all vendor tooling under one scripts/ folder for clarity and disaster recovery
+
+### Details
+Moved `scripts/email-api/` → `scripts/hostinger/email-api/` and renamed old `scripts/hostinger/` → `scripts/old-mcp-code/`. This puts all Hostinger tools (official MCP server config + Agentic Mail CLI) under one folder with a consolidated README covering architecture, disaster recovery, token separation, and API reference.
+
+The disaster recovery section in the README lists exact reinstall commands (npm-global packages, Python venv, MCP reload). A `scripts/backup/packages.txt` file tracks installed npm-global package versions as a reference (not backed up to USB, but the workspace backup includes it).
+
+### Suggested Action
+When a vendor has multiple tools (MCP server + CLI wrapper + API specs), consolidate them under `scripts/<vendor>/` with a top-level README. Keep deprecated code in a clearly named archive folder (`old-mcp-code/`) until the user decides to delete it.
+
+### Metadata
+- Source: conversation
+- Related Files: `scripts/hostinger/README.md`, `scripts/backup/packages.txt`
+- Pattern-Key: config.folder-consolidation
+- Recurrence-Count: 1
+- First-Seen: 2026-07-24
+- Last-Seen: 2026-07-24
+
+---
