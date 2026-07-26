@@ -438,3 +438,103 @@ The `edit` tool is more robust because:
 - Last-Seen: 2026-07-24
 
 ---
+
+## [LRN-20260725-001] best_practice
+
+**Logged**: 2026-07-25T18:00:00Z
+**Priority**: high
+**Status**: pending
+**Area**: deps
+
+### Summary
+npm audit fix --force can introduce SemVer-major breaking changes that silently break builds
+
+### Details
+Running `npm audit fix --force` upgraded two packages to new major versions:
+- @rollup/plugin-terser → 1.0.0 (no breaking changes, just worked)
+- rollup-plugin-copy → 2.0.1 (completely changed the targets config API, broke the build)
+
+The `--force` flag allows npm to upgrade across SemVer major boundaries, which by definition can include breaking API changes. The build broke silently (rollup-plugin-copy v2 requires a different config format). Only running `npm run build` after the audit revealed the breakage.
+
+### Suggested Action
+After running `npm audit fix --force`:
+1. Check the output for any "SemVer major" upgrade notices
+2. Immediately run `npm run build` and `npm test`
+3. Read the changelog/migration docs for any major-version packages
+4. If a breaking change is found, update config files before committing
+
+### Metadata
+- Source: error
+- Related Files: `rollup.config.js`, `package.json`
+- Pattern-Key: deps.major-version-break
+- See Also: ERR-20260725-001
+- Recurrence-Count: 1
+- First-Seen: 2026-07-25
+- Last-Seen: 2026-07-25
+
+---
+
+## [LRN-20260725-002] best_practice
+
+**Logged**: 2026-07-25T18:00:00Z
+**Priority**: high
+**Status**: pending
+**Area**: config
+
+### Summary
+Before deleting any file, search ALL config files for aliases or references to it
+
+### Details
+Deleted `src/mocks/swiper-mock.js` thinking it was unused because the actual mock was inline in `tests/setup.js`. But `vitest.config.js` had a resolve.alias mapping `swiper` → that exact file path. Deleting it broke the module alias, causing 5 test files to fail with "Failed to resolve import 'swiper'".
+
+The lesson: a file can be "unused" by source code but critical for build/test config. Aliases, path mappings, symlinks, and include/exclude patterns in config files create invisible dependency chains.
+
+### Suggested Action
+Before deleting any file, run:
+```bash
+grep -rn "path/to/file" *.config.js *.config.ts *.json .dockerignore .gitignore --exclude-dir=node_modules
+```
+This catches aliases (vitest, webpack, rollup, tsconfig), Dockerfile COPY targets, and gitignore references.
+
+### Metadata
+- Source: error
+- Related Files: `vitest.config.js`, `src/mocks/swiper-mock.js`
+- Pattern-Key: config.alias-dependency
+- See Also: ERR-20260725-002
+- Recurrence-Count: 1
+- First-Seen: 2026-07-25
+- Last-Seen: 2026-07-25
+
+---
+
+## [LRN-20260725-003] best_practice
+
+**Logged**: 2026-07-25T18:00:00Z
+**Priority**: high
+**Status**: pending
+**Area**: frontend
+
+### Summary
+Always track setTimeout/setInterval handles and clear them in cleanup — leaked timers crash after environment teardown
+
+### Details
+The modal code in `openTimelineModal` used `setTimeout(fn, 10)` for a CSS transition delay but never stored the handle or cleared it. After all tests passed (75/75), the timer fired during jsdom teardown when `document` no longer existed, causing `ReferenceError: document is not defined`. This blocked `npm publish` in CI.
+
+This is a general pattern: any code that schedules async work must track the timer ID and clear it during cleanup/destroy. The callback should also guard against missing DOM/environment.
+
+### Suggested Action
+For any setTimeout/setInterval in library code:
+1. Store the handle in a module-level or instance-level variable
+2. Clear it in the corresponding close/destroy/cleanup function
+3. Guard the callback: `if (typeof document === 'undefined' || !document.body) return;`
+
+### Metadata
+- Source: error
+- Related Files: `src/js/features/modals.js`
+- Pattern-Key: runtime.timer-leak
+- See Also: ERR-20260725-003
+- Recurrence-Count: 1
+- First-Seen: 2026-07-25
+- Last-Seen: 2026-07-25
+
+---

@@ -289,3 +289,120 @@ For files with scattered changes (multiple sections), use `edit` tool with multi
 - Last-Seen: 2026-07-24
 
 ---
+
+## [ERR-20260725-001] rollup-plugin-copy v2 API breaking change from npm audit fix
+
+**Logged**: 2026-07-25T18:00:00Z
+**Priority**: high
+**Status**: resolved
+**Area**: deps
+
+### Summary
+npm audit fix --force upgraded rollup-plugin-copy to v2.0.1, which changed the targets config API, breaking the build
+
+### Error
+```
+RollupError: [plugin copy] 'outputFolder' is not set. It is required if 'targets' is an array
+```
+
+### Context
+- `npm audit fix --force` upgraded rollup-plugin-copy from 0.x to 2.0.1 (SemVer-major)
+- v2 removed the `{ src, dest }` object array format for targets
+- v2 requires either: array of string paths + outputFolder, or object key-value format `{ from: to }`
+- Old config: `targets: [{ src: 'src/images/**/*', dest: 'dist/images' }]`
+- Fixed config: `targets: { 'src/images/**/*': 'dist/images' }`
+
+### Suggested Fix
+After running `npm audit fix --force`, always check for SemVer-major upgrades and verify their migration docs. Test build immediately.
+
+### Resolution
+- **Resolved**: 2026-07-25T14:00:00Z
+- **Notes**: Updated rollup.config.js to use v2 object-format targets. Build passes.
+
+### Metadata
+- Reproducible: yes
+- Related Files: `rollup.config.js`
+- Pattern-Key: deps.major-version-break
+- See Also: ERR-20260725-003
+- Recurrence-Count: 1
+- First-Seen: 2026-07-25
+- Last-Seen: 2026-07-25
+
+---
+
+## [ERR-20260725-002] vitest module resolution failure after deleting aliased mock file
+
+**Logged**: 2026-07-25T18:00:00Z
+**Priority**: high
+**Status**: resolved
+**Area**: config
+
+### Summary
+Deleted src/mocks/swiper-mock.js as "unused" code, but vitest.config.js aliases the 'swiper' import to that file — broke 5 test files
+
+### Error
+```
+Error: Failed to resolve import "swiper" from "src/adapters/swiper-adapter.js"
+```
+
+### Context
+- Assumed src/mocks/swiper-mock.js was dead code since the mock was inline in tests/setup.js
+- But vitest.config.js has: `resolve.alias: { swiper: resolve(__dirname, 'src/mocks/swiper-mock.js') }`
+- Deleting the mock file broke the alias, which broke any source file that imports 'swiper'
+- 5 test files failed: timeline-engine.extra.test.js, engine.cleanup.test.js, timeline.init.test.js, modals.extra.test.js, modals.test.js
+
+### Suggested Fix
+Before deleting any file, search ALL config files (vitest.config.js, rollup.config.js, tsconfig.json, webpack.config.js, etc.) for aliases, references, or path mappings to that file. grep -rn "path/to/file" *.config.* --exclude-dir=node_modules
+
+### Resolution
+- **Resolved**: 2026-07-25T15:10:00Z
+- **Notes**: Restored src/mocks/swiper-mock.js. Tests pass again.
+
+### Metadata
+- Reproducible: yes
+- Related Files: `vitest.config.js`, `src/mocks/swiper-mock.js`
+- Pattern-Key: config.alias-dependency
+- Recurrence-Count: 1
+- First-Seen: 2026-07-25
+- Last-Seen: 2026-07-25
+
+---
+
+## [ERR-20260725-003] leaked setTimeout in modals.js caused ReferenceError during npm publish
+
+**Logged**: 2026-07-25T18:00:00Z
+**Priority**: critical
+**Status**: resolved
+**Area**: frontend
+
+### Summary
+openTimelineModal set a 10ms setTimeout without tracking or clearing it — timer fired after jsdom teardown, causing ReferenceError: document is not defined that blocked npm publish
+
+### Error
+```
+Unhandled error: src/js/features/modals.js#L162
+ReferenceError: document is not defined
+```
+
+### Context
+- Tests reported 75/75 passing, but a leaked timer from openTimelineModal fired after the test environment was torn down
+- The setTimeout callback accessed document.body.classList and document.body.style.overflow
+- After jsdom cleanup, document no longer exists → ReferenceError
+- Error appeared during npm publish CI, not during local test runs (CI environment has stricter cleanup)
+
+### Suggested Fix
+Always track setTimeout/setInterval handles in module-level variables. Clear them in cleanup/destroy functions. Guard timer callbacks with typeof document !== 'undefined' && document.body checks.
+
+### Resolution
+- **Resolved**: 2026-07-25T17:45:00Z
+- **Notes**: Added openTimer variable, cleared in closeTimelineModal and destroyTimelineModal. Guarded callback against missing document. PR #2 merged.
+
+### Metadata
+- Reproducible: yes
+- Related Files: `src/js/features/modals.js`
+- Pattern-Key: runtime.timer-leak
+- Recurrence-Count: 1
+- First-Seen: 2026-07-25
+- Last-Seen: 2026-07-25
+
+---
