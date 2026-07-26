@@ -587,11 +587,9 @@ In a previous session (session lost), the agent violated both rules:
 - Served a 4+ day stale cache without refreshing (threshold was 24h, not 4 days)
 - Possibly narrated about the cache/refresh process instead of just giving the forecast
 
-Root cause can't be pinpointed with the session lost. Possible causes:
-- Agent didn't read the SKILL.md before acting
-- Agent read SKILL.md but didn't follow the refresh-and-output flow
-- Agent checked cache age but used a wrong threshold
-- Agent chose to narrate about cache state instead of silently refreshing
+Root cause: **Ken switches models and starts new sessions frequently** — each is a cold start with no carried-forward knowledge. The agent didn't read the SKILL.md before acting because it had no memory of the skill's rules from prior sessions. The rules were written down in the SKILL.md file, but the agent has to *actively read* that file to know them. Jumping straight to "user asked for forecast → read cache → output" without first reading the skill instructions means it doesn't know the 24h threshold or the silence rule.
+
+This is a systemic issue, not a one-off mistake: any model/session reset can cause the same gap if the agent skips the startup read cycle.
 
 ### Suggested Action
 1. **Always read SKILL.md before acting on a skill request** — don't assume you remember the rules
