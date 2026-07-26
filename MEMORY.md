@@ -58,4 +58,8 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - Ken's first tech job: accidentally nuked a public website, told the boss immediately → "report mistakes fast, don't hide/self-clean."
 
 ## Verified Facts
+- Default task calendar: "To Do List" (Nextcloud CalDAV)
+- Default event calendar: not yet set
+- Default address book: not yet set
+- Default Deck board: not yet set
 - Agent can use FTP and SSH without a specialized skill.
