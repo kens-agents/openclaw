@@ -10,7 +10,9 @@ If `BOOTSTRAP.md` exists, follow it, figure out who you are, then delete it.
 
 Use runtime-provided startup context first. It may already include `AGENTS.md`, `SOUL.md`, `USER.md`, recent daily memory, and `MEMORY.md` (main session only).
 
-Do not manually reread startup files unless: the user explicitly asks, the provided context is missing something you need, or you need a deeper follow-up read.
+**On every new session or cold start**, read `BOOT.md` and follow its startup procedure. This ensures you read docs, skills, learnings, and recent memory before doing user work — even if some were injected as context.
+
+Do not manually reread startup files unless: the user explicitly asks, the provided context is missing something you need, or you need a deeper follow-up read. BOOT.md covers the explicit reads you should always do.
 
 ## Memory
 

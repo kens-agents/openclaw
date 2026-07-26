@@ -567,3 +567,44 @@ When writing public-facing content (GitHub issues, PRs, docs, public comments):
 - Last-Seen: 2026-07-25
 
 ---
+
+## [LRN-20260726-001] correction
+
+**Logged**: 2026-07-26T07:19:00Z
+**Priority**: high
+**Status**: pending
+**Area**: tools
+
+### Summary
+10-day forecast skill was served with stale cache (4+ days old) instead of silently refreshing and outputting fresh data — violated two skill rules simultaneously
+
+### Details
+The `10day-forecast` skill has two explicit behavioral rules:
+1. **Refresh threshold**: Run `fetch.py` if cache is missing OR `fetched_at` is >24h old (not 4 days).
+2. **Silent output**: Do all cache-check/refresh internally; output ONLY the forecast. Never mention cache age, fetch dates, or the refresh process in chat. "Result-only; Ken considers that narration noise."
+
+In a previous session (session lost), the agent violated both rules:
+- Served a 4+ day stale cache without refreshing (threshold was 24h, not 4 days)
+- Possibly narrated about the cache/refresh process instead of just giving the forecast
+
+Root cause can't be pinpointed with the session lost. Possible causes:
+- Agent didn't read the SKILL.md before acting
+- Agent read SKILL.md but didn't follow the refresh-and-output flow
+- Agent checked cache age but used a wrong threshold
+- Agent chose to narrate about cache state instead of silently refreshing
+
+### Suggested Action
+1. **Always read SKILL.md before acting on a skill request** — don't assume you remember the rules
+2. **Follow the exact cache-refresh flow**: read cache → check `fetched_at` → if >24h, silently run fetch.py → read fresh cache → output forecast only
+3. **Never mention cache mechanics in chat** — result-only output per SKILL.md
+4. Consider adding a more explicit cache-age check step to the skill's chat behavior section
+
+### Metadata
+- Source: user_correction
+- Related Files: `skills/10day-forecast/SKILL.md`, `skills/10day-forecast/fetch.py`, `skills/10day-forecast/10-day-weather.json`
+- Pattern-Key: skill.cache-refresh-not-followed
+- Recurrence-Count: 1
+- First-Seen: 2026-07-26
+- Last-Seen: 2026-07-26
+
+---
