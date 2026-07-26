@@ -538,3 +538,32 @@ For any setTimeout/setInterval in library code:
 - Last-Seen: 2026-07-25
 
 ---
+
+## [LRN-20260725-004] correction
+
+**Logged**: 2026-07-25T23:23:00Z
+**Priority**: high
+**Status**: pending
+**Area**: docs
+
+### Summary
+Do not post local machine paths or private environment-specific paths on public sites like GitHub
+
+### Details
+Suggested publishing an OpenClaw skill to a local path (`~/.openclaw/workspace/skills/skills-creator/`) in a public GitHub issue. The user corrected me: local paths only exist on the current machine and are not meaningful to the public. Public issues should use portable references (e.g. "ClawHub" or generic descriptions) instead of hardcoded local filesystem paths.
+
+### Suggested Action
+When writing public-facing content (GitHub issues, PRs, docs, public comments):
+- Replace local paths like `~/.openclaw/workspace/skills/...` with generic terms like "OpenClaw skill" or "ClawHub"
+- Avoid references to `/home/ken/...`, `~/.openclaw/...`, or any machine-specific directories
+- Keep local workspace paths in local notes, private messages, or TOOLS.md/MEMORY.md — never in public GitHub issues
+
+### Metadata
+- Source: user_correction
+- Related Files: `~/.openclaw/workspace/.learnings/LEARNINGS.md`
+- Pattern-Key: docs.local-path-exposure
+- Recurrence-Count: 1
+- First-Seen: 2026-07-25
+- Last-Seen: 2026-07-25
+
+---
