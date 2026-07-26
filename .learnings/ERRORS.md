@@ -406,3 +406,82 @@ Always track setTimeout/setInterval handles in module-level variables. Clear the
 - Last-Seen: 2026-07-25
 
 ---
+
+## [ERR-20260726-002] Direct Python PUT to Nextcloud Deck API fails with 401 CORS/auth
+
+**Logged**: 2026-07-26T15:07:00Z
+**Priority**: medium
+**Status**: resolved
+**Area**: api
+
+### Summary
+Direct Python urllib.request PUT to Nextcloud Deck REST API returns 401 "CORS requires basic auth" — the CLI tool handles auth correctly
+
+### Error
+```
+HTTP error 401 - {"message":"CORS requires basic auth"}
+```
+
+### Context
+- Built a Python script to GET card JSON, swap description text, then PUT the full card object back via urllib.request
+- Used Basic auth header with NEXTCLOUD_USER:NEXTCLOUD_TOKEN
+- All three PUT attempts (vantl, 3d-cube-ui, todo cards) returned 401 with CORS message
+- The Nextcloud Deck API requires session-based or OCS auth for direct PUT — raw Basic auth in Authorization header is rejected as a CORS violation
+- The CLI tool (`node scripts/nextcloud.js cards edit`) uses the same credentials but via proper OCS/session auth handling internally
+
+### Suggested Fix
+Always use the `openclaw-nextcloud` CLI tool for Deck card mutations. Never attempt direct API PUT from Python/shell — the CLI handles auth, CORS, and payload serialization correctly.
+
+### Resolution
+- **Resolved**: 2026-07-26T15:07:00Z
+- **Notes**: Switched to CLI-based `cards edit --description` with temp files for multi-line content. All three cards updated successfully.
+
+### Metadata
+- Reproducible: yes
+- Related Files: `skills/openclaw-nextcloud/scripts/nextcloud.js`, TOOLS.md
+- Pattern-Key: api.nextcloud-direct-put-auth
+- Recurrence-Count: 1
+- First-Seen: 2026-07-26
+- Last-Seen: 2026-07-26
+
+---
+
+## [ERR-20260726-003] Assumed nonexistent nextcloud-env.sh convenience script
+
+**Logged**: 2026-07-26T15:07:00Z
+**Priority**: low
+**Status**: resolved
+**Area**: config
+
+### Summary
+Tried to source `scripts/nextcloud-env.sh` to set NEXTCLOUD_URL/USER/TOKEN env vars — file doesn't exist
+
+### Error
+```
+/bin/bash: line 1: /home/ken/.openclaw/workspace/scripts/nextcloud-env.sh: No such file or directory
+```
+
+### Context
+- Assumed a convenience env script existed at `scripts/nextcloud-env.sh` in the workspace
+- The openclaw-nextcloud skill requires NEXTCLOUD_URL, NEXTCLOUD_USER, NEXTCLOUD_TOKEN env vars
+- No convenience wrapper exists — must set vars manually from `pass` each time
+- Correct approach: `export NEXTCLOUD_URL="$(pass show nextcloud-url | tr -d '\n')"` etc.
+
+### Suggested Fix
+Don't assume env wrapper scripts exist. Set Nextcloud env vars directly from pass:
+```bash
+export NEXTCLOUD_URL="$(pass show nextcloud-url | tr -d '\n')"
+export NEXTCLOUD_USER="$(pass show nextcloud-user | tr -d '\n')"
+export NEXTCLOUD_TOKEN="$(pass show nextcloud-token | tr -d '\n')"
+```
+
+### Resolution
+- **Resolved**: 2026-07-26T15:07:00Z
+- **Notes**: Set env vars from pass manually. CLI commands worked correctly.
+
+### Metadata
+- Reproducible: yes
+- Pattern-Key: config.assumed-script-missing
+- Recurrence-Count: 1
+- First-Seen: 2026-07-26
+- Last-Seen: 2026-07-26
