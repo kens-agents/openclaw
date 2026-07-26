@@ -97,12 +97,22 @@ Environment-specific how-tos, gotchas, and configuration. No speculation — onl
 - **⚠️ Remote guard:** clones of Ken's repos have `origin` pointing at `kendawson-online`. NEVER push to that origin — always push to a `kens-agents` remote. Confirm target before pushing.
 
 ### Local Dev Server — port 1337 only
-- Nextcloud on port 80 — never bind to 80. Use **port 1337**:
-  - Static: `python3 -m http.server 1337` → `http://localhost:1337`
-  - PHP: `php -S localhost:1337`
-  - Run in background, give Ken URL, stop when done. Confirm before starting any listener.
-- **Apache test vhost** at `/var/www/html` (port 1337): production-like MIME/CORS/rewrites. Source of truth stays `~/Agents/<project>`. Hands-off: `/var/www/nextcloud` and `/var/www/cc` (port 2112). Ports 80/443/8080/2112 occupied — ALWAYS use `:1337`.
+- Nextcloud on port 80 — never bind to 80. Use **port 1337**.
+
+**For browser automation testing (preferred):**
+- **Apache2 test vhost** at `/var/www/html` (port 1337): production-like MIME types, CORS headers, proper HTTP response handling. Copy/symlink project files here for browser control testing. Also **port-forwarded in the router** — accessible from other devices on the network by IP address. Python/PHP dev servers don't support this.
+- Source of truth is always `~/Agents/<project>/`. Copy/rsync project files to `/var/www/html/` for serving — never edit or work directly from that directory.
+- **Cleanup rule:** after testing is done and code is checked in, remove all project files from `/var/www/html/`. Leave only `apache.default.index.html.bak` (the default Apache landing page backup). If unsure which files are project files vs system files, **ask before deleting**.
+- Anything in `/var/www/html/` is **temporary testing data** — treat it as disposable. Never rely on it as a code store, and never let multiple copies of code accumulate there.
+- Hands-off: `/var/www/nextcloud` and `/var/www/cc` (port 2112).
+- Ports 80/443/8080/2112 occupied — ALWAYS use `:1337`.
 - **Browser SSRF policy:** loopback URLs allowed via `browser.ssrfPolicy.allowedHostnames`. Loopback-only, NOT `dangerouslyAllowPrivateNetwork: true`.
+
+**For quick CLI-only checks (fallback):**
+- `python3 -m http.server 1337` → `http://localhost:1337` — minimal server, no MIME/CORS support. Can be run directly from `~/Agents/<project>/` for one-off `curl`/`wget` checks without needing to copy files anywhere.
+- `php -S localhost:1337` — for PHP projects, quick CLI checks only.
+- Run in background, give Ken URL, stop when done. Confirm before starting any listener.
+- **Never use Python/PHP servers for browser automation testing** — they lack proper MIME types and CORS headers, causing false failures.
 
 ## Backup Procedures
 
