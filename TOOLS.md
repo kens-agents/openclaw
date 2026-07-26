@@ -90,6 +90,24 @@ Environment-specific how-tos, gotchas, and configuration. No speculation — onl
 8. **Ken reviews + merges.** Agent never merges into `kendawson-online`.
 9. **After merge:** sync fork's `main` from Ken's repo before next work.
 
+## npm audit fix Safety
+
+- **`npm audit fix --force` can trigger SemVer-major upgrades that silently break builds** — the `--force` flag allows npm to upgrade across major version boundaries.
+- Always check the output for "SemVer major" upgrade notices.
+- Immediately run `npm run build` and `npm test` after any audit fix.
+- Read the changelog/migration docs for any major-version packages that were upgraded.
+- Example: `rollup-plugin-copy` 0.x → 2.0.1 changed the `targets` config API from `{ src, dest }` arrays to `{ from: to }` objects, silently breaking the build.
+
+## File Deletion Safety
+
+- **Before deleting any file, search ALL config files for aliases or references to it.** A file can be "unused" by source code but critical for build/test config.
+- Run:
+  ```bash
+  grep -rn "path/to/file" *.config.js *.config.ts *.json .dockerignore .gitignore --exclude-dir=node_modules
+  ```
+- This catches aliases (vitest, webpack, rollup, tsconfig), Dockerfile COPY targets, and gitignore references.
+- Example: deleted `src/mocks/swiper-mock.js` as "dead code", but `vitest.config.js` aliased `swiper` to that exact path — broke 5 test files.
+
 ## Local Development Workspace
 
 - **Root:** `/home/ken/Agents/` — local coding projects. NOT a git repo itself. Lives OUTSIDE `~/.openclaw/workspace`.
