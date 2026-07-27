@@ -141,12 +141,13 @@ For each mismatch where GitHub is newer:
 
 1. Get the full card description
 2. Swap the "Last updated" line with the GitHub date (no parenthetical annotations)
-3. Write the updated description to a temp file
-4. Use the CLI tool to update:
+3. Write the updated description to a temp file (e.g. `/tmp/nc/desc.md`)
+4. Run `format /tmp/nc/desc.md` to escape shell-quoting gotchas
+5. Use the CLI tool to update:
 
 ```bash
 cd ~/.openclaw/workspace/skills/openclaw-nextcloud
-node scripts/nextcloud.js cards edit --board 3 --stack <stackId> --card <cardId> --description "$(cat /tmp/nc/desc.txt)"
+node scripts/nextcloud.js cards edit --board 3 --stack <stackId> --card <cardId> --description "$(format /tmp/nc/desc.md)"
 ```
 
 **Gotchas for card edits:**
@@ -154,7 +155,7 @@ node scripts/nextcloud.js cards edit --board 3 --stack <stackId> --card <cardId>
 | Gotcha | Fix |
 |--------|-----|
 | `cards edit` REQUIRES `--stack <id>` even for description-only changes | Get stackId from `cards list --board 3` first |
-| Never inline multi-line descriptions in exec (shell quoting breaks) | Write to temp file, pass via `$(cat /tmp/file)` |
+| Never inline multi-line descriptions in exec (shell quoting breaks) | Write to temp file, then pass via the `format` tool: `--description "$(format /tmp/desc.md)"`. Double quotes required. See `docs/format-tool.md` for details |
 | Direct API PUT fails with 401 CORS/auth | Always use CLI tool, never direct Python/shell API calls |
 | No `scripts/nextcloud-env.sh` convenience script | Set env vars from `pass` manually each time |
 | `boards get` returns false-empty stacks | Use `cards list --board <id>` instead |
