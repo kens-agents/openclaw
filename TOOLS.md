@@ -56,10 +56,11 @@ Environment-specific how-tos, gotchas, and configuration. No speculation — onl
 ### Editing / creating Deck cards — gotchas
 - **`cards edit` REQUIRES `--stack <id>`** even when only changing `--description`. Get stackId from `cards list --board N` first.
 - **Never inline multi-line descriptions in exec** (shell quoting breaks). Write to temp file, then pass via `$(cat /tmp/file)`.
-- **Direct API `PUT .../cards/<id>` fails with 401 CORS/auth** — raw Basic auth via Python urllib is rejected. Always use the CLI tool (`node scripts/nextcloud.js cards edit`) for mutations; it handles auth, CORS, and payload correctly.
+- **Direct API `PUT .../cards/<id>` fails with 401 CORS/auth** — raw Basic auth via Python urllib is rejected. Always use the CLI tool (`node scripts/nextcloud.js cards edit`) for mutations; it handle auth, CORS, and payload correctly.
 - **Direct API also needs the FULL card object** — bare `{description}` patch returns 400. So even if auth worked, you'd still need GET→swap→PUT.
 - **Card COLOR**: CLI has no `--color` flag, but API accepts `color` on PUT (6-char hex WITHOUT `#`). Colors are COSMETIC ONLY — no status meaning.
 - **No `scripts/nextcloud-env.sh` convenience script** — set env vars from `pass` manually each time.
+- **Deck DELETE bug**: `nextcloud.js` used `this._headers` (no Content-Type) for all Deck DELETE operations (boards, stacks, cards, labels). Nextcloud returns 403 Forbidden. Fixed: all 4 DELETE calls now use `this._jsonHeaders` (includes Content-Type: application/json). Verified working via direct curl with correct headers.
 
 ## Browser (managed Chromium)
 - **Open a local page:** `browser start` FIRST, then `open` with `profile="openclaw"`, then `act`/`snapshot`.

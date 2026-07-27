@@ -468,6 +468,78 @@ Tried to source `scripts/nextcloud-env.sh` to set NEXTCLOUD_URL/USER/TOKEN env v
 - Correct approach: `export NEXTCLOUD_URL="$(pass show nextcloud-url | tr -d '\n')"` etc.
 
 ### Suggested Fix
+Don't assume env wrapper scripts exist. Set Nextcloud env vars directly from pass:\```bash
+export NEXTCLOUD_URL="$(pass show nextcloud-url | tr -d '\n')"\export NEXTCLOUD_USER="$(pass show nextcloud-user | tr -d '\n')"\export NEXTCLOUD_TOKEN="$(pass show nextcloud-token | tr -d '\n')"\```
+
+### Resolution
+- **Resolved**: 2026-07-26T15:07:00Z
+- **Notes**: Set env vars from pass manually. CLI commands worked correctly.
+
+### Metadata
+- Reproducible: yes
+- Pattern-Key: config.assumed-script-missing
+- Recurrence-Count: 1
+- First-Seen: 2026-07-26
+- Last-Seen: 2026-07-26
+
+---
+
+## [ERR-20260727-001] Nextcloud Deck DELETE fails with 403 Forbidden
+
+**Logged**: 2026-07-27T09:05:00Z
+**Priority**: medium
+**Status**: resolved
+**Area**: api
+
+### Summary
+`nextcloud.js card delete` command returns 403 Forbidden because the script uses `this._headers` (without Content-Type) header) for DELETE requests, but Nextcloud Deck API requires Content-Type for application/json
+
+### Error
+```
+HTTP 403 Forbidden
+```
+
+### Context
+- Agent created 3 duplicate pmserve cards on Pushupman board (12) during a haywire session
+- Attempted to delete duplicates cards 62, 63, 64 using `node scripts/nextcloud.js card delete --board 12 --stack 58 --card <id>`\- Script's Deck.deleteCard method uses `this._headers` for (OCS-APIRequest + Accept headers only) for DELETE
+- `_headers` lacks Content-Type: application/json which which `_jsonHeaders` includes
+- Nextcloud Deck DELETE API requires Content-Type: application/json in request body/header
+- Fixed by calling curl directly with `Content-Type: application/json` header — 403 responded with deletion confirmation
+
+### Suggested Fix
+Bug in `scripts/nextcloud.js`: all Deck DELETE operations (boards, stacks, cards, labels) should use `this._jsonHeaders` instead of `this._headers`. Fixed all 4 DELETE lines to the Deck class.
+
+### Resolution
+- **Resolved**: 2026-07-27
+- **Notes**: Updated 4 DELETE method calls in Deck class to use `_jsonHeaders`. Duplicate cards deleted via direct curl with correct headers. Board now clean.
+
+### Metadata
+- Reproducable: yes
+- Pattern-Key: api.nextcloud-delete-headers
+- Recurrence-Count: 4
+- First-Seen: 2026-07-27
+- Last-Seen: 2026-07-27
+
+**Logged**: 2026-07-26T15:07:00Z
+**Priority**: low
+**Status**: resolved
+**Area**: config
+
+### Summary
+Tried to source `scripts/nextcloud-env.sh` to set NEXTCLOUD_URL/USER/TOKEN env vars — file doesn't exist
+
+### Error
+```
+/bin/bash: line 1: /home/ken/.openclaw/workspace/scripts/nextcloud-env.sh: No such file or directory
+```
+
+### Context
+- Assumed a convenience env script existed at `scripts/nextcloud-env.sh` in the workspace
+- The openclaw-nextcloud skill requires NEXTCLOUD_URL, NEXTCLOUD_USER, NEXTCLOUD_TOKEN env vars
+- No convenience wrapper exists — must set vars manually from `pass` each time
+- Correct approach: `export NEXTCLOUD_URL="$(pass show nextcloud-url | tr -d '\n')"` etc.
+
+### Suggested Fix
 Don't assume env wrapper scripts exist. Set Nextcloud env vars directly from pass:
 ```bash
 export NEXTCLOUD_URL="$(pass show nextcloud-url | tr -d '\n')"
