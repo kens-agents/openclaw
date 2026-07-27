@@ -366,11 +366,11 @@ When a vendor has multiple tools (MCP server + CLI wrapper + API specs), consoli
 
 **Logged**: 2026-07-24T20:56:00Z
 **Priority**: high
-**Status**: pending
+**Status**: resolved
 **Area**: config
 
 ### Summary
-OpenClaw memory_search/index requires an OpenAI API key we don't have — ignore any gateway messages telling you to run "openclaw memory index"
+OpenClaw memory_search now uses a LOCAL embedding model — no external API key needed (original entry said OpenAI key was required, which was wrong for current setup)
 
 ### Details
 The `memory_search` tool returned an error saying the index metadata is missing and suggested running `openclaw memory index --force`. But memory indexing requires an OpenAI embedding API key, which we don't have. We should never follow that suggestion.
@@ -393,6 +393,11 @@ Add this to TOOLS.md as a gotcha. Never run `openclaw memory index --force`. Use
 - Recurrence-Count: 1
 - First-Seen: 2026-07-24
 - Last-Seen: 2026-07-24
+
+### Resolution
+- **Resolved**: 2026-07-27T16:30:00Z
+- **Notes**: OpenClaw now uses local embedding model (nomic-embed-text-v1.5.Q5_K_M.gguf via node-llama-cpp). Index rebuilt 2026-07-26. No external API key required. `openclaw memory status --index --agent main` is now a valid diagnostic command.
+- **See Also**: LRN-20260727-006
 
 ---
 ## [LRN-20260724-012] best_practice
@@ -633,7 +638,7 @@ For any CLI tool that accepts multi-line content (descriptions, notes, file cont
 - Related Files: `skills/openclaw-nextcloud/scripts/nextcloud.js`, TOOLS.md
 - Pattern-Key: shell.multiline-quoting
 - See Also: TOOLS.md ("Do NOT pipe command stdout into a python3 heredoc")
-- Recurrence-Count: 5
+- Recurrence-Count: 6
 - First-Seen: 2026-07-26
 - Last-Seen: 2026-07-27
 
@@ -665,6 +670,106 @@ When a third-party tool fails against our infrastructure:
 - Source: user_correction
 - Related Files: `skills/openclaw-nextcloud/SKILL_MODIFICATIONS.md`
 - Pattern-Key: api.version-behavior-difference
+- Recurrence-Count: 1
+- First-Seen: 2026-07-27
+- Last-Seen: 2026-07-27
+
+---
+
+## [LRN-20260727-004] best_practice
+
+**Logged**: 2026-07-27T16:30:00Z
+**Priority**: high
+**Status**: pending
+**Area**: docs
+
+### Summary
+Keep injected context files (MEMORY.md, TOOLS.md, AGENTS.md, SOUL.md, USER.md) compact — link to docs/ sub-documents for detail, don't inline it
+
+### Details
+Per OpenClaw best practices, the top-level workspace files that get injected into every session's context should be tight pointers with links to detail. Bloated files waste tokens every turn.
+
+We achieved a 38% reduction in total injected context (35.7KB → 22KB):
+- TOOLS.md: 16.8KB → 5.4KB (68% cut) — extracted to docs/github-workflow.md, docs/dev-workspace.md, docs/deck-methodology.md, docs/hostinger-api.md, docs/format-tool.md
+- SOUL.md: 4.9KB → 1.9KB (61% cut) — closing phrase repertoire extracted to docs/closing-phrases.md
+- Other files unchanged (already reasonable size)
+
+The pattern: top-level file has a one-liner reminder + link to docs/ detail file. Detail files are only loaded when the agent needs them, not injected every turn.
+
+### Suggested Action
+When adding new gotchas or detailed instructions:
+1. Add a one-line pointer in the top-level file
+2. Write the full detail in docs/<topic>.md
+3. Never let a top-level file grow past ~6KB without extracting
+
+### Metadata
+- Source: conversation
+- Related Files: TOOLS.md, SOUL.md, docs/*.md
+- Pattern-Key: docs.compact-context-files
+- Recurrence-Count: 1
+- First-Seen: 2026-07-27
+- Last-Seen: 2026-07-27
+
+---
+
+## [LRN-20260727-005] best_practice
+
+**Logged**: 2026-07-27T16:30:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: tools
+
+### Summary
+Custom skills that handle multi-line CLI input should reference the `format` tool in their gotcha tables and command examples
+
+### Details
+When updating the deck-date-sync skill, found it still referenced `$(cat /tmp/file)` for passing multi-line descriptions to the Nextcloud CLI. The workspace now has a dedicated `format` tool (`/usr/local/bin/format`) that escapes shell-quoting gotchas ($, backticks, backslashes) for safe use inside `"$(...)"` substitution.
+
+Updated the skill's gotcha table and command examples to use `$(format /tmp/desc.md)` instead of `$(cat /tmp/file)`. Any skill or workflow that passes multi-line content as CLI arguments should follow the same pattern.
+
+### Suggested Action
+When creating or updating skills that handle multi-line CLI input:
+1. Use `$(format /tmp/desc.md)` instead of `$(cat /tmp/file)`
+2. Double quotes around the substitution are REQUIRED
+3. Reference `docs/format-tool.md` for details
+4. Add this to the skill's gotcha table
+
+### Metadata
+- Source: conversation
+- Related Files: skills/deck-date-sync/SKILL.md, docs/format-tool.md
+- Pattern-Key: skill.format-tool-reference
+- See Also: LRN-20260727-002
+- Recurrence-Count: 1
+- First-Seen: 2026-07-27
+- Last-Seen: 2026-07-27
+
+---
+
+## [LRN-20260727-006] knowledge_gap
+
+**Logged**: 2026-07-27T16:30:00Z
+**Priority**: high
+**Status**: pending
+**Area**: config
+
+### Summary
+LRN-20260724-011 is outdated — OpenClaw memory_search now uses LOCAL embedding model, not OpenAI
+
+### Details
+Entry LRN-20260724-011 says "OpenClaw memory_search/index requires an OpenAI API key we don't have — ignore any gateway messages telling you to run openclaw memory index." This was correct at the time (July 24), but we now have a local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf` via `node-llama-cpp`). No external API key is needed.
+
+The index was rebuilt 2026-07-26 after a provider/model change broke the previous one (built with ollama/gemma4:cloud). Current setup uses the local model and works without any external API calls.
+
+### Suggested Action
+1. Update LRN-20260724-011 status to `resolved` with resolution details
+2. Update TOOLS.md and MEMORY.md to reflect the local embedding model (already done — MEMORY.md has "Memory Search — LOCAL EMBEDDING MODEL" section)
+3. `openclaw memory status --index --agent main` is now a valid diagnostic command if the index breaks
+
+### Metadata
+- Source: conversation
+- Related Files: MEMORY.md, TOOLS.md
+- Pattern-Key: memory.local-embedding-model
+- See Also: LRN-20260724-011
 - Recurrence-Count: 1
 - First-Seen: 2026-07-27
 - Last-Seen: 2026-07-27

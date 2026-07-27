@@ -448,42 +448,6 @@ Always use the `openclaw-nextcloud` CLI tool for Deck card mutations. Never atte
 
 ## [ERR-20260726-003] Assumed nonexistent nextcloud-env.sh convenience script
 
-**Logged**: 2026-07-26T15:07:00Z
-**Priority**: low
-**Status**: resolved
-**Area**: config
-
-### Summary
-Tried to source `scripts/nextcloud-env.sh` to set NEXTCLOUD_URL/USER/TOKEN env vars — file doesn't exist
-
-### Error
-```
-/bin/bash: line 1: /home/ken/.openclaw/workspace/scripts/nextcloud-env.sh: No such file or directory
-```
-
-### Context
-- Assumed a convenience env script existed at `scripts/nextcloud-env.sh` in the workspace
-- The openclaw-nextcloud skill requires NEXTCLOUD_URL, NEXTCLOUD_USER, NEXTCLOUD_TOKEN env vars
-- No convenience wrapper exists — must set vars manually from `pass` each time
-- Correct approach: `export NEXTCLOUD_URL="$(pass show nextcloud-url | tr -d '\n')"` etc.
-
-### Suggested Fix
-Don't assume env wrapper scripts exist. Set Nextcloud env vars directly from pass:\```bash
-export NEXTCLOUD_URL="$(pass show nextcloud-url | tr -d '\n')"\export NEXTCLOUD_USER="$(pass show nextcloud-user | tr -d '\n')"\export NEXTCLOUD_TOKEN="$(pass show nextcloud-token | tr -d '\n')"\```
-
-### Resolution
-- **Resolved**: 2026-07-26T15:07:00Z
-- **Notes**: Set env vars from pass manually. CLI commands worked correctly.
-
-### Metadata
-- Reproducible: yes
-- Pattern-Key: config.assumed-script-missing
-- Recurrence-Count: 1
-- First-Seen: 2026-07-26
-- Last-Seen: 2026-07-26
-
----
-
 ## [ERR-20260727-001] Nextcloud Deck DELETE fails with 403 Forbidden
 
 **Logged**: 2026-07-27T09:05:00Z
@@ -492,7 +456,7 @@ export NEXTCLOUD_URL="$(pass show nextcloud-url | tr -d '\n')"\export NEXTCLOUD_
 **Area**: api
 
 ### Summary
-`nextcloud.js card delete` command returns 403 Forbidden because the script uses `this._headers` (without Content-Type) header) for DELETE requests, but Nextcloud Deck API requires Content-Type for application/json
+`nextcloud.js card delete` command returns 403 Forbidden because the script uses `this._headers` (without Content-Type) for DELETE requests, but Nextcloud Deck API requires Content-Type: application/json
 
 ### Error
 ```
@@ -501,59 +465,109 @@ HTTP 403 Forbidden
 
 ### Context
 - Agent created 3 duplicate pmserve cards on Pushupman board (12) during a haywire session
-- Attempted to delete duplicates cards 62, 63, 64 using `node scripts/nextcloud.js card delete --board 12 --stack 58 --card <id>`\- Script's Deck.deleteCard method uses `this._headers` for (OCS-APIRequest + Accept headers only) for DELETE
-- `_headers` lacks Content-Type: application/json which which `_jsonHeaders` includes
-- Nextcloud Deck DELETE API requires Content-Type: application/json in request body/header
-- Fixed by calling curl directly with `Content-Type: application/json` header — 403 responded with deletion confirmation
+- Attempted to delete duplicates cards 62, 63, 64 using `node scripts/nextcloud.js card delete --board 12 --stack 58 --card <id>`
+- Script's Deck.deleteCard method uses `this._headers` (OCS-APIRequest + Accept headers only) for DELETE
+- `_headers` lacks Content-Type: application/json which `_jsonHeaders` includes
+- Nextcloud Deck DELETE API requires Content-Type: application/json in request header
+- Fixed by calling curl directly with `Content-Type: application/json` header — deletion succeeded
 
 ### Suggested Fix
-Bug in `scripts/nextcloud.js`: all Deck DELETE operations (boards, stacks, cards, labels) should use `this._jsonHeaders` instead of `this._headers`. Fixed all 4 DELETE lines to the Deck class.
+Bug in `scripts/nextcloud.js`: all Deck DELETE operations (boards, stacks, cards, labels) should use `this._jsonHeaders` instead of `this._headers`. Fixed all 4 DELETE lines in the Deck class.
 
 ### Resolution
 - **Resolved**: 2026-07-27
 - **Notes**: Updated 4 DELETE method calls in Deck class to use `_jsonHeaders`. Duplicate cards deleted via direct curl with correct headers. Board now clean.
 
 ### Metadata
-- Reproducable: yes
+- Reproducible: yes
 - Pattern-Key: api.nextcloud-delete-headers
 - Recurrence-Count: 4
 - First-Seen: 2026-07-27
 - Last-Seen: 2026-07-27
 
-**Logged**: 2026-07-26T15:07:00Z
+---
+
+## [ERR-20260727-002] udisksctl by-label symlink lookup fails for drive labels containing spaces
+
+**Logged**: 2026-07-27T16:29:00Z
 **Priority**: low
 **Status**: resolved
-**Area**: config
+**Area**: shell
 
 ### Summary
-Tried to source `scripts/nextcloud-env.sh` to set NEXTCLOUD_URL/USER/TOKEN env vars — file doesn't exist
+`udisksctl unmount -b /dev/disk/by-label/USB\ STICK` failed — the escaped-space path doesn't resolve in udisksctl's device lookup
 
 ### Error
 ```
-/bin/bash: line 1: /home/ken/.openclaw/workspace/scripts/nextcloud-env.sh: No such file or directory
+Error looking up object for device /dev/disk/by-label/USB STICK
 ```
 
 ### Context
-- Assumed a convenience env script existed at `scripts/nextcloud-env.sh` in the workspace
-- The openclaw-nextcloud skill requires NEXTCLOUD_URL, NEXTCLOUD_USER, NEXTCLOUD_TOKEN env vars
-- No convenience wrapper exists — must set vars manually from `pass` each time
-- Correct approach: `export NEXTCLOUD_URL="$(pass show nextcloud-url | tr -d '\n')"` etc.
+- Attempted to unmount USB drive using `/dev/disk/by-label/USB\ STICK` path
+- udisksctl's device lookup couldn't resolve the by-label symlink with the escaped space
+- Used `lsblk` to find the block device path (`/dev/sdb1`) instead
+- `udisksctl unmount -b /dev/sdb1` worked fine
+- `udisksctl power-off -b /dev/sdb1` also succeeded
 
 ### Suggested Fix
-Don't assume env wrapper scripts exist. Set Nextcloud env vars directly from pass:
-```bash
-export NEXTCLOUD_URL="$(pass show nextcloud-url | tr -d '\n')"
-export NEXTCLOUD_USER="$(pass show nextcloud-user | tr -d '\n')"
-export NEXTCLOUD_TOKEN="$(pass show nextcloud-token | tr -d '\n')"
-```
+When using `udisksctl` with drives that have spaces in their labels, use the block device path from `lsblk` rather than the `/dev/disk/by-label/` symlink. Steps:
+1. `lsblk -o NAME,LABEL,MOUNTPOINT` to find the block device
+2. `udisksctl unmount -b /dev/sdXN`
+3. `udisksctl power-off -b /dev/sdXN`
 
 ### Resolution
-- **Resolved**: 2026-07-26T15:07:00Z
-- **Notes**: Set env vars from pass manually. CLI commands worked correctly.
+- **Resolved**: 2026-07-27T16:30:00Z
+- **Notes**: Used lsblk to find /dev/sdb1, unmounted and powered off successfully.
 
 ### Metadata
 - Reproducible: yes
-- Pattern-Key: config.assumed-script-missing
+- Related Files: TOOLS.md
+- Pattern-Key: shell.udisksctl-space-label
 - Recurrence-Count: 1
-- First-Seen: 2026-07-26
-- Last-Seen: 2026-07-26
+- First-Seen: 2026-07-27
+- Last-Seen: 2026-07-27
+
+---
+
+## [ERR-20260727-003] Agent haywire — generated garbled/incoherent output when adding Deck cards
+
+**Logged**: 2026-07-27T10:45:00Z
+**Priority**: medium
+**Status**: resolved
+**Area**: runtime
+
+### Summary
+Provider-side model glitch (glm-5.1) produced garbled, repetitive, incoherent output — not an agent logic error
+
+### Error
+```
+Agent output was a stream of repetitive, broken text mixing Deck card data, random code snippets, and nonsensical phrases. Example: "description: 'bōgenJS' + description: 'bōgenJS'" repeated dozens of times.
+```
+
+### Context
+- User asked to add pmserve cards to the pushupman project board
+- Agent was running on glm-5.1 model (provider: modelstudio)
+- The garbled output appeared in the thinking block and then spilled into the tool call
+- User noticed immediately and flagged it: "You went haywire"
+- Ken clarified: this was a provider-side model glitch, not an agent logic error
+- Agent recovered on next turn and completed the task correctly
+- Created 3 duplicate pmserve cards during the glitch (later cleaned up)
+
+### Suggested Fix
+When garbled/repetitive output occurs (provider-side model glitch):
+1. Stop immediately — do not continue the tool call
+2. Acknowledge the failure and retry from scratch
+3. Check if any destructive side effects occurred (duplicate cards, wrong commands, etc.)
+4. Clean up any mess before proceeding
+5. Note: this is NOT an agent logic error — it's a model provider issue. Don't log it as "I went haywire"; log it as a provider glitch.
+
+### Resolution
+- **Resolved**: 2026-07-27T11:00:00Z
+- **Notes**: Agent recovered on next turn, completed task correctly. Duplicate cards identified and deleted. Root cause: provider-side model glitch, not agent fault.
+
+### Metadata
+- Reproducible: unknown (sporadic provider-side model glitch)
+- Pattern-Key: runtime.provider-model-glitch
+- Recurrence-Count: 1
+- First-Seen: 2026-07-27
+- Last-Seen: 2026-07-27
