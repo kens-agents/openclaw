@@ -51,6 +51,20 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **Why:** fits Ken's deploy philosophy (GitHub = source of truth, site = deploy target). Auto-deploy makes the flow auditable and removes the manual/out-of-band FTP step (which risks clobbering, per the jp exception logic).
 - **Status:** brainstorm/aspiration. NO planned date or task yet. Note: jp is the working example already in MEMORY.md (Deployment exception). If adopted, manual FTP deploy (e.g. the `todo` site's current flow) could be retired in favor of git auto-deploy.
 
+## [IDEA-009] pushupman / pmserve dashboard, profile, and server-sync features
+- **What:** define what a new user should see after registration in the pushupman dashboard, plus future capabilities for the pmserve backend.
+  - **Dashboard first-run view:** welcome heading / intro text, quick stats placeholder, CTA to start first exercise.
+  - **Profile management:** change email, password, and full name from the app or backend.
+  - **Server-synced data:** store pushup history/weights/settings on the server instead of localStorage, so data survives device changes.
+  - **News / Announcements:** a backend DB table for site-wide messages shown on the dashboard.
+- **Why:** moves pushupman from a local-only app to a real account-backed service.
+- **Status:** brainstorming only. No code changes unless Ken decides to build it.
+
+## [IDEA-010] Branding / styling pass
+- **What:** integrate existing logos into the pushupman app and pmserve backend; define color palette, typography, and component style direction for both projects.
+- **Why:** currently both projects use default Bootstrap / Laravel starter styling; a consistent brand identity makes the app feel finished and professional.
+- **Status:** waiting on logo assets. No code changes until assets are ready.
+
 ---
 
 *(Add new ideas above this line. Keep entries short — what / why / status.)*
