@@ -4,10 +4,12 @@ Environment-specific how-tos, gotchas, and configuration. No speculation — onl
 
 ---
 
-## OpenClaw Memory Search — DO NOT REBUILD INDEX
+## OpenClaw Memory Search
 
-- `memory_search` requires an **OpenAI embedding API key** we don't have. Ignore "index metadata is missing" errors — never run `openclaw memory index --force`.
-- Memory is **file-based**: read `MEMORY.md`, `memory/*.md`, `.learnings/` directly. Use `grep`/`read` instead of semantic search.
+- `memory_search` uses a **local embedding model** (`nomic-embed-text-v1.5.Q5_K_M.gguf` via `node-llama-cpp`). No OpenAI API key needed.
+- If the index becomes incompatible (model/provider change), rebuild with: `openclaw memory status --index --agent main`
+- The index was previously built with `ollama/gemma4:cloud` embeddings, which broke when the chat model switched. Fixed 2026-07-26 by switching to a dedicated local embedding model.
+- For quick lookups, `grep`/`read` on files still works as a fallback.
 
 ## OpenClaw Cron Gotchas
 

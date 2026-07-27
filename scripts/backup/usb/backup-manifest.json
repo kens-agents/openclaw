@@ -41,6 +41,11 @@
       "path": "/home/ken/.openclaw/workspace/scripts/backup/packages.txt",
       "gpg": false,
       "note": "Reinstallable global packages reference (npm-global + Python venvs). Not secrets — just a reinstall checklist for disaster recovery."
+    },
+    {
+      "path": "/home/ken/.openclaw/agents/main/agent/openclaw-agent.sqlite",
+      "gpg": false,
+      "note": "Memory search index (local embedding model). Saves rebuilding from scratch on disaster recovery — rebuild takes time and the index was previously broken by a provider change."
     }
   ]
 }

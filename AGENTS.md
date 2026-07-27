@@ -24,7 +24,7 @@ You wake up fresh each session. These files are your continuity:
 
 **Memory promotion:** `scripts/memory/promote_scan.py` runs on cron (10:00/15:00/21:00), scans daily notes + learnings for candidates worth elevating to `MEMORY.md`. Report-only — never edits automatically.
 
-**Indexed search is OFF:** no OpenAI embedding key. Never run `openclaw memory index --force`. Use `read`/`grep` on files instead.
+**Indexed search is ON:** local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`) via `node-llama-cpp`. If index becomes incompatible after a provider/model change, rebuild with `openclaw memory status --index --agent main`. `grep`/`read` still works as a fallback.
 
 ### MEMORY.md — Long-Term Memory
 

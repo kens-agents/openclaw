@@ -39,9 +39,11 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - **Ejecting USB drives:** use `udisksctl` path, never `umount`/`eject` as root.
 - **jesusprayer.net** is git-auto-deploy — deploy ONLY through GitHub repo, never FTP/out-of-band.
 
-## Memory Search — DO NOT REBUILD INDEX
-- `memory_search` requires an OpenAI embedding key we don't have. **Never** run `openclaw memory index --force`.
-- Memory is **file-based**: read `MEMORY.md`, `memory/*.md`, `.learnings/` directly. Use `grep`/`read`.
+## Memory Search — LOCAL EMBEDDING MODEL
+- `memory_search` uses a local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf` via `node-llama-cpp`). No external API key needed.
+- If the index becomes incompatible (model/provider change), rebuild with `openclaw memory status --index --agent main`.
+- Previous index was built with `ollama/gemma4:cloud` which broke when chat model switched. Fixed 2026-07-26.
+- For quick lookups, `grep`/`read` on files still works as a fallback.
 
 ## Hostinger API — Token Separation
 - `hostinger-api-token` = full-access (MCP). `hostinger-api-token-email` = mailbox-scoped (Agentic Mail CLI). **Never** confuse them.
