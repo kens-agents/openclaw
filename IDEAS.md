@@ -58,12 +58,12 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
   - **Server-synced data:** store pushup history/weights/settings on the server instead of localStorage, so data survives device changes.
   - **News / Announcements:** a backend DB table for site-wide messages shown on the dashboard.
 - **Why:** moves pushupman from a local-only app to a real account-backed service.
-- **Status:** brainstorming only. No code changes unless Ken decides to build it.
+- **Status:** partially actioned. Dashboard, profile, server-sync, and announcements cards created on Pushupman board (Backlog stack). No code yet. Building happens when Ken decides.
 
 ## [IDEA-010] Branding / styling pass
 - **What:** integrate existing logos into the pushupman app and pmserve backend; define color palette, typography, and component style direction for both projects.
 - **Why:** currently both projects use default Bootstrap / Laravel starter styling; a consistent brand identity makes the app feel finished and professional.
-- **Status:** waiting on logo assets. No code changes until assets are ready.
+- **Status:** partially actioned. Card created on Pushupman board (Backlog stack). Still waiting on logo assets before any code work.
 
 ---
 

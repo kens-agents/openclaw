@@ -23,12 +23,13 @@ how they work, and how to recover.
 | `.learnings/` | Self-improvement logs: `ERRORS.md`, `LEARNINGS.md`, `FEATURE_REQUESTS.md`. |
 | `skills/` | Installed skills: `clawddocs`, `github`, `github-agent-workflow`, `openclaw-nextcloud`, `self-improving-agent`, `skills-creator`, `10day-forecast`. |
 | `scripts/` | Utility scripts (weather, backup, memory scan, Hostinger tools). See §4. |
-| `docs/` | Workspace-specific reference documentation (detailed guides, API specs). |
+| `docs/` | Workspace reference docs: `deck-methodology.md` (Deck conventions + format tool), `hostinger-api.md` (three-layer API + token separation), `format-tool.md` (shell-safe text formatting). |
 | `avatars/` | Agent avatar images. |
 
 **Filing rule (where does a note belong?):**
 - *Verified, settled truth* → `MEMORY.md`
 - *How-to / gotcha* → `TOOLS.md`
+- *Detailed reference guide* → `docs/`
 - *Undecided / future idea, no plan* → `IDEAS.md`
 - *Daily timeline* → `memory/YYYY-MM-DD.md`
 - *Error/correction/feature* → `.learnings/`
@@ -76,16 +77,17 @@ breaks, there's always a local + GitHub copy.
 
 ## 4. Scripts (`scripts/`)
 
-| Path | Purpose | Cadence |
-|------|---------|---------|
-| `10day-forecast/fetch.py` | Fetches Wunderground 10-day forecast → `10-day-weather.json`. No API key. | `10-day-weather-cache` cron (06:30 ET). |
-| `backup/usb/openclaw_backup.py` | USB thumb-drive full backup (disaster recovery). `--dry-run` default. | manual. |
-| `backup/github/hourly_github_backup.sh` | Hourly GitHub brain-repo sync. | `hourly-github-backup` cron (`:05`). |
-| `memory/promote_scan.py` | Scans `memory/*.md` (7d) for durable-fact candidates → `memory/scan-log.jsonl`. Report-only. | `memory-promote-scan` cron (10:00/15:00/21:00 ET). |
-| `hostinger/email-api/hostinger_mail.py` | Hostinger Mail API CLI wrapper (send/read/signature/cooldown). | on-demand. |
-| `backup/packages.txt` | Disaster recovery reference for npm/Python package versions. | updated by backup script. |
+See `scripts/README.md` for the index. Key entries:
 
-See `scripts/README.md` for the full per-script reference.
+| Path | Purpose |
+|------|---------|
+| `backup/usb/` | USB thumb-drive full backup (disaster recovery). Manual, `--dry-run` default. |
+| `backup/github/` | Hourly GitHub brain-repo sync. Cron at `:05`. |
+| `hostinger/` | Official MCP server + Agentic Mail CLI wrapper. |
+| `memory/` | promote_scan cron (10/15/21 ET). |
+| `text-formatter/` | Shell-safe multi-line text for CLI. Installed system-wide as `format`. |
+
+Each subfolder has a README with usage details.
 
 ---
 

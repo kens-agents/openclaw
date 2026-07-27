@@ -568,6 +568,109 @@ When writing public-facing content (GitHub issues, PRs, docs, public comments):
 
 ---
 
+## [LRN-20260727-001] best_practice
+
+**Logged**: 2026-07-27T10:15:00Z
+**Priority**: high
+**Status**: promoted
+**Area**: config
+
+### Summary
+Third-party skill modifications must be documented in a SKILL_MODIFICATIONS.md file inside the skill directory, so patches can be re-applied after ClawHub updates
+
+### Details
+Patched the `openclaw-nextcloud` skill's `nextcloud.js` to fix 4 Deck DELETE operations that returned 403 Forbidden on Nextcloud 34.0.2 (changed `this._headers` to `this._jsonHeaders` for Content-Type). The skill is installed from ClawHub — if it gets updated/reinstalled, the patch would be silently overwritten.
+
+Created `SKILL_MODIFICATIONS.md` inside the skill folder documenting: what was changed, why (Nextcloud 34.0.2 requires Content-Type on DELETE), exact patch (4 line changes), re-apply instructions, and a verification command. Also updated TOOLS.md to reference this as a local patch.
+
+### Suggested Action
+When modifying any third-party skill installed from ClawHub or npm:
+1. Create `SKILL_MODIFICATIONS.md` in the skill directory
+2. Document: what changed, why, exact patch, re-apply steps, verification
+3. Reference the modification in TOOLS.md
+4. After any skill update, check if patches need re-application
+
+### Metadata
+- Source: conversation
+- Related Files: `skills/openclaw-nextcloud/SKILL_MODIFICATIONS.md`, `skills/openclaw-nextcloud/scripts/nextcloud.js`, `TOOLS.md`
+- Pattern-Key: config.third-party-patch-tracking
+- Recurrence-Count: 1
+- First-Seen: 2026-07-27
+- Last-Seen: 2026-07-27
+- **Promoted**: TOOLS.md, SKILL_MODIFICATIONS.md
+
+---
+
+## [LRN-20260727-002] best_practice
+
+**Logged**: 2026-07-27T10:15:00Z
+**Priority**: high
+**Status**: pending
+**Area**: tools
+
+### Summary
+Shell quoting breaks multi-line markdown content passed as CLI arguments — use file-based input instead
+
+### Details
+When passing multi-line markdown descriptions to the Nextcloud CLI tool's `--description` flag, shell quoting consistently corrupts the content:
+- Heredoc `$(cat /tmp/file)` approach: works but fragile (special chars, quotes, em-dashes can break)
+- Direct string in shell: newlines get mangled, special characters cause parse errors
+- Variable expansion: `DESC=$(cat file)` then `--description "$DESC"` — works for simple content but still vulnerable to shell interpretation of `$`, backticks, etc.
+
+This caused multiple issues during the Pushupman Deck card setup session: stray characters in descriptions, failed commands from quoting mismatches, duplicate cards created during a haywire episode.
+
+### Suggested Action
+For any CLI tool that accepts multi-line content (descriptions, notes, file content):
+1. Write content to a temp file first (`write` tool or editor)
+2. Pass through the `format` tool: `--description "$(format /tmp/desc.md)"`
+3. Double quotes around `$(...)` are REQUIRED — without them the shell word-splits
+4. See `docs/format-tool.md` and `scripts/text-formatter/README.md` for details
+
+**Resolved**: Built `format` (`scripts/text-formatter/format.py`, installed at `/usr/local/bin/format`) specifically to solve this. Escapes `$`, `` ` ``, `\` for safe use inside `"$(...)"` substitution. Tested and working for Nextcloud Deck card creation.
+
+### Metadata
+- Source: error
+- Related Files: `skills/openclaw-nextcloud/scripts/nextcloud.js`, TOOLS.md
+- Pattern-Key: shell.multiline-quoting
+- See Also: TOOLS.md ("Do NOT pipe command stdout into a python3 heredoc")
+- Recurrence-Count: 5
+- First-Seen: 2026-07-26
+- Last-Seen: 2026-07-27
+
+---
+
+## [LRN-20260727-003] knowledge_gap
+
+**Logged**: 2026-07-27T10:15:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: api
+
+### Summary
+Nextcloud version differences can cause API behavior changes — don't assume third-party skill bugs are developer errors
+
+### Details
+The `openclaw-nextcloud` skill's Deck DELETE operations returned 403 Forbidden on our Nextcloud 34.0.2 instance. Initial assumption was that the developer had a bug (using `this._headers` without Content-Type for DELETEs). But Ken pointed out: the developer likely runs a different Nextcloud version where DELETE without Content-Type works fine. If the developer were hitting 403 errors, they'd notice and fix it.
+
+Nextcloud 34.0.2 appears to have tightened its API requirements, now requiring `Content-Type: application/json` on DELETE requests. Older versions may not enforce this. This means the "bug" is version-specific, not a developer oversight.
+
+### Suggested Action
+When a third-party tool fails against our infrastructure:
+1. Consider version differences before assuming developer bugs
+2. Check our server version (currently Nextcloud 34.0.2) against the tool's tested version
+3. Document the version-specific behavior in SKILL_MODIFICATIONS.md
+4. Don't file GitHub issues assuming bugs until confirming the version context
+
+### Metadata
+- Source: user_correction
+- Related Files: `skills/openclaw-nextcloud/SKILL_MODIFICATIONS.md`
+- Pattern-Key: api.version-behavior-difference
+- Recurrence-Count: 1
+- First-Seen: 2026-07-27
+- Last-Seen: 2026-07-27
+
+---
+
 ## [LRN-20260726-001] correction
 
 **Logged**: 2026-07-26T07:19:00Z

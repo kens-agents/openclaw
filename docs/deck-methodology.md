@@ -72,11 +72,23 @@ Project board: <Board Name> (Deck) — <board URL>
   ```
   *Never use `boards get` — returns false-empty stacks (0 cards)*
 
+- **Create/edit cards** with multi-line descriptions — use the `format` tool:
+  ```bash
+  # Write markdown to a temp file, then pass through format
+  node scripts/nextcloud.js cards create \
+    --board <id> --stack <stack-id> --title "Card Title" \\n    --description "$(format /tmp/desc.md)"
+  ```
+  The double quotes around `$(...)` are **required** — without them the shell
+  word-splits and you get only the first line.
+
 - **Edit cards** requires explicit stack ID:
   ```bash
-  cards edit --board <id> --card <id> --stack <stack-id> --description "..."
+  cards edit --board <id> --card <id> --stack <stack-id> --description "$(format /tmp/desc.md)"
   ```
   *Get stack ID first via `cards list`*
+
+- **Never** pass multi-line content directly in shell quoting — it breaks.
+  Always use `format` with a temp file. See `format-tool.md` for details.
 
 ## Last Updated Rule
 
