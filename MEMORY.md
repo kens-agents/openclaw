@@ -58,6 +58,7 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - Ken's outgoing messages fan to BOTH browser desktop AND phone Telegram → treat duplicates as one, don't double-respond.
 - Ken uses "thinking out loud" style — exploratory ideas go to IDEAS.md, not acted on immediately. Ask before acting on brainstorming.
 - Ken's first tech job: accidentally nuked a public website, told the boss immediately → "report mistakes fast, don't hide/self-clean."
+- **Debugging Philosophy:** Don't assume a bug is in the developer's code—consider version differences first (e.g., Nextcloud 34.0.2 may require Content-Type on DELETE while other versions do not).
 
 ## Verified Facts
 - Default task calendar: "To Do List" (Nextcloud CalDAV)

@@ -51,8 +51,8 @@ Environment-specific how-tos, gotchas, and configuration. No speculation — onl
 
 - **Fork+PR workflow** — never push to `kendawson-online`. See `docs/github-workflow.md` for full canonical workflow.
 - **Workspace git identity:** `Ken's Agents <94186770+kens-agents@users.noreply.github.com>` (permanent).
-- **npm audit fix --force** can break builds across SemVer major upgrades. Always check output + run build + test after. See `docs/github-workflow.md`.
-- **File deletion:** grep all config files for aliases/refs before deleting. See `docs/github-workflow.md`.
+- **npm audit fix --force** can break builds across SemVer major upgrades (e.g. `rollup-plugin-copy` v2 API change). Always check output + run build + test after. See `docs/github-workflow.md`.
+- **File deletion:** grep all config files for aliases/refs before deleting (e.g. check `vitest.config.js` for path aliases). See `docs/github-workflow.md`.
 
 ## Backup Procedures
 
