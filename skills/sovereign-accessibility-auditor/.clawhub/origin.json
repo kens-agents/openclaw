@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "registry": "https://clawhub.ai",
+  "slug": "sovereign-accessibility-auditor",
+  "ownerHandle": "ryudi84",
+  "installedVersion": "1.0.0",
+  "installedAt": 1785254325860,
+  "artifact": {
+    "kind": "archive",
+    "sha256": "e6cd28db5b2ecc67e006c7542c40a512f6830f06d2f54e541703d4c3ea79dd20",
+    "integrity": "sha256-5s0o21suzGfgBsdULEClEvaDDwbS9U5UFwPUw+p53SA="
+  },
+  "skillFile": {
+    "path": "SKILL.md",
+    "sha256": "4e47195e97cff1230b339528d2a647877a1b480475291e4afa9273acd3fc6813"
+  }
+}
