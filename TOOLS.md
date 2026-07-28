@@ -66,6 +66,22 @@ Environment-specific how-tos, gotchas, and configuration. No speculation — onl
 - **Auth:** `pass show hostinger-api-token-email` (NOT `hostinger-api-token`)
 - **Safety:** 3-retry send cap, 15-min duplicate cooldown, mandatory signature (`signature.txt`). See `scripts/hostinger/email-api/README.md`.
 
+## Laravel Boost MCP Server
+
+- Installed in `~/Agents/pmserve` via `composer require laravel/boost --dev`.
+- Registered in `openclaw.json` as `laravel-boost` (stdio transport).
+- 9 tools: `application-info`, `browser-logs`, `database-connections`, `database-query`, `database-schema`, `get-absolute-url`, `last-error`, `read-log-entries`, `search-docs`.
+- **Key tools:**
+  - `database-schema` — inspect table structure before writing migrations or models.
+  - `database-query` — read-only SQL queries; use instead of raw tinker.
+  - `search-docs` — version-specific Laravel/package docs; always use before code changes. Pass `packages` array to scope results.
+- **Usage:** `php artisan boost:mcp` starts the server; OpenClaw gateway auto-manages it via `openclaw.json`.
+- **AGENTS.md:** Boost installed a project-specific `~/Agents/pmserve/AGENTS.md` with Laravel conventions (Inertia/Vue, Fortify, Sanctum, Pest, Pint, Wayfinder, TailwindCSS). This is separate from the OpenClaw workspace `AGENTS.md`.
+- **Two frontends, two stacks:**
+  - `~/Agents/pmserve` — Laravel backend dashboard/pages use **Vue + Inertia**. The Boost MCP, `inertia-vue-development` skill, and Laravel conventions all apply when working on this app.
+  - `~/Agents/pushupman` — Pushup Manager SPA uses **Preact**. Laravel/Vue skills and conventions do not apply to frontend design. The Boost MCP may still be useful for querying Laravel routes or searching API docs when debugging SPA↔API interaction, but not for building the SPA itself.
+- **Boost skills:** 6 available (`fortify-development`, `inertia-vue-development`, `laravel-best-practices`, `pest-testing`, `tailwindcss-development`, `wayfinder-development`). All apply when working on pmserve; none apply when working on pushupman frontend.
+
 ## Hostinger MCP Server
 
 - Registered as `hostinger-api`. 268 tools via stdio transport. See `docs/hostinger-api.md` for architecture and token separation.
