@@ -2021,6 +2021,214 @@
           "status": "unsigned"
         }
       }
+    },
+    "clawhub-publish-conventions": {
+      "version": "1.1.0",
+      "installedAt": 1785348240217,
+      "registry": "https://clawhub.ai",
+      "ownerHandle": "almohalhel1408",
+      "artifact": {
+        "kind": "archive",
+        "sha256": "0aab7e080e03123f4c42ab0f6bc67b0200b7479f1dcab59b7c294f48ff37b73c",
+        "integrity": "sha256-Cqt+CA4DEj9MQqsPa8Z7AgC3R58dyrWbfClPSP83tzw="
+      },
+      "skillFile": {
+        "path": "SKILL.md",
+        "sha256": "603e8b828c60455543b30e7ddadf703229d91940639a4fd2b047934b52c89f34"
+      },
+      "verification": {
+        "schema": "clawhub.skill.verify.v1",
+        "ok": true,
+        "decision": "pass",
+        "reasons": [],
+        "card": {
+          "available": true,
+          "path": "skill-card.md",
+          "url": "https://wry-manatee-359.convex.site/api/v1/skills/clawhub-publish-conventions/card?ownerHandle=almohalhel1408&version=1.1.0",
+          "sha256": "763fd8bb60239e662036164bae5359c909761483db7dcf7d07e1576620a14ebc",
+          "size": 2120,
+          "contentType": "text/markdown; charset=utf-8"
+        },
+        "artifact": {
+          "sourceFingerprint": "85a9f66bf3375634b37c5abcedb5db8eb9c4135b8effde322ea837b891fdff04",
+          "bundleFingerprints": [
+            "8239414290390259634bb023329f124bffb4e164297b1daa353eed403aeebda7"
+          ],
+          "files": [
+            {
+              "path": "SKILL.md",
+              "size": 8673,
+              "sha256": "603e8b828c60455543b30e7ddadf703229d91940639a4fd2b047934b52c89f34",
+              "contentType": "text/markdown"
+            }
+          ]
+        },
+        "provenance": {
+          "source": "unavailable",
+          "reason": "No server-resolved GitHub import provenance is stored for this version."
+        },
+        "security": {
+          "status": "clean",
+          "passed": true,
+          "rawStatus": "clean",
+          "verdict": "benign",
+          "confidence": "high",
+          "summary": "This is an instruction-only publishing guide with visible examples and no executable payload or hidden behavior.",
+          "model": "gpt-5.5",
+          "checkedAt": 1779973267850,
+          "signals": {
+            "staticScan": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "reasonCodes": [],
+              "summary": "No suspicious patterns detected.",
+              "engineVersion": "v2.4.5",
+              "checkedAt": 1777527702260
+            },
+            "virusTotal": null,
+            "skillSpector": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "score": 0,
+              "severity": "LOW",
+              "recommendation": "SAFE",
+              "issueCount": 0,
+              "scannerVersion": "2.0.0",
+              "summary": null,
+              "error": null,
+              "checkedAt": 1779973242511
+            },
+            "dependencyRegistry": null
+          }
+        },
+        "signature": {
+          "status": "unsigned"
+        }
+      }
+    },
+    "clawhub-publish-mother-skill": {
+      "version": "1.2.0",
+      "installedAt": 1785348286814,
+      "registry": "https://clawhub.ai",
+      "ownerHandle": "stefanferreira",
+      "artifact": {
+        "kind": "archive",
+        "sha256": "1beb78e4e8abeafda8029724b4c4ce979eb21f4016ad7c88596c21eaa9044b96",
+        "integrity": "sha256-G+t45Oir6v2oApcktMTOl56yH0AWrXyIWWwh6qkES5Y="
+      },
+      "skillFile": {
+        "path": "SKILL.md",
+        "sha256": "1bfc36a33cfdcfdfd3166ee538548f04ed2b849c5dac80cb6a442d4edc386d63"
+      },
+      "verification": {
+        "schema": "clawhub.skill.verify.v1",
+        "ok": false,
+        "decision": "fail",
+        "reasons": [
+          "security.status_not_clean"
+        ],
+        "card": {
+          "available": true,
+          "path": "skill-card.md",
+          "url": "https://wry-manatee-359.convex.site/api/v1/skills/clawhub-publish-mother-skill/card?ownerHandle=stefanferreira&version=1.2.0",
+          "sha256": "89db5b975c1b6c71175867111f4be548f70dd75c96a1931811d4a296a67cc2e1",
+          "size": 2262,
+          "contentType": "text/markdown; charset=utf-8"
+        },
+        "artifact": {
+          "sourceFingerprint": "8376b2a88266183789fc712fb8ba62222c3bc305febc2a321ffe1a1104fa8e21",
+          "bundleFingerprints": [
+            "53a4297544e662aca21aca98e563f114a5e7f1193f11dfa65db5a9a8284f127b"
+          ],
+          "files": [
+            {
+              "path": "SKILL.md",
+              "size": 3803,
+              "sha256": "1bfc36a33cfdcfdfd3166ee538548f04ed2b849c5dac80cb6a442d4edc386d63",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "references/camo-fox.md",
+              "size": 1526,
+              "sha256": "bab2a5a8ffc7b8f41430661ecab9098bd14cb54dfe8940ef40270d87d02112d2",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "scripts/test-publish.sh",
+              "size": 736,
+              "sha256": "d7aa7cbc15ab3da9e743535f9c0e8c003ddc59a71430eebc16938072e6c27698",
+              "contentType": "application/x-sh"
+            },
+            {
+              "path": "scripts/troubleshoot-auth.sh",
+              "size": 1130,
+              "sha256": "f2a6e6f4207f817afbd4b1eff56e121ccc33522b7d220db451d483be284e13a8",
+              "contentType": "application/x-sh"
+            },
+            {
+              "path": "scripts/validate.sh",
+              "size": 915,
+              "sha256": "895f2a6940cecf49fb3f85ed9505307c9e3a505ea533e24b76bd69f4162d7984",
+              "contentType": "application/x-sh"
+            }
+          ]
+        },
+        "provenance": {
+          "source": "unavailable",
+          "reason": "No server-resolved GitHub import provenance is stored for this version."
+        },
+        "security": {
+          "status": "suspicious",
+          "passed": false,
+          "rawStatus": "suspicious",
+          "verdict": "suspicious",
+          "confidence": "high",
+          "summary": "This ClawHub publishing helper is mostly on-topic, but it gives unsafe authentication advice and includes a script that can reveal a live ClawHub token.",
+          "model": "gpt-5.5",
+          "checkedAt": 1779979159403,
+          "signals": {
+            "staticScan": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "reasonCodes": [],
+              "summary": "No suspicious patterns detected.",
+              "engineVersion": "v2.4.5",
+              "checkedAt": 1777527372784
+            },
+            "virusTotal": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "verdict": null,
+              "analysis": null,
+              "source": "engines",
+              "scanner": null,
+              "engineStats": {
+                "harmless": 0,
+                "malicious": 0,
+                "suspicious": 0,
+                "undetected": 62
+              },
+              "checkedAt": 1780090361374
+            },
+            "skillSpector": {
+              "status": "suspicious",
+              "rawStatus": "suspicious",
+              "score": 100,
+              "severity": "CRITICAL",
+              "recommendation": "DO_NOT_INSTALL",
+              "issueCount": 7,
+              "scannerVersion": "2.0.0",
+              "summary": null,
+              "error": null,
+              "checkedAt": 1779979104945
+            },
+            "dependencyRegistry": null
+          }
+        },
+        "signature": {
+          "status": "unsigned"
+        }
+      }
     }
   }
 }
