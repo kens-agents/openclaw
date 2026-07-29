@@ -15,6 +15,7 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - Five fine-grained read-only PATs in `pass` (`github-pat-*`) authenticate as `kendawson-online`: personal, freetv-today, edumatic3k, swatchtime, solacenetwork. All READ-ONLY — **never** push/commit/change on these accounts.
 - Org slugs differ from display names: `edumatic3k` (not em3k), `solacenetwork` (not SOLACE-Network). Verify slugs via `GET /user/orgs` before assuming.
 - kens-agents is WRITE collaborator on all 12 kendawson-online repos, but **Fork+PR discipline is absolute** — never push directly to `kendawson-online` branches.
+- **Iterative project workflow**: work locally in `~/Agents/<project>`, commit and push to the `kens-agents/<project>` fork as a short-term backup. Open a PR to `kendawson-online/<project>` only when the code is finished and ready for production.
 - **Always** @mention `@kendawson-online` in PR descriptions (formal review request doesn't work).
 - Workspace git identity: `Ken's Agents <94186770+kens-agents@users.noreply.github.com>` (permanent). See TOOLS.md for push gotchas.
 - Fork must stay byte-identical to source — no custom README/attribution on forks.

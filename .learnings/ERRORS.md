@@ -571,3 +571,80 @@ When garbled/repetitive output occurs (provider-side model glitch):
 - Recurrence-Count: 1
 - First-Seen: 2026-07-27
 - Last-Seen: 2026-07-27
+
+## [ERR-20260729-001] udisksctl unmount
+
+**Logged**: 2026-07-29T02:45:00Z
+**Priority**: low
+**Status**: resolved
+**Area**: infra
+
+### Summary
+`udisksctl unmount` failed when using `/dev/disk/by-label/USB STICK` path.
+
+### Error
+```
+Error looking up object for device /dev/disk/by-label/USB STICK
+(Command exited with code 1)
+```
+
+### Context
+- Attempted: `udisksctl unmount -b "/dev/disk/by-label/USB STICK"`
+- The by-label symlink did not resolve to a valid udisks object.
+- Fix: use the actual block device path from `lsblk` (`/dev/sdb1` and `/dev/sdb`).
+
+### Suggested Fix
+Always identify the removable device via `lsblk` first, then use the actual block device path with `udisksctl unmount -b /dev/sdX1` followed by `udisksctl power-off -b /dev/sdX`.
+
+### Metadata
+- Reproducible: no (environment-specific)
+- Related Files: n/a
+- Pattern-Key: fs.device-lookup
+- Recurrence-Count: 1
+- First-Seen: 2026-07-28
+- Last-Seen: 2026-07-28
+
+### Resolution
+- **Resolved**: 2026-07-28T22:45:00Z
+- **Command**: `udisksctl unmount -b /dev/sdb1 && udisksctl power-off -b /dev/sdb`
+- **Notes**: Device successfully unmounted and powered off after using lsblk-discovered path.
+
+---
+
+## [ERR-20260729-002] browser tab lost
+
+**Logged**: 2026-07-29T02:45:00Z
+**Priority**: low
+**Status**: resolved
+**Area**: frontend
+
+### Summary
+Browser automation tab `t1` was lost after restarting the Vite dev server.
+
+### Error
+```
+tab not found: browser tab "t1" not found. Use action=tabs and pass suggestedTargetId, tabId, label, or raw targetId.
+```
+
+### Context
+- The dev server process associated with the original tab was killed.
+- Subsequent browser snapshots/actions on `t1` failed.
+- Fix: opened a fresh tab with `browser open` and used the new target id.
+
+### Suggested Fix
+After restarting a dev server or other long-lived process tied to a browser tab, open a new browser tab rather than reusing the old target id.
+
+### Metadata
+- Reproducible: yes
+- Related Files: n/a
+- Pattern-Key: browser.stale-tab
+- Recurrence-Count: 1
+- First-Seen: 2026-07-28
+- Last-Seen: 2026-07-28
+
+### Resolution
+- **Resolved**: 2026-07-28T22:45:00Z
+- **Command**: `browser open url=http://localhost:5173/`
+- **Notes**: New tab `t3` was created and used for verification.
+
+---

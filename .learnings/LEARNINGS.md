@@ -814,3 +814,111 @@ This is a systemic issue, not a one-off mistake: any model/session reset can cau
 - Last-Seen: 2026-07-26
 
 ---
+
+## [LRN-20260729-001] correction
+
+**Logged**: 2026-07-29T02:45:00Z
+**Priority**: low
+**Status**: pending
+**Area**: frontend
+
+### Summary
+User clarified that repeated inbound messages were gateway fan-out, not duplicate user sends.
+
+### Details
+I assumed the user had sent duplicate messages because the same request appeared multiple times in the inbound context. I mentioned this in my reply. The user corrected me, stating it was something I was seeing from the gateway and that they did not see duplicates.
+
+### Suggested Action
+Do not mention "duplicate messages" to the user unless they explicitly report duplicates. Treat repeated inbound context blocks as gateway/metadata artifacts.
+
+### Metadata
+- Source: user_feedback
+- Related Files: n/a
+- Tags: communication, gateway
+- Pattern-Key: communication.gateway-fanout
+- Recurrence-Count: 1
+- First-Seen: 2026-07-28
+- Last-Seen: 2026-07-28
+
+---
+
+## [LRN-20260729-002] best_practice
+
+**Logged**: 2026-07-29T02:45:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: frontend
+
+### Summary
+Iterative Preact SPA development should commit frequently to the agent fork (`kens-agents`) and only open upstream PRs for production-ready code.
+
+### Details
+The user clarified the workflow: work locally in `~/Agents`, back up to `github.com/kens-agents`, and only open PRs to `kendawson-online` when the code is finished and production-bound. This avoids noisy PRs during active iteration.
+
+### Suggested Action
+When the user says "check code into your personal Github" or similar, push to the `kens-agents` fork on `main`. Reserve PRs for explicit production handoff.
+
+### Metadata
+- Source: user_feedback
+- Related Files: ~/Agents/pushupman
+- Tags: git, workflow, github
+- Pattern-Key: vcs.fork-vs-pr-workflow
+- Recurrence-Count: 1
+- First-Seen: 2026-07-28
+- Last-Seen: 2026-07-28
+
+---
+
+## [LRN-20260729-003] best_practice
+
+**Logged**: 2026-07-29T02:45:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: frontend
+
+### Summary
+Vite dev server can listen on all interfaces to allow LAN/mobile testing.
+
+### Details
+To test the Preact app on a tablet on the same network, I configured `vite.config.js` with `host: '0.0.0.0'` and started the dev server with `npm run dev -- --host 0.0.0.0`. The tablet could then access the app via the host's LAN IP.
+
+### Suggested Action
+When the user asks to test on another device, set `host: '0.0.0.0'` in `vite.config.js` and restart the dev server with `--host 0.0.0.0`.
+
+### Metadata
+- Source: conversation
+- Related Files: ~/Agents/pushupman/vite.config.js
+- Tags: vite, dev-server, testing, networking
+- Pattern-Key: dev.lan-mobile-testing
+- Recurrence-Count: 1
+- First-Seen: 2026-07-28
+- Last-Seen: 2026-07-28
+
+---
+
+## [LRN-20260729-004] best_practice
+
+**Logged**: 2026-07-29T02:45:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: frontend
+
+### Summary
+When restructuring a Preact/React app, prefer rewriting the whole component file rather than complex multi-block edits to avoid indentation and mismatched tag errors.
+
+### Details
+During round 2 changes, an `edit` call on `Dashboard.jsx` left mismatched closing tags because multiple overlapping structural edits were made. Rewriting the entire component file was cleaner and avoided hidden JSX syntax errors.
+
+### Suggested Action
+For structural component refactors (reordering DOM, swapping column order, etc.), write the whole file instead of chained `edit` calls.
+
+### Metadata
+- Source: error
+- Related Files: ~/Agents/pushupman/src/pages/Dashboard.jsx
+- Tags: preact, react, jsx, refactoring
+- Pattern-Key: frontend.jsx-structural-edit
+- Recurrence-Count: 1
+- First-Seen: 2026-07-28
+- Last-Seen: 2026-07-28
+
+---
