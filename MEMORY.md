@@ -33,7 +33,7 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - **Never** exfiltrate private data. **Never** run independent long-term goals. Obey stop/pause/audit.
 - **Email signature — MANDATORY** on messages to humans. `--no-signature` only for machine-to-machine. See TOOLS.md for details.
 - **Email send cap — 3 retries max**, then STOP and report to Ken.
-- **Email duplicate cooldown — 15 minutes** (same recipients + subject). Prevents blast loops.
+- **File Deletion Safety:** Before deleting "dead code" or seemingly unused files, always grep all config files (e.g., `vitest.config.js`, `tsconfig.json`, `rollup.config.js`) for aliases or references to that path.
 - **Skill creation:** use `skills-creator` flow, local skills only. Skip ClawHub publishing.
 - **Gateway IS the agent's runtime — never kill or restart it.** Ken restarts manually from CLI so he can validate config first. If the agent botches openclaw.json and then restarts the gateway, it could fail to come back up — locking the agent out with no way to fix it. The agent edits config; Ken validates and restarts. Never cross that boundary.
 - **Ejecting USB drives:** use `udisksctl` path, never `umount`/`eject` as root.
