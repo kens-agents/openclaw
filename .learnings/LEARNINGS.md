@@ -1,3 +1,141 @@
+## [LRN-20260729-001] best_practice
+
+**Logged**: 2026-07-29T15:02:00Z
+**Priority**: high
+**Status**: pending
+**Area**: clawhub, skills, publishing
+
+### Summary
+Never publish skills to ClawHub without explicit user approval after 100% testing.
+
+### Details
+During local testing of documentation skills, the agent mistakenly published two test versions to ClawHub (`bootstrap-v5-3-8-test` and `preact-v10-29-7-test`) instead of installing them locally. This violated the user's explicit instruction to not publish until told to. The test skills were hidden by moderation (`pending.publication`) and could not be deleted by the owner.
+
+### Suggested Action
+- For testing: use `openclaw skills install <local-path>`
+- For publishing: wait for explicit user approval after full validation
+- Promoted to `MEMORY.md` under General Safety as a standing rule
+
+### Metadata
+- Source: user_correction
+- Related Files: `MEMORY.md`
+- Pattern-Key: clawhub.publish-requires-approval
+- Recurrence-Count: 1
+- First-Seen: 2026-07-29
+- Last-Seen: 2026-07-29
+
+---
+
+## [LRN-20260729-002] best_practice
+
+**Logged**: 2026-07-29T15:02:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: clawhub, skills, packaging
+
+### Summary
+`clawhub uninstall` does not remove skills installed from a local path via `openclaw skills install <path>`.
+
+### Details
+Skills installed from a local path are listed as "Manually installed (not tracked by clawhub)" when running `clawhub list`. Running `clawhub uninstall <slug>` returns "Not installed". To refresh a locally installed skill, manually remove its directory from `~/.openclaw/workspace/skills/<slug>` and then reinstall with `openclaw skills install <path> --as <slug>`.
+
+### Suggested Action
+- For ClawHub-tracked skills: use `clawhub uninstall <slug>`
+- For manually installed skills: `rm -rf ~/.openclaw/workspace/skills/<slug>` then `openclaw skills install <path> --as <slug>`
+
+### Metadata
+- Source: discovered
+- Related Files: `TOOLS.md`
+- Pattern-Key: clawhub.uninstall-local-skills
+- Recurrence-Count: 1
+- First-Seen: 2026-07-29
+- Last-Seen: 2026-07-29
+
+---
+
+## [LRN-20260729-003] best_practice
+
+**Logged**: 2026-07-29T15:02:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: clawhub, skills, packaging
+
+### Summary
+ClawHub's `clawhub publish` only includes specific file types; root-level `.json` files are excluded.
+
+### Details
+When publishing a skill, ClawHub includes `SKILL.md`, `README.md`, `scripts/*.py`, and `scripts/*.json`, but excludes root-level non-markdown files, `*.sh`, `*.yaml`, `*.yml`, and Dockerfiles. Our documentation skills originally stored reference JSON files at the root, which would have been silently dropped during publish. The fix was to move JSON data into `scripts/` and update `SKILL.md` to reference `scripts/<name>.json`.
+
+### Suggested Action
+- Place JSON reference data in `scripts/` if it must be bundled with the skill
+- Or embed small config/docs directly in `SKILL.md` inside `<details>` blocks
+- Avoid relying on root-level non-md files in published skills
+
+### Metadata
+- Source: discovered
+- Related Files: `clawhub-publish-conventions` skill
+- Pattern-Key: clawhub.file-inclusion-rules
+- Recurrence-Count: 1
+- First-Seen: 2026-07-29
+- Last-Seen: 2026-07-29
+
+---
+
+## [LRN-20260729-005] best_practice
+
+**Logged**: 2026-07-29T15:55:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: clawhub, skills, publishing
+
+### Summary
+ClawHub skills are not immediately visible after publish — they go through moderation/approval first.
+
+### Details
+After successfully publishing `bootstrap-docs-v5-3-8@1.0.0` and `preact-docs-v10-29-7@1.0.0` via `clawhub skill publish`, the skills did not appear on ClawHub immediately. Visiting `https://clawhub.ai/s/kens-agents/bootstrap-docs-v5-3-8` redirected to a "We couldn't find that page" message. Earlier test publishes showed status `pending.publication` under moderation. Published skills must be approved by a moderator before they are publicly listed.
+
+### Suggested Action
+- After publishing, wait for moderator approval before expecting the skill to be installable or visible on the site
+- Do not attempt to install from ClawHub until approval is confirmed
+- Check `clawhub inspect <slug>` or the ClawHub dashboard for status updates
+
+### Metadata
+- Source: user_correction
+- Related Files: `MEMORY.md`
+- Pattern-Key: clawhub.publish-moderation-queue
+- Recurrence-Count: 1
+- First-Seen: 2026-07-29
+- Last-Seen: 2026-07-29
+
+---
+
+## [LRN-20260729-006] best_practice
+
+**Logged**: 2026-07-29T15:45:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: clawhub, skills, publishing
+
+### Summary
+ClawHub CLI `clawhub skill publish` requires an absolute path to the skill folder; relative paths fail with "SKILL.md required".
+
+### Details
+When running `clawhub skill publish . --dry-run` from inside the skill directory, the CLI returned `Error: SKILL.md required` even though `SKILL.md` existed. The same command with the full absolute path succeeded: `clawhub skill publish /home/ken/Agents/doc-skills/generated-skills/bootstrap-docs-v5.3.8 --dry-run` printed `Would publish bootstrap-docs-v5-3-8@1.0.0`.
+
+### Suggested Action
+- Always use the absolute path when running `clawhub skill publish` or `clawhub publish`
+- Do not rely on relative paths or `cd` into the skill directory before publishing
+
+### Metadata
+- Source: discovered
+- Related Files: `clawhub-publish-conventions` skill, `clawhub-publish-mother-skill` skill
+- Pattern-Key: clawhub.publish-absolute-path
+- Recurrence-Count: 1
+- First-Seen: 2026-07-29
+- Last-Seen: 2026-07-29
+
+---
+
 ## [LRN-20260723-001] knowledge_gap
 
 **Logged**: 2026-07-23T13:33:00Z

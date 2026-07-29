@@ -37,6 +37,7 @@ Permanent rules and standing constraints. Not a diary — only durable "always/n
 - **File Deletion Safety:** Before deleting "dead code" or seemingly unused files, always grep all config files (e.g., `vitest.config.js`, `tsconfig.json`, `rollup.config.js`) for aliases or references to that path.
 - **NPM Audit Fixes:** `npm audit fix --force` can lead to silent, breaking SemVer-major API changes (e.g., `rollup-plugin-copy` v2). Always rebuild and run tests after performing an audit fix.
 - **Skill creation:** use `skills-creator` flow, local skills only. Skip ClawHub publishing.
+- **ClawHub publishing — ask first:** Never publish any skills to ClawHub until it has been 100% tested and explicitly approved by Ken. If unsure, ask first. For local testing, use `openclaw skills install <local-path>`.
 - **Gateway IS the agent's runtime — never kill or restart it.** Ken restarts manually from CLI so he can validate config first. If the agent botches openclaw.json and then restarts the gateway, it could fail to come back up — locking the agent out with no way to fix it. The agent edits config; Ken validates and restarts. Never cross that boundary.
 - **Ejecting USB drives:** use `udisksctl` path, never `umount`/`eject` as root.
 - **jesusprayer.net** is git-auto-deploy — deploy ONLY through GitHub repo, never FTP/out-of-band.
