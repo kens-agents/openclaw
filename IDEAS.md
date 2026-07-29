@@ -1,3 +1,10 @@
+## [IDEA-007] Publish the meta-tool as a "docs-to-skill" generator skill
+
+- **What:** Turn the framework-agnostic documentation-skill generator (`meta-tools/scripts/generate_reference.py`) into a publishable ClawHub skill. An agent could invoke it to convert open-source framework docs (Vue, Tailwind, Laravel, etc.) into agent-readable OpenClaw reference skills.
+- **Use case:** "Generate a documentation-reference skill for Vue 3.5" → the skill clones the source repo at a pinned tag, extracts docs into JSON, builds `SKILL.md` + `README.md` + `LICENSE.txt`, and emits a ClawHub-ready folder.
+- **Why:** Lowers the barrier for producing version-scoped, self-contained doc-reference skills. The generator already exists; it just needs to be packaged as a skill and made ClawHub-publishable.
+- **Status:** suggested by Ken (2026-07-29). Not built. Revisit after doc-skills repo stabilizes and we have time to dogfood the generator on another framework.
+
 # IDEAS.md — Forward-Looking Ideas & Plans
 
 Working notes for things we *might* build, improve, or investigate later.

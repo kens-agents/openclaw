@@ -2229,6 +2229,16 @@
           "status": "unsigned"
         }
       }
+    },
+    "@kens-agents/bootstrap-docs-v5-3-8": {
+      "version": "1.0.0",
+      "installedAt": 1785355704096,
+      "ownerHandle": "kens-agents"
+    },
+    "@kens-agents/preact-docs-v10-29-7": {
+      "version": "1.0.0",
+      "installedAt": 1785355711847,
+      "ownerHandle": "kens-agents"
     }
   }
 }
