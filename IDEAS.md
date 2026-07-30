@@ -72,6 +72,25 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **Why:** currently both projects use default Bootstrap / Laravel starter styling; a consistent brand identity makes the app feel finished and professional.
 - **Status:** partially actioned. Card created on Pushupman board (Backlog stack). Still waiting on logo assets before any code work.
 
+## [IDEA-012] Offload old memory files to private GitHub repo
+
+- **What:** As `workspace/memory/` daily note files accumulate over time, move the oldest ones to a private GitHub repo instead of keeping them all locally. The agent can still access them via `web_fetch` or by cloning/pulling the repo when needed, but they stop consuming local disk.
+- **Prerequisite:** Reorganize `memory/` from flat files (`memory/2026-07-29.md`) to a year/month hierarchy (`memory/2026/07/2026-07-29.md`) — like blog archives. This keeps the directory tidy and makes it natural to offload entire year/month folders when the time comes.
+- **Why:** Daily notes grow indefinitely. Old ones are rarely needed in real-time but shouldn't be deleted — they're the raw source for `memory_search` and historical reference. A private repo gives durability + searchability without local clutter. Year/month grouping makes browsing and offloading intuitive.
+- **Impact:** `promote_scan.py` and `archive_cleanups.py` would need their file-discovery glob updated to walk subdirectories. `memory_search` indexing should still work (OpenClaw indexes `memory/` recursively).
+- **Status:** suggested by Ken (2026-07-30). Not built. Revisit when memory files start accumulating noticeably.
+
+## [IDEA-013] Compare top ClawHub memory management skills
+
+- **What:** Inspect the top 5 memory management skills on ClawHub and compare/contrast their approaches with our own pipeline. Candidates from search results:
+  1. `memory-manager` (@marmikcfc) — 30,796 downloads
+  2. `memory-tiering` (@sarielwang93) — 16,611 downloads
+  3. `smart-memory-manager` (@ayalili) — 2,841 downloads
+  4. `memory-reme` (@minybear) — ReMe-powered, cross-session + context compression
+  5. `memory-pipeline` (@joe-rlo) — 3,675 downloads
+- **Why:** We built our own capture → scan → promote → archive pipeline. Other skills may have good patterns we haven't considered (e.g. context compression, tiered storage, validation). Worth learning from before iterating further.
+- **Status:** suggested by Ken (2026-07-30). Not started. Revisit when ready to iterate on memory management.
+
 ---
 
 *(Add new ideas above this line. Keep entries short — what / why / status.)*

@@ -9,3 +9,7 @@ Durable non-profile facts and standing decisions. Not a diary — concise rules 
 ## Memory Search
 - `memory_search` uses a local embedding model. No external API key needed. See `docs/memory/memory-search.md`.
 - Rebuild the index after a model/provider change: `openclaw memory status --index --agent main`.
+
+## Skill Development & ClawHub
+- **Self-Contained Skills:** Each generated skill must include its own `SKILL.md` and a local `reference.json` to ensure it is queryable by `slug` and `category`.
+- **ClawHub Indexing:** New skills may return "not found" at their canonical URLs for several hours after publishing; visibility on the "New" tab is the primary indicator of successful hourly batch processing.
