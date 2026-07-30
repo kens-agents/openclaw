@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "registry": "https://clawhub.ai",
+  "slug": "mermaid-diagrams",
+  "ownerHandle": "wpank",
+  "installedVersion": "0.1.0",
+  "installedAt": 1785381119016,
+  "artifact": {
+    "kind": "archive",
+    "sha256": "c19c5a3cfa52b87be73c8e7277da126b5b5b61ef9fbb06245dfcf288ff97d468",
+    "integrity": "sha256-wZxaPPpSuHvnPI5yd9oSa1tbYe+fuwYkXfzyiP+X1Gg="
+  },
+  "skillFile": {
+    "path": "SKILL.md",
+    "sha256": "023562a49a18a4a87b91290c72ab73ce2962d2b7e2aa04cebd6f00e33ee679cd"
+  }
+}

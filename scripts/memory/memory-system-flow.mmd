@@ -1,0 +1,37 @@
+flowchart LR
+    subgraph raw ["Raw Inputs"]
+        D[memory/YYYY-MM-DD.md<br/>Daily notes + session context]
+        L[.learnings/LEARNINGS.md<br/>Pending learnings]
+        E[.learnings/ERRORS.md<br/>Errors + corrections]
+        F[.learnings/FEATURE_REQUESTS.md<br/>Feature ideas]
+    end
+
+    subgraph scan ["1. Scan"]
+        S1[promote_scan.py]
+        S2[weekly_promoter.sh]
+    end
+
+    subgraph promote ["2. Promote"]
+        P1[promote_to_memory.py<br/>--auto or interactive]
+    end
+
+    subgraph memory ["3. Curated Memory"]
+        M[MEMORY.md<br/>Long-term rules + standing facts]
+    end
+
+    subgraph archive ["4. Archive"]
+        A[memory/archives/<br/>YYYY-MM-DD.md]
+    end
+
+    D --> S1
+    L --> P1
+    E --> P1
+    F --> P1
+    S1 --> P1
+    S2 --> P1
+    S2 --> AC[archive_cleanups.py]
+    P1 --> M
+    AC --> A
+
+    style raw fill:#f9f,stroke:#333,stroke-width:2px
+    style memory fill:#bbf,stroke:#333,stroke-width:2px

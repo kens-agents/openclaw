@@ -82,6 +82,15 @@ Environment-specific how-tos, gotchas, and configuration. No speculation — onl
   - `~/Agents/pushupman` — Pushup Manager SPA uses **Preact**. Laravel/Vue skills and conventions do not apply to frontend design. The Boost MCP may still be useful for querying Laravel routes or searching API docs when debugging SPA↔API interaction, but not for building the SPA itself.
 - **Boost skills:** 6 available (`fortify-development`, `inertia-vue-development`, `laravel-best-practices`, `pest-testing`, `tailwindcss-development`, `wayfinder-development`). All apply when working on pmserve; none apply when working on pushupman frontend.
 
+## Tools & Operations
+
+- **Use `edit` for scattered changes:** For files with multiple scattered changes, use the `edit` tool instead of `apply_patch` — `edit` matches on unique text blocks, not exact line numbers.
+- **npm audit fixes:** `npm audit fix --force` can introduce SemVer-major breaking changes that silently break builds. Always rebuild and run tests after.
+- **Config references before deletion:** Before deleting any file, search all config files (e.g., `vitest.config.js`, `tsconfig.json`, `rollup.config.js`) for aliases or references to it.
+- **Timer cleanup:** Always track `setTimeout`/`setInterval` handles and clear them in cleanup — leaked timers crash after environment teardown.
+- **Shell quoting for multi-line content:** Shell quoting breaks multi-line markdown content passed as CLI arguments. Use file-based input (`format` tool) instead.
+- **SDK field discovery:** Use a diagnostic script to discover actual field names before assuming when building a CLI wrapper against an unfamiliar SDK.
+
 ## Hostinger MCP Server
 
 - Registered as `hostinger-api`. 268 tools via stdio transport. See `docs/hostinger-api.md` for architecture and token separation.

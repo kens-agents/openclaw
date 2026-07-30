@@ -2239,6 +2239,146 @@
       "version": "1.0.0",
       "installedAt": 1785355711847,
       "ownerHandle": "kens-agents"
+    },
+    "mermaid-diagrams": {
+      "version": "0.1.0",
+      "installedAt": 1785381119016,
+      "registry": "https://clawhub.ai",
+      "ownerHandle": "wpank",
+      "artifact": {
+        "kind": "archive",
+        "sha256": "c19c5a3cfa52b87be73c8e7277da126b5b5b61ef9fbb06245dfcf288ff97d468",
+        "integrity": "sha256-wZxaPPpSuHvnPI5yd9oSa1tbYe+fuwYkXfzyiP+X1Gg="
+      },
+      "skillFile": {
+        "path": "SKILL.md",
+        "sha256": "023562a49a18a4a87b91290c72ab73ce2962d2b7e2aa04cebd6f00e33ee679cd"
+      },
+      "verification": {
+        "schema": "clawhub.skill.verify.v1",
+        "ok": true,
+        "decision": "pass",
+        "reasons": [],
+        "card": {
+          "available": true,
+          "path": "skill-card.md",
+          "url": "https://wry-manatee-359.convex.site/api/v1/skills/mermaid-diagrams/card?ownerHandle=wpank&version=0.1.0",
+          "sha256": "09525565b1b38e3283fa898d00b74c44b4111949915df013f0778eac78abe1a4",
+          "size": 2532,
+          "contentType": "text/markdown; charset=utf-8"
+        },
+        "artifact": {
+          "sourceFingerprint": "d5359178008237dd10e14122dea41833718fe332c270e7cfaf0a24367d03da69",
+          "bundleFingerprints": [
+            "997c25b5baba814ef8ed56c5980b01943c18ea8de309aedd8f802534f2caab62"
+          ],
+          "files": [
+            {
+              "path": "README.md",
+              "size": 2153,
+              "sha256": "aeafde3af46f96b9eb30f7930e5465a9661e6f791445a5b21f263215f20ae0af",
+              "contentType": "text/plain"
+            },
+            {
+              "path": "SKILL.md",
+              "size": 6634,
+              "sha256": "023562a49a18a4a87b91290c72ab73ce2962d2b7e2aa04cebd6f00e33ee679cd",
+              "contentType": "text/plain"
+            },
+            {
+              "path": "references/advanced-features.md",
+              "size": 10365,
+              "sha256": "5b816a153915de49ccae229a70103e724f68c3fc8b7a5b38f67a59f973af37bc",
+              "contentType": "text/plain"
+            },
+            {
+              "path": "references/c4-diagrams.md",
+              "size": 15266,
+              "sha256": "28e73813c730721995aab4084b913459687a8065f28e2a5e8ef7a94cd8116fd9",
+              "contentType": "text/plain"
+            },
+            {
+              "path": "references/class-diagrams.md",
+              "size": 6915,
+              "sha256": "5eba3606f37be8409843826901f0c846a1bd4796e2e9145c787d4e5ba1646ce3",
+              "contentType": "text/plain"
+            },
+            {
+              "path": "references/erd-diagrams.md",
+              "size": 12348,
+              "sha256": "639ee58f4925e0721fc3a2c70fd083ec256fe861baa62a56d039c01315fc58ff",
+              "contentType": "text/plain"
+            },
+            {
+              "path": "references/flowcharts.md",
+              "size": 9844,
+              "sha256": "73b599797659ced9211ab947e3d4aee4f3ef2bfb4c1aefcfd6537276d2a21f96",
+              "contentType": "text/plain"
+            },
+            {
+              "path": "references/sequence-diagrams.md",
+              "size": 9213,
+              "sha256": "11900f082d21c7e3fc0addcd2bf50689a1c36a5af806207942a2f772cb5e2b3b",
+              "contentType": "text/plain"
+            }
+          ]
+        },
+        "provenance": {
+          "source": "unavailable",
+          "reason": "No server-resolved GitHub import provenance is stored for this version."
+        },
+        "security": {
+          "status": "clean",
+          "passed": true,
+          "rawStatus": "clean",
+          "verdict": "benign",
+          "confidence": "high",
+          "summary": "This is a documentation-only skill for creating Mermaid diagrams, with no hidden execution, data access, or persistence beyond user-chosen installation.",
+          "model": "gpt-5.5",
+          "checkedAt": 1779965570197,
+          "signals": {
+            "staticScan": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "reasonCodes": [],
+              "summary": "No suspicious patterns detected.",
+              "engineVersion": "v2.4.5",
+              "checkedAt": 1777525080288
+            },
+            "virusTotal": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "verdict": "benign",
+              "analysis": "Type: OpenClaw Skill\nName: mermaid-diagrams\nVersion: 0.1.0\n\nThe skill bundle consists entirely of documentation files (`.md`) and a metadata file (`_meta.json`). There is no executable code within the bundle itself. The markdown files provide instructions and examples for generating Mermaid diagrams, which aligns perfectly with the stated purpose of the skill. Installation instructions involve standard `npx` commands or file copying, which are for the user/system to install the skill, not for the AI agent to execute as part of its runtime. No evidence of prompt injection, data exfiltration, malicious execution, or other harmful behaviors was found.",
+              "source": "palm",
+              "scanner": "code_insight",
+              "engineStats": {
+                "harmless": 0,
+                "malicious": 0,
+                "suspicious": 0,
+                "undetected": 65
+              },
+              "checkedAt": 1779162822203
+            },
+            "skillSpector": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "score": 20,
+              "severity": "LOW",
+              "recommendation": "SAFE",
+              "issueCount": 2,
+              "scannerVersion": "2.0.0",
+              "summary": null,
+              "error": null,
+              "checkedAt": 1779965529226
+            },
+            "dependencyRegistry": null
+          }
+        },
+        "signature": {
+          "status": "unsigned"
+        }
+      }
     }
   }
 }

@@ -7,7 +7,88 @@ how they work, and how to recover.
 
 ---
 
-## 1. What lives here
+## 1. OpenClaw Memory System
+
+The workspace uses a tiered memory system: raw daily notes and learnings are
+scanned, promoted into durable `MEMORY.md` rules, and archived once resolved or
+stale.
+
+### Memory flow
+
+![Memory system flowchart](scripts/memory/memory-system-flow.png)
+
+### Memory files
+
+| Path | Purpose |
+|------|---------|
+| `MEMORY.md` | Curated long-term rules and standing decisions. Loaded at session start. Kept small and concise. |
+| `memory/YYYY-MM-DD.md` | Daily timeline logs — raw "what happened when." Indexed for `memory_search`. |
+| `.learnings/LEARNINGS.md` | Pending lessons, corrections, and best practices waiting for promotion. |
+| `.learnings/ERRORS.md` | Errors and mistakes captured by the self-improvement hook. |
+| `.learnings/FEATURE_REQUESTS.md` | Ideas for missing capabilities. |
+| `memory/archives/` | Archived `.learnings/` entries older than 30 days, grouped by file and date. |
+
+### Memory scripts (`scripts/memory/`)
+
+| Script | Purpose | Schedule |
+|--------|---------|----------|
+| `promote_scan.py` | Scan `memory/*.md` (last 7 days) for durable-fact candidates not yet in `MEMORY.md`. | Cron at 10:00, 15:00, 21:00 ET |
+| `promote_to_memory.py` | Promote pending `.learnings/` entries to `MEMORY.md`. | Manual / `weekly_promoter.sh` |
+| `archive_cleanups.py` | Archive resolved/stale `.learnings/` entries older than `--days`. | Weekly via `weekly_promoter.sh` |
+| `weekly_promoter.sh` | Orchestrate archive → scan → promote workflow. | Weekly (manual or cron) |
+
+### How it works
+
+1. **Capture** — Daily notes go to `memory/YYYY-MM-DD.md`; corrections and errors
+go to `.learnings/`.
+2. **Scan** — `promote_scan.py` reads recent daily notes and surfaces candidates
+worth promoting. `weekly_promoter.sh` runs the full weekly review.
+3. **Promote** — `promote_to_memory.py` moves high-priority or approved learnings
+into `MEMORY.md`.
+4. **Archive** — `archive_cleanups.py` moves old, resolved, or promoted entries to
+`memory/archives/LEARNINGS-archive-YYYY-MM-DD.md` and similar.
+
+### Memory search
+
+Semantic search over memory is powered by a **local embedding model** — no
+external API key is needed. OpenClaw is configured with:
+
+```json
+{
+  "memorySearch": {
+    "provider": "local",
+    "local": {
+      "modelPath": "~/.node-llama-cpp/models/nomic-embed-text-v1.5.Q5_K_M.gguf"
+    },
+    "sources": ["memory", "sessions"]
+  }
+}
+```
+
+- The gateway indexes `MEMORY.md`, daily notes, and session transcripts
+  automatically.
+- If the index breaks after a model/provider change, rebuild it with:
+  `openclaw memory status --index --agent main`.
+- `grep`/`read` on files still works as a fallback.
+
+### Best practices (from OpenClaw docs)
+
+- **MEMORY.md is not a diary.** Keep only durable "always/never" rules.
+- **Profile facts belong in `USER.md`.** Preferences, communication style, and
+  verified personal facts live there.
+- **Workflow and behavior rules belong in `AGENTS.md`.** How the agent operates,
+  red lines, and tool conventions go there.
+- **How-tos and tool gotchas belong in `TOOLS.md`.** Environment-specific
+  procedures and caveats live there.
+- **Link to `docs/` for detail.** Keep injected context files compact.
+- **Supersede in place.** When a preference or rule changes, update the
+  existing entry; don't append contradictory entries.
+- **Review and prune.** Use `weekly_promoter.sh` or heartbeats to archive stale
+  entries and keep `MEMORY.md` current.
+
+---
+
+## 2. What lives here
 
 | Path | What it is |
 |------|-----------|
@@ -36,7 +117,7 @@ how they work, and how to recover.
 
 ---
 
-## 2. Connected services
+## 3. Connected services
 
 | Service | How it's wired | Used for |
 |---------|---------------|----------|
@@ -52,7 +133,7 @@ secrets live off-GitHub.
 
 ---
 
-## 3. Backup strategy (4 independent copies)
+## 4. Backup strategy (4 independent copies)
 
 | Copy | Where | How | Trigger |
 |------|-------|-----|---------|
@@ -75,7 +156,7 @@ breaks, there's always a local + GitHub copy.
 
 ---
 
-## 4. Scripts (`scripts/`)
+## 5. Scripts (`scripts/`)
 
 See `scripts/README.md` for the index. Key entries:
 
@@ -91,7 +172,7 @@ Each subfolder has a README with usage details.
 
 ---
 
-## 5. Cron jobs
+## 6. Cron jobs
 
 | Name | Schedule (ET) | What it does | Alert on |
 |------|---------------|--------------|----------|
@@ -106,7 +187,7 @@ Each subfolder has a README with usage details.
 
 ---
 
-## 6. Agent→Ken code workflow (canonical)
+## 7. Agent→Ken code workflow (canonical)
 
 1. Source of truth: `kendawson-online/<project>`. `kens-agents/<project>` is a **fork**.
 2. Sync fork `main`, branch off it (`feat/…`, `test/…`).
@@ -121,7 +202,7 @@ check console, verify diff. Confirm before starting any listener.
 
 ---
 
-## 7. Recovery
+## 8. Recovery
 
 **From GitHub (code/brain):** clone `kens-agents/openclaw-workspace` → place at
 `~/openclaw/workspace`.
@@ -135,7 +216,7 @@ Hostinger Mail API config + `pass` store + `startup-gpg.sh`. Full steps in
 
 ---
 
-## 8. Notes / conventions
+## 9. Notes / conventions
 
 - **Ideas vs. tasks:** brainstorm → `IDEAS.md` → decision → Nextcloud Tasks →
   project-scale → Deck (Idea Hopper) → per-project board. Deck is authoritative

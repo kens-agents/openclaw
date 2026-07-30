@@ -39,7 +39,26 @@ from datetime import datetime, timedelta
 WORKSPACE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MEMORY_MD = os.path.join(WORKSPACE, "MEMORY.md")
 MEMORY_DIR = os.path.join(WORKSPACE, "memory")
-SCAN_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scan-log.jsonl")
+LEARNINGS_DIR = os.path.join(WORKSPACE, ".learnings")
+LOGS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
+SCAN_LOG = os.path.join(LOGS_DIR, "scan-log.jsonl")
+
+
+def ensure_learnings_files():
+    """Ensure .learnings/ directory and required files exist."""
+    os.makedirs(LEARNINGS_DIR, exist_ok=True)
+
+    files = {
+        "LEARNINGS.md": "# Learnings\n\nCorrections, insights, and knowledge gaps captured during development.\n\n**Categories**: correction | insight | knowledge_gap | best_practice\n\n---\n",
+        "ERRORS.md": "# Errors\n\nCommand failures and integration errors.\n\n---\n",
+        "FEATURE_REQUESTS.md": "# Feature Requests\n\nCapabilities requested by the user.\n\n---\n",
+    }
+
+    for name, default_content in files.items():
+        path = os.path.join(LEARNINGS_DIR, name)
+        if not os.path.exists(path):
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(default_content)
 
 # Only scan daily logs from the last N days. Older logs were already folded
 # into MEMORY.md during their own sessions; re-scanning them forever is noise.
@@ -124,6 +143,7 @@ def is_doc_style(line: str) -> bool:
 
 def write_scan_log(count, likely, error=None):
     """Append one JSON line to scan-log.jsonl (lightweight run trail)."""
+    os.makedirs(LOGS_DIR, exist_ok=True)
     entry = {
         "ts": datetime.now().isoformat(timespec="seconds"),
         "candidates": count,
@@ -139,6 +159,8 @@ def write_scan_log(count, likely, error=None):
         pass  # logging must never break the scan
 
 def main():
+    ensure_learnings_files()
+
     as_json = "--json" in sys.argv
     if not os.path.isfile(MEMORY_MD):
         msg = "MEMORY.md not found at " + MEMORY_MD

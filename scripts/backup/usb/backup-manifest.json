@@ -46,6 +46,11 @@
       "path": "/home/ken/.openclaw/agents/main/agent/openclaw-agent.sqlite",
       "gpg": false,
       "note": "Memory search index (local embedding model). Saves rebuilding from scratch on disaster recovery — rebuild takes time and the index was previously broken by a provider change."
+    },
+    {
+      "path": "/home/ken/Clawic",
+      "gpg": false,
+      "note": "Clawic skill data directory. Contains per-skill user preferences and memory files (e.g., design, vue). Created outside workspace so must be backed up separately."
     }
   ]
 }

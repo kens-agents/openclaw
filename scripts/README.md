@@ -12,7 +12,7 @@ with its own script(s), data files, and a README documenting specifics.
 | `backup/packages.txt` | Reinstallable global packages reference for disaster recovery |
 | `hostinger/` | Hostinger official MCP server + Agentic Mail CLI wrapper |
 | `hostinger/email-api/` | Agentic Mail CLI — read/send/search/move/delete for agents@ mailbox |
-| `memory/` | Memory maintenance (promote_scan cron, run log) |
+| `memory/` | Memory maintenance — scan, promote, and archive learnings |
 | `text-formatter/` | Shell-safe multi-line text formatting for CLI consumption |
 
 ## Conventions

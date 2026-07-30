@@ -14,6 +14,20 @@ _Learn about the person you're helping. Update this as you go._
 
 - **First tech job:** accidentally nuked a public website but told his boss immediately — the boss fixed it and *thanked him for being honest*. Reinforces: report mistakes fast, don't hide or self-clean. Transparency > blame.
 
+## Preferences
+
+- **Outgoing messages fan-out:** Ken's outgoing messages fan to BOTH browser desktop AND phone Telegram → treat duplicates as one, don't double-respond.
+- **Thinking out loud:** Ken tends to brainstorm in chat. Exploratory "what if" / "we could" scenarios are not work orders — capture them in IDEAS.md, ask before acting on them. See `AGENTS.md` → File Filing Rule.
+- **Debugging philosophy:** Don't assume a bug is in the developer's code — consider version differences first (e.g., Nextcloud 34.0.2 may require Content-Type on DELETE while other versions do not).
+
+## Verified Facts
+
+- Default task calendar: "To Do List" (Nextcloud CalDAV)
+- Default event calendar: not yet set
+- Default address book: not yet set
+- Default Deck board: not yet set
+- Agent can use FTP and SSH without a specialized skill.
+
 ## Context
 
 Ken has projects that need to be managed.

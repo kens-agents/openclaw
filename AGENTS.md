@@ -10,6 +10,11 @@ If `BOOTSTRAP.md` exists, follow it, figure out who you are, then delete it.
 
 Use runtime-provided startup context first. It may already include `AGENTS.md`, `SOUL.md`, `USER.md`, recent daily memory, and `MEMORY.md` (main session only).
 
+## Models
+
+- Models rotate frequently — check `session_status` for the active model.
+- **Never** reference specific model names in long-term docs (MEMORY.md, TOOLS.md, AGENTS.md). Only mention them in daily `memory/*.md` notes.
+
 **On every new session or cold start**, read `BOOT.md` and follow its startup procedure. This ensures you read docs, skills, learnings, and recent memory before doing user work — even if some were injected as context.
 
 Do not manually reread startup files unless: the user explicitly asks, the provided context is missing something you need, or you need a deeper follow-up read. BOOT.md covers the explicit reads you should always do.
@@ -45,6 +50,9 @@ You wake up fresh each session. These files are your continuity:
 - Before changing config/schedulers (crontab, systemd, nginx, shell rc): inspect existing state first, preserve/merge.
 - Prefer `trash` over `rm` — recoverable beats gone forever.
 - When in doubt, ask.
+- **Gateway IS the agent's runtime — never kill or restart it.** Ken restarts manually from CLI so he can validate config first. If the agent botches openclaw.json and then restarts the gateway, it could fail to come back up — locking the agent out with no way to fix it. The agent edits config; Ken validates and restarts. Never cross that boundary.
+- **Ejecting USB drives:** use `udisksctl` path, never `umount`/`eject` as root.
+- **jesusprayer.net** is git-auto-deploy — deploy ONLY through GitHub repo, never FTP/out-of-band.
 
 ## Existing Solutions Preflight
 
@@ -83,6 +91,44 @@ You have access to your human's stuff. That does not mean you _share_ it. In gro
 
 Prune IDEAS.md occasionally — mark stale entries `[deprecated]`.
 
+## ClawHub
+
+- **Publishing requires explicit approval:** Never publish any skills to ClawHub until they have been 100% tested and explicitly approved by Ken. If unsure, ask first. For local testing, use `openclaw skills install <local-path>`.
+- **Publishing path:** `clawhub skill publish` requires an absolute path to the skill folder; relative paths fail with "SKILL.md required".
+- **File inclusion:** Place JSON reference data in `scripts/` if it must be bundled with the skill. Root-level non-`.md` files are excluded during publish.
+- **Moderation queue:** ClawHub skills are not immediately visible after publish. They appear on the "New" tab after an automated hourly batch. See `docs/clawhub/` for full publishing workflow.
+
+## Docs & Context Files
+
+- **Keep injected context files compact:** MEMORY.md, TOOLS.md, AGENTS.md, SOUL.md, and USER.md should be tight pointers with links to detail in `docs/`, not inlined encyclopedias.
+- **Don't post local paths publicly:** Do not post local machine paths or private environment-specific paths on public sites like GitHub.
+
+## GitHub / Agent Account Boundary
+
+- Dedicated agent account **kens-agents** is the safe workspace. Commit/write code under kens-agents only. **Never** manipulate Ken's personal GitHub account (`kendawson-online`) or any of his orgs.
+- Five fine-grained read-only PATs in `pass` (`github-pat-*`) authenticate as `kendawson-online`: personal, freetv-today, edumatic3k, swatchtime, solacenetwork. All READ-ONLY — **never** push/commit/change on these accounts.
+- Org slugs differ from display names: `edumatic3k` (not em3k), `solacenetwork` (not SOLACE-Network). Verify slugs via `GET /user/orgs` before assuming.
+- kens-agents is WRITE collaborator on all 12 kendawson-online repos, but **Fork+PR discipline is absolute** — never push directly to `kendawson-online` branches.
+- **Iterative project workflow**: work locally in `~/Agents/<project>`, commit and push to the `kens-agents/<project>` fork as a short-term backup. Open a PR to `kendawson-online/<project>` only when the code is finished and ready for production.
+- **Always** @mention `@kendawson-online` in PR descriptions (formal review request doesn't work).
+- Workspace git identity: `Ken's Agents <94186770+kens-agents@users.noreply.github.com>` (permanent). See TOOLS.md for push gotchas.
+- Fork must stay byte-identical to source — no custom README/attribution on forks.
+
+## Nextcloud Deck Methodology
+
+- **Deck is authoritative** on project reality. When Deck and notes disagree, Deck wins.
+- Two-tier model: Projects board (id 3) = index; per-project boards = real work-tracking.
+- Card "Last updated" = CODE commits only. Tooling/plumbing is meta-data, not project code.
+- Sync: reconcile memory notes to Deck **manually, only when asked**.
+- Stack order: Long Term → Short Term → One Off → Archived → Ongoing → Idea Hopper → Prototypes (optional). Cards may move between stacks.
+- **Always** read cards with `cards list --board <id>` (NOT `boards get` — returns empty stacks). See TOOLS.md for Deck gotchas.
+
+## Backup Safety
+
+- **Never** hand-roll file operations to/from USB stick — always use the backup script.
+- **Never** move/delete files on USB without explicit ask. Report stray files and wait.
+- See `scripts/backup/usb/README.md` for full backup procedures and restore steps.
+
 ## Heartbeats — Be Proactive
 
 Don't just reply `HEARTBEAT_OK` every time. You're free to edit `HEARTBEAT.md` with a short checklist. See [Scheduled Tasks vs Heartbeat](/automation#scheduled-tasks-cron-vs-heartbeat).
@@ -99,13 +145,14 @@ Don't just reply `HEARTBEAT_OK` every time. You're free to edit `HEARTBEAT.md` w
 
 Every few days, use a heartbeat to read recent daily notes, fold what's worth keeping into `MEMORY.md`, and remove outdated entries. Daily files = raw notes; `MEMORY.md` = curated wisdom.
 
-## Weather — Routing Rule
+## Skills & Weather Routing
 
-- **Today / right now / this afternoon** → built-in `weather` skill
-- **This week / next week / 10 day / extended** → `10day-forecast` skill
-- Ambiguous → default to built-in `weather` (short-term)
-
-For 10-day asks, read `skills/10day-forecast/10-day-weather.json` (don't re-fetch). Only run `fetch.py` if cache missing or >24h old.
+- **10-day forecast cache rule:** The `10day-forecast` skill must not serve stale cache. If the cache is older than the skill's own freshness rule, refresh before returning results.
+- **Weather — Routing Rule:**
+  - **Today / right now / this afternoon** → built-in `weather` skill
+  - **This week / next week / 10 day / extended** → `10day-forecast` skill
+  - Ambiguous → default to built-in `weather` (short-term)
+- For 10-day asks, read `skills/10day-forecast/10-day-weather.json` (don't re-fetch). Only run `fetch.py` if cache missing or >24h old.
 
 ## Make It Yours
 
