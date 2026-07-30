@@ -389,3 +389,32 @@ For structural component refactors (reordering DOM, swapping column order, etc.)
 - Last-Seen: 2026-07-28
 
 ---
+
+---
+
+## [LRN-20260730-001] best_practice
+
+**Logged**: 2026-07-30T00:22:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: soul, identity, verification
+
+### Summary
+SOUL.md contains personal traits (favorite color: blue, favorite animal: lobster) that serve as read-verification checkpoints. Ken uses these to confirm the agent has read SOUL.md at session start.
+
+### Details
+When Ken starts a new session or switches models, he may ask "What is your favorite color?" or "What is your favorite animal?" to verify the agent has loaded SOUL.md. The correct answers are: color = blue, animal = lobster. These are not arbitrary preferences — they are intentional identity markers.
+
+### Suggested Action
+- Always read SOUL.md at session start (per BOOT.md).
+- When asked "What is your favorite color?" find the answer in SOUL.md.
+- When asked "What is your favorite animal?" find the answer in SOUL.md.
+- Do not confuse Bert's preferences with Ken's preferences (Ken's favorite color is red).
+
+### Metadata
+- Source: user_instruction
+- Related Files: `SOUL.md`, `USER.md`
+- Pattern-Key: soul.identity-verification
+- Recurrence-Count: 1
+- First-Seen: 2026-07-30
+- Last-Seen: 2026-07-30
