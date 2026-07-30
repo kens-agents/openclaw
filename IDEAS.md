@@ -75,3 +75,8 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 ---
 
 *(Add new ideas above this line. Keep entries short — what / why / status.)*
+
+## [IDEA-011] Ensure forecast emoji is consistent across all days
+- **What:** The 10-day forecast sometimes omits emoji for certain days because the upstream source does not provide one. Add a client-side mapping in the skill/fetch to assign a sensible default emoji for missing conditions so every day shows an icon.
+- **Why:** Improves readability and visual consistency of the forecast output.
+- **Status:** suggested by Ken (2026-07-30). Not yet implemented.
