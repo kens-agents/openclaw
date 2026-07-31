@@ -12,6 +12,8 @@ with its own script(s), data files, and a README documenting specifics.
 | `backup/packages.txt` | Reinstallable global packages reference for disaster recovery |
 | `hostinger/` | Hostinger official MCP server + Agentic Mail CLI wrapper |
 | `hostinger/email-api/` | Agentic Mail CLI — read/send/search/move/delete for agents@ mailbox |
+| `ssh_hostinger.py` | Run a command on Hostinger shared server via pexpect SSH |
+| `scp_hostinger.py` | SCP files to/from Hostinger shared server via pexpect |
 | `memory/` | Memory maintenance — scan, promote, and archive learnings |
 | `text-formatter/` | Shell-safe multi-line text formatting for CLI consumption |
 

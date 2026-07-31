@@ -59,6 +59,13 @@ Environment-specific how-tos, gotchas, and configuration. No speculation — onl
 - **USB:** `scripts/backup/usb/openclaw_backup.py`. Defaults to `--dry-run`. NEVER hand-roll file ops to/from stick. See `scripts/backup/usb/README.md`.
 - **GitHub:** hourly cron auto-commits+pushes. Silent unless it fails. See `scripts/backup/github/README.md`.
 
+## Hostinger Shared Hosting SSH
+
+- **SSH:** `scripts/ssh_hostinger.py <command>` — runs a command on the Hostinger shared server via pexpect SSH (password from `pass show hostinger-ssh-pass`).
+- **SCP:** `scripts/scp_hostinger.py to <local> <remote>` or `scp_hostinger.py from <remote> <local>` — file transfer via pexpect SCP.
+- **Host:** `212.85.28.142`, **Port:** `65002`, **User:** `u910342463`
+- **Boundaries:** Only access the directory of the site we're working on (e.g., `~/domains/pm.kendawson.cloud/public_html/`). Do not probe server resources, write to `/tmp`, or access anything outside the user directory. See MEMORY.md → Hostinger Shared Hosting — SSH Boundaries.
+
 ## Hostinger Mail API (Agentic Mail)
 
 - **CLI:** `scripts/hostinger/email-api/hostinger_mail.py` (run with venv Python from that directory)

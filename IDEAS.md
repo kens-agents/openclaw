@@ -80,11 +80,12 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **Impact:** `promote_scan.py` and `archive_cleanups.py` would need their file-discovery glob updated to walk subdirectories. `memory_search` indexing should still work (OpenClaw indexes `memory/` recursively).
 - **Status:** suggested by Ken (2026-07-30). Not built. Revisit when memory files start accumulating noticeably.
 
-## [IDEA-014] Environment-specific `.env` files and automated production deployment for pmserve/pushupman
+## [IDEA-014] Tooling for Deployment — ESCALATED TO PROJECT
 
-- **What:** Introduce separate `.env.local` / `.env.production` files (or a deployment config) for `pmserve` and `pushupman` so local development and production work without manual edits each deploy. For the backend this means `APP_URL`, `DB_DATABASE`, `SANCTUM_STATEFUL_DOMAINS`, `SESSION_DOMAIN`, and mail settings can switch automatically. For the frontend it means `VITE_API_BASE_URL` and build target are set per environment. Then build tooling (a script or GitHub Action) that deploys from `~/Agents/pmserve` to Hostinger with the right env file, runs `composer install`, `artisan migrate`, and uploads the SPA.
-- **Why:** Today we edited `config/cors.php` and relied on manual `.env` uploads and manual `npm run build` + SCP. That is error-prone and requires remembering to revert or re-apply local settings. Environment-specific files plus an automated deploy script would make dev/prod parity reliable and repeatable.
-- **Status:** suggested by Ken (2026-07-30). Not built. Revisit after the current 409/offline-sync feature is stable.
+- **What:** Build a deployment pipeline for pushing the Pushup Manager stack (pmserve + pushupman) to production at `pm.kendawson.cloud`. Phased approach: local build script (A) → frontend-only mode → git-based deploy (D).
+- **Spec:** `~/Agents/pmdocs/Tooling-For-Deployment.md`
+- **Deck card:** Pushupman board, Backlog (id 76)
+- **Status:** Escalated from idea to project (2026-07-31). Spec written, no code yet.
 
 ## [IDEA-015] Review front-end offline registration UI/UX
 

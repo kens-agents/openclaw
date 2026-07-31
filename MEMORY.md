@@ -10,6 +10,16 @@ Durable non-profile facts and standing decisions. Not a diary — concise rules 
 - `memory_search` uses a local embedding model. No external API key needed. See `docs/memory/memory-search.md`.
 - Rebuild the index after a model/provider change: `openclaw memory status --index --agent main`.
 
+## Gateway Runtime — Never Restart
+- **Never** start, stop, or restart the OpenClaw gateway on your own. Only a human user should do this. The agent may edit config, but Ken validates and restarts. This is already in AGENTS.md Red Lines but bears repeating here as a standing rule.
+
+## Hostinger Shared Hosting — SSH Boundaries
+- **Never SSH to the Hostinger server or copy files to/from it without explicit permission from Ken.** If Ken asks, it's fine — but don't do it on your own.
+- SSH access is locked down to Ken's user directory. The agent does **not** have access to server or OS-level resources.
+- **Only access the directory of the site we are working on** (e.g., `~/domains/pm.kendawson.cloud/public_html/`).
+- **Do not** probe the server for resources, write to system locations like `/tmp`, or attempt anything outside the user directory.
+- **Local machine (`~/Agents/`) vs. Hostinger server:** Local machine is for testing and development — full access within `~/Agents/`, no permission needed. System-level commands (OS, packages, services, gateway) still require asking. Hostinger server is for production deployment only — always ask first.
+
 ## Skill Development & ClawHub
 - **Self-Contained Skills:** Each generated skill must include its own `SKILL.md` and a local `reference.json` to ensure it is queryable by `slug` and `category`.
 - **ClawHub Indexing:** New skills may return "not found" at their canonical URLs for several hours after publishing; visibility on the "New" tab is the primary indicator of successful hourly batch processing.
