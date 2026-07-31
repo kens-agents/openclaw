@@ -1,144 +1,69 @@
 
-## [ERR-20260723-001] gh repo list
 
-**Logged**: 2026-07-23T13:33:00Z
-**Priority**: medium
+## [ERR-20260731-001] duplicate Sanctum migration
+
+**Logged**: 2026-07-31T02:45:00Z
+**Priority**: high
 **Status**: pending
-**Area**: shell
+**Area**: laravel, migrations, sanctum
 
 ### Summary
-Invalid flag used when listing GitHub repositories
+Publishing Fortify/Sanctum resources created a duplicate `create_personal_access_tokens_table` migration, causing `php artisan migrate` to fail with "table personal_access_tokens already exists".
 
 ### Error
 ```
-unknown shorthand flag: 'R' in -R
-
-Usage:  gh repo list [<owner>] [flags]
-
-Flags:
-      --archived            Show only archived repositories
-      --fork                Show only forks
-  -q, --jq expression       Filter JSON output using a jq expression
-      --json fields         Output JSON with the specified fields
-  -l, --language string     Filter by primary coding language
-  -L, --limit int           Maximum number of repositories to list (default 30)
-      --no-archived         Omit archived repositories
-      --source              Show only non-forks
-  -t, --template string     Format JSON output using a Go template; see "gh help formatting"
-      --topic strings       Filter by topic
-      --visibility string   Filter by repository visibility: {public|private|internal}
-
-(Command exited with code 1)
+SQLSTATE[HY000]: General error: 1 table "personal_access_tokens" already exists
 ```
 
 ### Context
-- Command attempted: `gh repo list -R kens-agents`
-- Incorrect flag: `-R`
-- Correct command: `gh repo list kens-agents`
-- Environment: GitHub CLI (v2.24.0), OpenClaw workspace
+- The project already had a migration from an earlier Sanctum install.
+- Running `php artisan migrate --force` after publishing Fortify resources failed because both migrations tried to create the same table.
+- Fixed by removing the newer duplicate migration file and keeping the original one.
 
 ### Suggested Fix
-Use `gh repo list <owner>` without flags or with valid flags. The correct command for listing all repos in an owner is:
-```
-gh repo list kens-agents
-```
+- Before publishing package migrations, check `database/migrations/` for existing versions of the same table.
+- After publishing, run migrations and remove any duplicate if a conflict occurs.
 
 ### Metadata
 - Reproducible: yes
-- Related Files: `scripts/backup/github/`, `TOOL.md`
-- Pattern-Key: shell.gh-cli-invalid-flag
+- Related Files: `~/Agents/pmserve/database/migrations/`
+- Pattern-Key: laravel.duplicate-sanctum-migration
 - Recurrence-Count: 1
-- First-Seen: 2026-07-23
-- Last-Seen: 2026-07-23
+- First-Seen: 2026-07-31
+- Last-Seen: 2026-07-31
 
 ---
 
+## [ERR-20260731-002] Fortify CreatesNewUsers not instantiable
 
-
-
-
-
-## [ERR-20260724-006] apply_patch failed with context mismatch
-
-**Logged**: 2026-07-24T23:00:00Z
-**Priority**: medium
+**Logged**: 2026-07-31T02:45:00Z
+**Priority**: high
 **Status**: pending
-**Area**: tools
+**Area**: laravel, fortify, dependency-injection
 
 ### Summary
-`apply_patch` tool failed to apply README.md updates because the context lines in the patch didn't exactly match the current file content
+Registration failed in production with "Target [Laravel\Fortify\Contracts\CreatesNewUsers] is not instantiable" because the custom action was never bound to the container contract.
 
 ### Error
 ```
-Failed to find expected lines in /home/ken/.openclaw/workspace/README.md:
+Illuminate\Contracts\Container\BindingResolutionException:
+Target [Laravel\Fortify\Contracts\CreatesNewUsers] is not instantiable
 ```
-Followed by the full patch content that failed to match.
 
 ### Context
-- Attempted to update README.md with Hostinger architecture changes using `apply_patch`
-- Patch used standard diff format with `@@` line number hunks
-- Tool rejected the patch because context lines didn't match exactly (even minor whitespace/wording differences cause failure)
-- Multiple retry attempts failed with same error
-- Root cause: context lines in patch were generated from an earlier version of the file; even small drift causes rejection
+- `App\Actions\Fortify\CreateNewUser` existed locally and implemented the contract.
+- The project had no `FortifyServiceProvider` and the contract was not registered in `AppServiceProvider`.
+- Local dev may have worked because another provider or auto-discovery registered it; production did not.
+- Fixed by binding `CreatesNewUsers::class` to `CreateNewUser::class` in `AppServiceProvider::register()`.
 
 ### Suggested Fix
-For files with scattered changes (multiple sections), use `edit` tool with multiple `oldText`/`newText` pairs instead of `apply_patch`. The `edit` tool matches on unique text blocks rather than exact line numbers, making it more resilient to file drift.
+- Always register custom Fortify action contracts explicitly in a service provider.
+- Verify production-specific container bindings by testing on a fresh environment before considering deployment complete.
 
 ### Metadata
 - Reproducible: yes
-- Related Files: `README.md`
-- Pattern-Key: tool.patch-context-mismatch
+- Related Files: `~/Agents/pmserve/app/Providers/AppServiceProvider.php`
+- Pattern-Key: laravel.fortify-binding-missing
 - Recurrence-Count: 1
-- First-Seen: 2026-07-24
-- Last-Seen: 2026-07-24
-
----
-
-
-
-
-
-## [ERR-20260726-003] Assumed nonexistent nextcloud-env.sh convenience script
-
-
-
-
-## [ERR-20260729-001] udisksctl unmount
-
-**Logged**: 2026-07-29T02:45:00Z
-**Priority**: low
-**Status**: resolved
-**Area**: infra
-
-### Summary
-`udisksctl unmount` failed when using `/dev/disk/by-label/USB STICK` path.
-
-### Error
-```
-Error looking up object for device /dev/disk/by-label/USB STICK
-(Command exited with code 1)
-```
-
-### Context
-- Attempted: `udisksctl unmount -b "/dev/disk/by-label/USB STICK"`
-- The by-label symlink did not resolve to a valid udisks object.
-- Fix: use the actual block device path from `lsblk` (`/dev/sdb1` and `/dev/sdb`).
-
-### Suggested Fix
-Always identify the removable device via `lsblk` first, then use the actual block device path with `udisksctl unmount -b /dev/sdX1` followed by `udisksctl power-off -b /dev/sdX`.
-
-### Metadata
-- Reproducible: no (environment-specific)
-- Related Files: n/a
-- Pattern-Key: fs.device-lookup
-- Recurrence-Count: 1
-- First-Seen: 2026-07-28
-- Last-Seen: 2026-07-28
-
-### Resolution
-- **Resolved**: 2026-07-28T22:45:00Z
-- **Command**: `udisksctl unmount -b /dev/sdb1 && udisksctl power-off -b /dev/sdb`
-- **Notes**: Device successfully unmounted and powered off after using lsblk-discovered path.
-
----
-
+- First-Seen: 2026-07-31
+- Last-Seen: 2026-07-31
