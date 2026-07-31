@@ -15,6 +15,10 @@ metadata:
 
 # Internet Time (Swatch Beats)
 
+## ⚠️ Agent Instruction
+
+**Output ONLY the beat time formatted as bold `@000` (three digits, zero-padded). No reasoning, no explanation, no inner monologue, no extra text. Just the bold beat time.**
+
 Returns the current time in Swatch Internet Time — a decimal time system where the day is divided into 1000 beats. Each beat = 1 minute 26.4 seconds. No time zones, no daylight saving.
 
 ## Requirements
@@ -36,12 +40,29 @@ Returns the current time in Swatch Internet Time — a decimal time system where
 - "Swatch beat time"
 - "@ time"
 - "Swatch time"
+- "/beats"
+
+## Output Format
+
+**Only output the beat time formatted as bold `@000` (three digits, zero-padded).**
+
+| Beat | Output |
+|------|--------|
+| 0    | **`@000`** |
+| 6    | **`@006`** |
+| 42   | **`@042`** |
+| 483  | **`@483`** |
+| 999  | **`@999`** |
+
+Never output `@6`, `@42`, or any unpadded form. When the day rolls over, both beat 0 and beat 1000 are represented as **`@000`**.
+
+No extra text, no explanation — just the bold beat time.
 
 ## Usage
 
 ```bash
 internet-time
-# @483
+# **@483**
 ```
 
 Or as a module:

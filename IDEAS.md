@@ -108,6 +108,12 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **Why:** We built our own capture → scan → promote → archive pipeline. Other skills may have good patterns we haven't considered (e.g. context compression, tiered storage, validation). Worth learning from before iterating further.
 - **Status:** suggested by Ken (2026-07-30). Not started. Revisit when ready to iterate on memory management.
 
+## [IDEA-016] Re-evaluate name and keywords for internet-time skill
+
+- **What:** The current name "internet-time" is descriptive but may not be easily discoverable on ClawHub. Consider alternative names (e.g. "swatch-beats", "beat-time") and add more keywords/tags to improve searchability (e.g. "swatch", "beats", "clock", "time-zone-free", "global-time").
+- **Why:** ClawHub search is vector-based — better keywords and a more specific name could help users find it. "Internet time" is generic; "swatch beats" is more distinctive.
+- **Status:** suggested by Ken (2026-07-31). Not urgent — revisit after the skill is live and we see how it performs in search.
+
 ---
 
 *(Add new ideas above this line. Keep entries short — what / why / status.)*

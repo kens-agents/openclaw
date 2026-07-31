@@ -26,3 +26,7 @@
 {"actor": "openclaw-agent", "event": "backup_complete", "ts": "2026-07-30T01:38:50.718483+00:00", "drive": "USB STICK", "dest": "/media/ken/USB STICK/openclaw-backups/openclaw-backup-20260729-213841.tar.gz", "bytes": 6061126, "sources": 8}
 {"actor": "openclaw-agent", "event": "backup_start", "ts": "2026-07-30T03:54:40.990933+00:00", "manifest": "/home/ken/.openclaw/workspace/scripts/backup/usb/backup-manifest.json", "dry_run": false}
 {"actor": "openclaw-agent", "event": "backup_complete", "ts": "2026-07-30T03:54:51.178458+00:00", "drive": "USB STICK", "dest": "/media/ken/USB STICK/openclaw-backups/openclaw-backup-20260729-235441.tar.gz", "bytes": 7272046, "sources": 9}
+{"actor": "openclaw-agent", "event": "backup_start", "ts": "2026-07-31T20:24:40.301219+00:00", "manifest": "/home/ken/.openclaw/workspace/scripts/backup/usb/backup-manifest.json", "dry_run": true}
+{"actor": "openclaw-agent", "event": "dry_run_complete", "ts": "2026-07-31T20:24:40.323809+00:00", "drive": "USB STICK", "sources": 9}
+{"actor": "openclaw-agent", "event": "backup_start", "ts": "2026-07-31T20:24:43.638969+00:00", "manifest": "/home/ken/.openclaw/workspace/scripts/backup/usb/backup-manifest.json", "dry_run": false}
+{"actor": "openclaw-agent", "event": "backup_complete", "ts": "2026-07-31T20:24:57.648812+00:00", "drive": "USB STICK", "dest": "/media/ken/USB STICK/openclaw-backups/openclaw-backup-20260731-162443.tar.gz", "bytes": 7715374, "sources": 9}
