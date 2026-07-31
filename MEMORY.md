@@ -23,3 +23,13 @@ Durable non-profile facts and standing decisions. Not a diary — concise rules 
 ## Skill Development & ClawHub
 - **Self-Contained Skills:** Each generated skill must include its own `SKILL.md` and a local `reference.json` to ensure it is queryable by `slug` and `category`.
 - **ClawHub Indexing:** New skills may return "not found" at their canonical URLs for several hours after publishing; visibility on the "New" tab is the primary indicator of successful hourly batch processing.
+
+## Pushup Manager — Deployment Workflow
+Standard loop for any change to the Pushup Manager stack:
+1. **Tooling First:** Create/test deployment scripts locally.
+2. **Local Dev:** Develop, fix, and test features in `~/Agents/`.
+3. **Production Test:** Deploy via script and verify on `pm.kendawson.cloud`.
+4. **Script Iteration:** If deploy fails, fix the *script* (tooling) first, then the app.
+5. **Document:** Update READMEs, `.learnings/`, and daily notes.
+
+This ensures deployment tooling improves in parallel with the application code.
