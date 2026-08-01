@@ -20,6 +20,11 @@ Durable non-profile facts and standing decisions. Not a diary — concise rules 
 - **Do not** probe the server for resources, write to system locations like `/tmp`, or attempt anything outside the user directory.
 - **Local machine (`~/Agents/`) vs. Hostinger server:** Local machine is for testing and development — full access within `~/Agents/`, no permission needed. System-level commands (OS, packages, services, gateway) still require asking. Hostinger server is for production deployment only — always ask first.
 
+## Deck Date Sync
+- When Ken says "update dates in Nextcloud Deck" or similar, use the `deck-date-sync` skill (local, not ClawHub).
+- Always read the skill's SKILL.md before running — don't assume you remember the procedure.
+- GitHub is source of truth; code commits only; confirm before updating.
+
 ## Skill Development & ClawHub
 - **Self-Contained Skills:** Each generated skill must include its own `SKILL.md` and a local `reference.json` to ensure it is queryable by `slug` and `category`.
 - **ClawHub Indexing:** New skills may return "not found" at their canonical URLs for several hours after publishing; visibility on the "New" tab is the primary indicator of successful hourly batch processing.

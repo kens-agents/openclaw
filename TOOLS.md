@@ -41,6 +41,17 @@ Environment-specific how-tos, gotchas, and configuration. No speculation — onl
 ### Nextcloud Files
 - Use `files get` (WebDAV). Response bytes are a STRING in `data.content` — extract byte-safely. No vision model configured — ask Ken for image descriptions.
 
+### Deck Date Sync
+- **Skill:** `skills/deck-date-sync/SKILL.md` — local skill (not from ClawHub). Compares GitHub repo `updated_at` dates with Deck card "Last updated" text and updates stale cards.
+- **GitHub is source of truth.** Only update Deck when GitHub is newer. Never update if Deck is newer or equal.
+- **"Last updated" = CODE commits only.** Tooling, plumbing, CI, docs, agent workflow changes don't count.
+- **Always confirm before updating.** Show comparison table, wait for user approval.
+- **Projects board:** id 3. Use `cards list --board 3` (same gotcha as Deck above).
+- **5 GitHub PATs:** `github-pat-kendawson-online`, `github-pat-freetv-today`, `github-pat-edumatic3k`, `github-pat-swatchtime`, `github-pat-solacenetwork` (all read-only).
+- **Org slugs differ from display names:** `edumatic3k` (not "em3k"), `solacenetwork` (not "SOLACE-Network").
+- **Card-to-repo mapping is not always 1:1.** Some cards reference multiple repos (e.g. FreeTV Today → freetv-server + freetv-viewer). Use the most recently updated repo's date.
+- **Was disabled in `openclaw.json`.** If it shows as disabled again, check `skills.entries.deck-date-sync.enabled` in config.
+
 ## Dev Workspace & Testing
 
 - **Root:** `~/Agents/<project>/`. Port 1337 only. See `docs/dev-workspace.md` for full setup.

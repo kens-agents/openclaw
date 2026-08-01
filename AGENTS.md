@@ -51,6 +51,7 @@ You wake up fresh each session. These files are your continuity:
 - Prefer `trash` over `rm` — recoverable beats gone forever.
 - When in doubt, ask.
 - **Gateway IS the agent's runtime — never kill or restart it.** Ken restarts manually from CLI so he can validate config first. If the agent botches openclaw.json and then restarts the gateway, it could fail to come back up — locking the agent out with no way to fix it. The agent edits config; Ken validates and restarts. Never cross that boundary.
+- **Never edit the systemd service file** (`~/.config/systemd/user/openclaw-gateway.service`). Editing it requires a gateway restart, which shuts the agent down — a chicken-and-egg trap. Ken handles all service file changes.
 - **Ejecting USB drives:** use `udisksctl` path, never `umount`/`eject` as root.
 - **jesusprayer.net** is git-auto-deploy — deploy ONLY through GitHub repo, never FTP/out-of-band.
 
@@ -97,6 +98,10 @@ Prune IDEAS.md occasionally — mark stale entries `[deprecated]`.
 - **Publishing path:** `clawhub skill publish` requires an absolute path to the skill folder; relative paths fail with "SKILL.md required".
 - **File inclusion:** Place JSON reference data in `scripts/` if it must be bundled with the skill. Root-level non-`.md` files are excluded during publish.
 - **Moderation queue:** ClawHub skills are not immediately visible after publish. They appear on the "New" tab after an automated hourly batch. See `docs/clawhub/` for full publishing workflow.
+- **Install/uninstall:**
+  - Install: `openclaw skills install <skill>`
+  - Uninstall: `clawhub uninstall [options] <skill>` (no `openclaw skills uninstall` command exists)
+  - Help: `openclaw skills -h` or `clawhub -h`
 
 ## Docs & Context Files
 

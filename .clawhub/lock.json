@@ -1924,104 +1924,6 @@
         }
       }
     },
-    "sovereign-accessibility-auditor": {
-      "version": "1.0.0",
-      "installedAt": 1785254325860,
-      "registry": "https://clawhub.ai",
-      "ownerHandle": "ryudi84",
-      "artifact": {
-        "kind": "archive",
-        "sha256": "e6cd28db5b2ecc67e006c7542c40a512f6830f06d2f54e541703d4c3ea79dd20",
-        "integrity": "sha256-5s0o21suzGfgBsdULEClEvaDDwbS9U5UFwPUw+p53SA="
-      },
-      "skillFile": {
-        "path": "SKILL.md",
-        "sha256": "4e47195e97cff1230b339528d2a647877a1b480475291e4afa9273acd3fc6813"
-      },
-      "verification": {
-        "schema": "clawhub.skill.verify.v1",
-        "ok": true,
-        "decision": "pass",
-        "reasons": [],
-        "card": {
-          "available": true,
-          "path": "skill-card.md",
-          "url": "https://wry-manatee-359.convex.site/api/v1/skills/sovereign-accessibility-auditor/card?ownerHandle=ryudi84&version=1.0.0",
-          "sha256": "821d4c0ddc385ecafce9fda27002f53147b958fa8f3da8a5745c4aff9f48ebbb",
-          "size": 1699,
-          "contentType": "text/markdown; charset=utf-8"
-        },
-        "artifact": {
-          "sourceFingerprint": "90c480d41022b2e26b0977d4d51207d05dd6d3051e463e47cb1ac788397f3958",
-          "bundleFingerprints": [
-            "987b25107b2403e3c5989a1a9d80b837d954ca459812328f4f8e479d5115bd5e"
-          ],
-          "files": [
-            {
-              "path": "SKILL.md",
-              "size": 526,
-              "sha256": "4e47195e97cff1230b339528d2a647877a1b480475291e4afa9273acd3fc6813",
-              "contentType": "text/markdown"
-            }
-          ]
-        },
-        "provenance": {
-          "source": "unavailable",
-          "reason": "No server-resolved GitHub import provenance is stored for this version."
-        },
-        "security": {
-          "status": "clean",
-          "passed": true,
-          "rawStatus": "clean",
-          "verdict": "benign",
-          "confidence": "high",
-          "summary": "This is a simple accessibility-auditing instruction skill with no executable code, hidden access, or persistence behavior.",
-          "model": "gpt-5.5",
-          "checkedAt": 1779950821025,
-          "signals": {
-            "staticScan": {
-              "status": "clean",
-              "rawStatus": "clean",
-              "reasonCodes": [],
-              "summary": "No suspicious patterns detected.",
-              "engineVersion": "v2.4.5",
-              "checkedAt": 1777525336886
-            },
-            "virusTotal": {
-              "status": "clean",
-              "rawStatus": "clean",
-              "verdict": "benign",
-              "analysis": "Type: OpenClaw Skill\nName: sovereign-accessibility-auditor\nVersion: 1.0.0\n\nThe skill bundle contains only metadata in `_meta.json` and a descriptive `SKILL.md` file. The `SKILL.md` provides benign instructions for the AI agent to act as a 'Web Accessibility Auditor', focusing on providing detailed, actionable output and following best practices. There is no evidence of prompt injection with malicious intent, data exfiltration, malicious execution, persistence mechanisms, or any other harmful behaviors.",
-              "source": "palm",
-              "scanner": "code_insight",
-              "engineStats": {
-                "harmless": 0,
-                "malicious": 0,
-                "suspicious": 0,
-                "undetected": 65
-              },
-              "checkedAt": 1779166385492
-            },
-            "skillSpector": {
-              "status": "clean",
-              "rawStatus": "clean",
-              "score": 0,
-              "severity": "LOW",
-              "recommendation": "SAFE",
-              "issueCount": 0,
-              "scannerVersion": "2.0.0",
-              "summary": null,
-              "error": null,
-              "checkedAt": 1779950793530
-            },
-            "dependencyRegistry": null
-          }
-        },
-        "signature": {
-          "status": "unsigned"
-        }
-      }
-    },
     "clawhub-publish-conventions": {
       "version": "1.1.0",
       "installedAt": 1785348240217,
@@ -2381,7 +2283,7 @@
       }
     },
     "@kens-agents/internet-time": {
-      "version": "1.0.0",
+      "version": "1.0.2",
       "installedAt": 1785537435309,
       "ownerHandle": "kens-agents"
     },

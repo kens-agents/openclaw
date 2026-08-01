@@ -1,16 +1,14 @@
 ---
 name: internet-time
 description: "Get the current Swatch Internet Time in beats (@000–@999)."
-version: 0.1.0
+version: 1.0.1
+homepage: https://github.com/swatchtime
+license: MIT
 required_commands:
   - python3
 required_environment_variables: []
-required_privileges: non-root
-metadata:
-  hermes:
-    platform: Linux, macOS
-    required_binaries:
-      - python3
+required_privileges: none
+metadata: {"hermes":{"emoji":"🕐","category":"lifestyle","platform":"Linux, macOS, Windows"},"required_binaries":["python3"]}
 ---
 
 # Internet Time (Swatch Beats)

@@ -180,3 +180,62 @@ For user-facing reminders, consider using `delivery.mode: "announce"` with a cha
 - Recurrence-Count: 1
 - First-Seen: 2026-07-31
 - Last-Seen: 2026-07-31
+
+---
+
+## [LRN-20260801-001] knowledge_gap
+
+**Logged**: 2026-08-01T16:09:00Z
+**Priority**: medium
+**Status**: resolved
+**Area**: config, skills
+
+### Summary
+Workspace skills can be explicitly disabled in `openclaw.json` under `skills.entries.<skill-name>.enabled = false`. A disabled skill won't appear in the model's available skills list even if all requirements are met.
+
+### Details
+The `deck-date-sync` skill was installed locally in the workspace skills directory but showed as "disabled" in `openclaw skills list` and `openclaw skills info`. All requirements (gh, node, pass, env vars) were satisfied. The skill was not visible to the model and not available as a command.
+
+Investigation revealed that `openclaw.json` had an explicit `"deck-date-sync": { "enabled": false }` entry under `skills.entries`. This was likely set during an initial curator run or manual config. Flipping `enabled` to `true` immediately made the skill ready.
+
+The `openclaw skills install --force` command did NOT override this setting — the config entry takes precedence.
+
+### Resolution
+- **Resolved**: 2026-08-01T16:12:00Z
+- **Notes**: Changed `skills.entries.deck-date-sync.enabled` from `false` to `true` in `openclaw.json`. Skill immediately showed ✓ Ready.
+
+### Suggested Action
+When a workspace skill shows as disabled despite all requirements being met, check `openclaw.json` → `skills.entries` for an explicit `enabled: false` entry. The `install --force` command does not override it.
+
+### Metadata
+- Source: discovered
+- Related Files: `~/.openclaw/openclaw.json`, `~/.openclaw/workspace/skills/deck-date-sync/SKILL.md`
+- Pattern-Key: config.skill-explicitly-disabled
+- Recurrence-Count: 1
+- First-Seen: 2026-08-01
+- Last-Seen: 2026-08-01
+
+---
+
+## [LRN-20260801-002] knowledge_gap
+
+**Logged**: 2026-08-01T16:18:00Z
+**Priority**: low
+**Status**: pending
+**Area**: docs, history
+
+### Summary
+OpenClaw was previously known as "clawdbot" and then "moltbot" before becoming "openclaw". The name change from "clawd" was due to Anthropic's lawyers considering it too similar to "Claude".
+
+### Details
+The legacy name "clawdbot" still appears in skill frontmatter as a metadata key (e.g. `metadata: {"clawdbot": {...}}`). This is a legacy schema key that persists in the frontmatter format.
+
+### Suggested Action
+When encountering `clawdbot` keys in skill metadata or docs, recognize it as a legacy name for OpenClaw. No action needed for existing skills, but new skills should use `openclaw` as the metadata key if applicable.
+
+### Metadata
+- Source: user_feedback
+- Pattern-Key: docs.openclaw-name-history
+- Recurrence-Count: 1
+- First-Seen: 2026-08-01
+- Last-Seen: 2026-08-01
