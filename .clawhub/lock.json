@@ -2379,6 +2379,128 @@
           "status": "unsigned"
         }
       }
+    },
+    "@kens-agents/internet-time": {
+      "version": "1.0.0",
+      "installedAt": 1785537435309,
+      "ownerHandle": "kens-agents"
+    },
+    "internet-time": {
+      "version": "1.0.0",
+      "installedAt": 1785537458351,
+      "registry": "https://clawhub.ai",
+      "ownerHandle": "kens-agents",
+      "artifact": {
+        "kind": "archive",
+        "sha256": "d2d44926410ba64e3460fa64215828185ffb4be434fd44ff1b65a7424c25524c",
+        "integrity": "sha256-0tRJJkELpk40YPpkIVgoGF/7S+Q0/UT/G2WnQkwlUkw="
+      },
+      "skillFile": {
+        "path": "SKILL.md",
+        "sha256": "8751678b6d8d443dd8567f2ee73addecb18b5f6a4cfe724cf49d9a78cebd5b45"
+      },
+      "verification": {
+        "schema": "clawhub.skill.verify.v1",
+        "ok": true,
+        "decision": "pass",
+        "reasons": [],
+        "card": {
+          "available": true,
+          "path": "skill-card.md",
+          "url": "https://wry-manatee-359.convex.site/api/v1/skills/internet-time/card?ownerHandle=kens-agents&version=1.0.0",
+          "sha256": "548755eb78216010cdd8ca229ca70d1eb5848ef4931c3ddf4b90c1160c337d8e",
+          "size": 2003,
+          "contentType": "text/markdown; charset=utf-8"
+        },
+        "artifact": {
+          "sourceFingerprint": "703e6978c1e1cd5e4e7b6a0f28f421a38ceec143c0818d6be3dc1076b79e51b1",
+          "bundleFingerprints": [
+            "466bf5b620e1dd30098375f73801f1829fa9882bdf0844c8dfd9091bdd73d300",
+            "1b97afc957ec95df9eb49e4acfbcc028ba43c84ab234b5a8ceb1d60514fbdcd2"
+          ],
+          "files": [
+            {
+              "path": "README.md",
+              "size": 1127,
+              "sha256": "44e5179487c48ed16f281dcad9bce90c09de1e02293a8e02f41e63bd86d1f904",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "SKILL.md",
+              "size": 4242,
+              "sha256": "8751678b6d8d443dd8567f2ee73addecb18b5f6a4cfe724cf49d9a78cebd5b45",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "reference.json",
+              "size": 763,
+              "sha256": "41bd038d8272002b1dccba04509ad9dabc1bfb17b0df53e4b1fb9b4d7a71dc16",
+              "contentType": "application/json"
+            },
+            {
+              "path": "scripts/get_swatch_time.py",
+              "size": 1359,
+              "sha256": "91144a7667f2b01be297ea5811269aa7e9599d3560998ae992e3db367de5f63f",
+              "contentType": "text/plain"
+            }
+          ]
+        },
+        "provenance": {
+          "source": "unavailable",
+          "reason": "No server-resolved GitHub import provenance is stored for this version."
+        },
+        "security": {
+          "status": "clean",
+          "passed": true,
+          "rawStatus": "clean",
+          "verdict": "benign",
+          "confidence": "high",
+          "summary": "This skill is a narrow time-conversion utility that runs a local Python script and does not request sensitive access.",
+          "model": null,
+          "checkedAt": 1785536305817,
+          "signals": {
+            "staticScan": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "reasonCodes": [],
+              "summary": "No suspicious patterns detected.",
+              "engineVersion": "v2.4.26",
+              "checkedAt": 1785532150163
+            },
+            "virusTotal": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "verdict": null,
+              "analysis": null,
+              "source": "engines",
+              "scanner": null,
+              "engineStats": {
+                "harmless": 0,
+                "malicious": 0,
+                "suspicious": 0,
+                "undetected": 65
+              },
+              "checkedAt": 1785536206966
+            },
+            "skillSpector": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "score": 0,
+              "severity": "LOW",
+              "recommendation": "SAFE",
+              "issueCount": 0,
+              "scannerVersion": "2.3.5",
+              "summary": null,
+              "error": null,
+              "checkedAt": 1785536305817
+            },
+            "dependencyRegistry": null
+          }
+        },
+        "signature": {
+          "status": "unsigned"
+        }
+      }
     }
   }
 }

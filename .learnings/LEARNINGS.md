@@ -98,3 +98,85 @@ Route::get('/{any?}', function () {
 - Recurrence-Count: 1
 - First-Seen: 2026-07-31
 - Last-Seen: 2026-07-31
+
+## [LRN-20260731-002] best_practice
+
+- **Logged**: 2026-07-31
+- **Priority**: medium
+- **Status**: active
+- **Area**: clawhub, skills, publishing
+
+### Summary
+
+When publishing a skill to ClawHub, include `--topics` with relevant keywords. Topics determine how the skill is categorized on the publisher profile page and appear as hashtags on the skill card. Without topics, the skill shows as "Uncategorized."
+
+### Details
+
+Published `internet-time@1.0.0` with `--categories lifestyle` but no `--topics`. The skill appeared as "Uncategorized" on the publisher profile page at clawhub.ai. The `--categories` flag did not affect categorization. The actual categorization on the profile page comes from the `--topics` field — these appear as hashtags on the skill card and group the skill into categories on the publisher page.
+
+Verified by inspecting `@kens-agents/bootstrap-docs-v5-3-8` which has `topics: ["bootstrap", "css", "framework", "reference", "documentation"]` and was properly categorized under "bootstrap" on the profile page.
+
+### Suggested Action
+
+Always include `--topics "keyword1,keyword2,..."` (up to 5) when publishing to ClawHub. Choose topics that are distinctive and searchable for the skill's domain.
+
+- Pattern-Key: clawhub.publish-topics-required
+- Recurrence-Count: 1
+- First-Seen: 2026-07-31
+- Last-Seen: 2026-07-31
+
+## [LRN-20260731-003] best_practice
+
+- **Logged**: 2026-07-31
+- **Priority**: medium
+- **Status**: active
+- **Area**: clawhub, skills, publishing
+
+### Summary
+
+ClawHub skill frontmatter should include `homepage`, `license`, `hermes.category`, `hermes.emoji`, and `required_binaries` in the metadata block. Missing fields cause the skill to appear incomplete or uncategorized on ClawHub.
+
+### Details
+
+Published `internet-time@1.0.0` with minimal frontmatter (missing `homepage`, `license`, `hermes.category`, `hermes.emoji`). Comparing with the doc skills that had all these fields, the internet-time skill appeared less polished. The `--categories` CLI flag did not affect the profile page categorization; the `hermes.category` field in frontmatter and the `--topics` CLI flag are what drive grouping on the publisher profile.
+
+Also, the ClawHub scanner reads `required_binaries` from inside the `metadata` block, not `required_commands` at the top level. Always declare both.
+
+### Suggested Action
+
+Complete frontmatter checklist for ClawHub publishing:
+- `homepage` — project or source URL (not an official vendor URL if unofficial)
+- `license` — MIT or appropriate license
+- `metadata.hermes.category` — e.g. "lifestyle", "knowledge"
+- `metadata.hermes.emoji` — visual identifier
+- `metadata.required_binaries` — for the scanner (in addition to top-level `required_commands`)
+- `--topics` flag on publish — for categorization on the profile page
+
+- Pattern-Key: clawhub.frontmatter-complete
+- Recurrence-Count: 1
+- First-Seen: 2026-07-31
+- Last-Seen: 2026-07-31
+
+## [LRN-20260731-004] gotcha
+
+- **Logged**: 2026-07-31
+- **Priority**: low
+- **Status**: active
+- **Area**: cron, reminders
+
+### Summary
+
+Cron systemEvent reminders sent to the main session may not surface to the user if they're chatting from a different session context (e.g. Telegram direct vs webchat). The reminder fired correctly but Ken didn't see it.
+
+### Details
+
+Set a one-shot cron reminder at 6:10pm to check ClawHub moderation status. The reminder fired as a systemEvent to the main session, but Ken was in a different session and didn't see it. He had to ask about it 20 minutes later.
+
+### Suggested Action
+
+For user-facing reminders, consider using `delivery.mode: "announce"` with a channel target so the reminder reaches the user's active chat surface. For background maintenance tasks, `"none"` is still appropriate.
+
+- Pattern-Key: cron.reminder-delivery-visibility
+- Recurrence-Count: 1
+- First-Seen: 2026-07-31
+- Last-Seen: 2026-07-31

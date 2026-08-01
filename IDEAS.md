@@ -108,17 +108,39 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **Why:** We built our own capture → scan → promote → archive pipeline. Other skills may have good patterns we haven't considered (e.g. context compression, tiered storage, validation). Worth learning from before iterating further.
 - **Status:** suggested by Ken (2026-07-30). Not started. Revisit when ready to iterate on memory management.
 
-## [IDEA-016] Re-evaluate name and keywords for internet-time skill
+## [IDEA-016] Re-evaluate name and keywords for internet-time skill — RESOLVED
 
 - **What:** The current name "internet-time" is descriptive but may not be easily discoverable on ClawHub. Consider alternative names (e.g. "swatch-beats", "beat-time") and add more keywords/tags to improve searchability (e.g. "swatch", "beats", "clock", "time-zone-free", "global-time").
 - **Why:** ClawHub search is vector-based — better keywords and a more specific name could help users find it. "Internet time" is generic; "swatch beats" is more distinctive.
-- **Status:** suggested by Ken (2026-07-31). Not urgent — revisit after the skill is live and we see how it performs in search.
+- **Resolution:** Added `--topics "swatch,beats,time,clock,internet-time"` on publish (v1.0.2). The skill now categorizes under "swatch" on the publisher profile page. Name stays as "internet-time" for now — it's clear and the topics handle discoverability.
+- **Status:** resolved (2026-07-31).
 
----
+## [IDEA-017] Add skill-card.md to internet-time skill
 
-*(Add new ideas above this line. Keep entries short — what / why / status.)*
+- **What:** The doc skills (bootstrap-docs, preact-docs) include a `skill-card.md` file with a structured description, methodology, and output format. The internet-time skill doesn't have one. Add it for consistency and completeness.
+- **Why:** ClawHub may use skill-card.md for display/metadata. The doc skills have it, internet-time should too.
+- **Status:** suggested (2026-07-31). Add on next version bump.
 
 ## [IDEA-011] Ensure forecast emoji is consistent across all days
 - **What:** The 10-day forecast sometimes omits emoji for certain days because the upstream source does not provide one. Add a client-side mapping in the skill/fetch to assign a sensible default emoji for missing conditions so every day shows an icon.
 - **Why:** Improves readability and visual consistency of the forecast output.
 - **Status:** suggested by Ken (2026-07-30). Not yet implemented.
+
+## [IDEA-018] Manual IDEAS archive for pruning completed items
+
+- **What:** Create `memory/archives/IDEAS-archive-YYYY-MM-DD.md` for offloading resolved/deprecated ideas from `IDEAS.md`. No automation needed — just a manual copy when the list gets long. Move completed items to the archive file and remove them from the active file.
+- **Why:** IDEAS.md will grow over time. Resolved items clutter the active file and slow down lookups. Archiving keeps the active list focused on open ideas while preserving history.
+- **Status:** suggested (2026-07-31). Do when IDEAS.md gets unwieldy.
+
+## [IDEA-019] Voice capability for OpenClaw (STT/TTS)
+
+- **What:** Add speech-to-text and text-to-speech to OpenClaw so Ken can talk to Bert and hear responses back. Target platforms: Telegram and Android node. This would require both STT (Ken speaks → text) and TTS (Bert's text → spoken response).
+- **Research needed:**
+  - Token usage implications for STT/TTS cloud APIs
+  - Cloud vs local capabilities (e.g. npm libraries for TTS, Whisper for STT)
+  - Gateway integration — how would voice input/output flow through OpenClaw?
+  - Telegram bot API voice message support
+  - Android node — has microphone and speakers, could be the primary interface
+  - This machine has no speakers or microphone — local testing would need the Android device
+- **Why:** Hands-free interaction with the agent. More natural on mobile, especially when driving or walking.
+- **Status:** suggested by Ken (2026-07-31). Future project — needs research before any action.
