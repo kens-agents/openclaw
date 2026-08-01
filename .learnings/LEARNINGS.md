@@ -217,6 +217,41 @@ When a workspace skill shows as disabled despite all requirements being met, che
 
 ---
 
+## [LRN-20260801-003] best_practice
+
+**Logged**: 2026-08-01T15:31:00Z
+**Priority**: high
+**Status**: active
+**Area**: cron, automations, reminders
+
+### Summary
+
+One-shot (`at`) cron jobs created through the agent may not survive gateway restarts, and the `cron.add` tool response alone is not reliable evidence that a job was persisted. For time-sensitive reminders, prefer creating a permanent recurring cron job and removing it after it fires, rather than relying on a one-shot job.
+
+### Details
+
+Agent reported creating two one-shot cron reminders for `@800` Swatch beats. The job IDs were later not found in `cron.list` and `cron.get` returned "job not found". Gateway logs showed no record of the jobs being created or executed. The user restarted the gateway multiple times before the scheduled fire time. OpenClaw docs state automations persist in SQLite and survive restarts, but the observed behavior suggests one-shot jobs created by the agent may be transient or may fail to persist silently.
+
+### Suggested Action
+
+For important reminders or scheduled actions:
+1. Create a **permanent** recurring cron job (not one-shot `at`) with an appropriate schedule.
+2. Verify persistence with `cron.list` and `cron.get <jobId>` immediately after creation.
+3. Remove the job with `cron.remove <jobId>` only after it has fired and the action is complete.
+
+For one-time events where the above is overkill, consider an external calendar/ICS event or a manual check instead of a one-shot automation.
+
+### Metadata
+
+- Source: discovered
+- Related Files: `~/.openclaw/openclaw.json`
+- Pattern-Key: cron.permanent-cron-for-important-reminders
+- Recurrence-Count: 1
+- First-Seen: 2026-08-01
+- Last-Seen: 2026-08-01
+
+---
+
 ## [LRN-20260801-002] knowledge_gap
 
 **Logged**: 2026-08-01T16:18:00Z

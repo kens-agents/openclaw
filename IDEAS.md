@@ -1,10 +1,3 @@
-## [IDEA-007] Publish the meta-tool as a "docs-to-skill" generator skill
-
-- **What:** Turn the framework-agnostic documentation-skill generator (`meta-tools/scripts/generate_reference.py`) into a publishable ClawHub skill. An agent could invoke it to convert open-source framework docs (Vue, Tailwind, Laravel, etc.) into agent-readable OpenClaw reference skills.
-- **Use case:** "Generate a documentation-reference skill for Vue 3.5" → the skill clones the source repo at a pinned tag, extracts docs into JSON, builds `SKILL.md` + `README.md` + `LICENSE.txt`, and emits a ClawHub-ready folder.
-- **Why:** Lowers the barrier for producing version-scoped, self-contained doc-reference skills. The generator already exists; it just needs to be packaged as a skill and made ClawHub-publishable.
-- **Status:** suggested by Ken (2026-07-29). Not built. Revisit after doc-skills repo stabilizes and we have time to dogfood the generator on another framework.
-
 # IDEAS.md — Forward-Looking Ideas & Plans
 
 Working notes for things we *might* build, improve, or investigate later.
@@ -12,6 +5,20 @@ Not a task list (use Nextcloud Deck for live project tracking). This is the
 "parking lot" for concepts that aren't actionable yet but are worth not forgetting.
 
 Format: `## [IDEA-<n>] Title` → what it is, why, status.
+
+### Status values
+
+| Status | Meaning | Title format |
+|--------|---------|-------------|
+| `suggested` | New idea, not yet explored | `## [IDEA-<n>] Title` |
+| `deferred` | Considered but postponed | `## [IDEA-<n>] Title` |
+| `planned` | Accepted, will be built | `## [IDEA-<n>] Title` |
+| `resolved` | Completed or no longer needed | `## [IDEA-<n>] Title — RESOLVED` |
+| `deprecated` | Superseded or no longer relevant | `## [IDEA-<n>] Title — DEPRECATED` |
+
+---
+
+## [IDEA-007] Publish the meta-tool as a "docs-to-skill" generator skill
 
 ---
 
@@ -131,6 +138,21 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **What:** Create `memory/archives/IDEAS-archive-YYYY-MM-DD.md` for offloading resolved/deprecated ideas from `IDEAS.md`. No automation needed — just a manual copy when the list gets long. Move completed items to the archive file and remove them from the active file.
 - **Why:** IDEAS.md will grow over time. Resolved items clutter the active file and slow down lookups. Archiving keeps the active list focused on open ideas while preserving history.
 - **Status:** suggested (2026-07-31). Do when IDEAS.md gets unwieldy.
+
+## [IDEA-020] Workspace Context Audit — RESOLVED
+
+- **What:** A reusable procedure (local skill, unpublished) for auditing workspace context files against official OpenClaw best practices. Ensures injected files stay lean and offloaded docs stay current.
+- **Procedure:**
+  1. Inventory the important workspace files (MEMORY.md, TOOLS.md, AGENTS.md, SOUL.md, USER.md, BOOT.md, HEARTBEAT.md, IDENTITY.md)
+  2. Read official OpenClaw docs for each file's purpose, budget, and best practices
+  3. Review existing offloaded docs in `workspace/docs/` for completeness and staleness
+  4. Review each system file for content that could be compressed or offloaded to `docs/`
+  5. Create or update offloaded documents as needed
+  6. Replace inlined content with links to offloaded docs
+  7. Review README.md (operations manual) for outdated info
+- **Why:** Workspace files are injected into every agent session. If they bloat, they waste token budget and may get truncated. The official docs have specific guidance (USER.md has a 4KB cap, directive format with observed dates; SOUL.md should be behavioral not encyclopedic; MEMORY.md should be curated not diary-style). A periodic audit keeps things tight.
+- **Ongoing concern:** Automated scripts (e.g. `promote_scan.py`, `promote_to_memory.py`) can grow MEMORY.md over time by promoting entries from daily notes and learnings. Without periodic pruning, the file will eventually exceed its bootstrap budget and get truncated. This skill should be run periodically (e.g. monthly or when MEMORY.md exceeds ~50% of budget) to keep it lean.
+- **Status:** resolved (2026-08-01). Built as local skill `workspace-context-audit`. Auto-discovered by OpenClaw, no config entry needed.
 
 ## [IDEA-019] Voice capability for OpenClaw (STT/TTS)
 

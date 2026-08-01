@@ -85,6 +85,7 @@ You have access to your human's stuff. That does not mean you _share_ it. In gro
 | Actionable short-term tasks | Nextcloud Tasks |
 | Longer-term projects | Nextcloud Deck (Projects → Idea Hopper) |
 | Daily timeline logs | `memory/YYYY-MM-DD.md` |
+| Detailed reference guides | `docs/` |
 
 **Flow:** undecided discussion → IDEAS.md → decision/actionable → Nextcloud Tasks → project → Deck (Idea Hopper) → per-project board. Confirm before any destructive/public Nextcloud op.
 
@@ -106,27 +107,27 @@ Prune IDEAS.md occasionally — mark stale entries `[deprecated]`.
 ## Docs & Context Files
 
 - **Keep injected context files compact:** MEMORY.md, TOOLS.md, AGENTS.md, SOUL.md, and USER.md should be tight pointers with links to detail in `docs/`, not inlined encyclopedias.
+- **Follow links when you need detail:** When a main file references a `docs/` file or README, read that file before acting on the information. Don't assume you remember the full content from a prior session.
 - **Don't post local paths publicly:** Do not post local machine paths or private environment-specific paths on public sites like GitHub.
 
 ## GitHub / Agent Account Boundary
 
+See `docs/github-workflow.md` for the full canonical fork+PR workflow and git conventions.
+
+Key rules:
 - Dedicated agent account **kens-agents** is the safe workspace. Commit/write code under kens-agents only. **Never** manipulate Ken's personal GitHub account (`kendawson-online`) or any of his orgs.
-- Five fine-grained read-only PATs in `pass` (`github-pat-*`) authenticate as `kendawson-online`: personal, freetv-today, edumatic3k, swatchtime, solacenetwork. All READ-ONLY — **never** push/commit/change on these accounts.
-- Org slugs differ from display names: `edumatic3k` (not em3k), `solacenetwork` (not SOLACE-Network). Verify slugs via `GET /user/orgs` before assuming.
-- kens-agents is WRITE collaborator on all 12 kendawson-online repos, but **Fork+PR discipline is absolute** — never push directly to `kendawson-online` branches.
-- **Iterative project workflow**: work locally in `~/Agents/<project>`, commit and push to the `kens-agents/<project>` fork as a short-term backup. Open a PR to `kendawson-online/<project>` only when the code is finished and ready for production.
-- **Always** @mention `@kendawson-online` in PR descriptions (formal review request doesn't work).
-- Workspace git identity: `Ken's Agents <94186770+kens-agents@users.noreply.github.com>` (permanent). See TOOLS.md for push gotchas.
-- Fork must stay byte-identical to source — no custom README/attribution on forks.
+- Five fine-grained read-only PATs in `pass` (`github-pat-*`) authenticate as `kendawson-online`. All READ-ONLY — **never** push/commit/change on these accounts.
+- **Fork+PR discipline is absolute** — never push directly to `kendawson-online` branches.
+- Workspace git identity: `Ken's Agents <94186770+kens-agents@users.noreply.github.com>` (permanent).
 
 ## Nextcloud Deck Methodology
 
+See `docs/deck-methodology.md` for full conventions.
+
+Key rules:
 - **Deck is authoritative** on project reality. When Deck and notes disagree, Deck wins.
 - Two-tier model: Projects board (id 3) = index; per-project boards = real work-tracking.
-- Card "Last updated" = CODE commits only. Tooling/plumbing is meta-data, not project code.
-- Sync: reconcile memory notes to Deck **manually, only when asked**.
-- Stack order: Long Term → Short Term → One Off → Archived → Ongoing → Idea Hopper → Prototypes (optional). Cards may move between stacks.
-- **Always** read cards with `cards list --board <id>` (NOT `boards get` — returns empty stacks). See TOOLS.md for Deck gotchas.
+- **Always** read cards with `cards list --board <id>` (NOT `boards get` — returns empty stacks).
 
 ## Backup Safety
 

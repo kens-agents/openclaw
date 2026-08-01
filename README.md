@@ -51,19 +51,8 @@ into `MEMORY.md`.
 ### Memory search
 
 Semantic search over memory is powered by a **local embedding model** — no
-external API key is needed. OpenClaw is configured with:
-
-```json
-{
-  "memorySearch": {
-    "provider": "local",
-    "local": {
-      "modelPath": "~/.node-llama-cpp/models/nomic-embed-text-v1.5.Q5_K_M.gguf"
-    },
-    "sources": ["memory", "sessions"]
-  }
-}
-```
+external API key needed. OpenClaw uses `nomic-embed-text-v1.5.Q5_K_M.gguf`
+via `node-llama-cpp`, configured in `openclaw.json` under `memorySearch`.
 
 - The gateway indexes `MEMORY.md`, daily notes, and session transcripts
   automatically.
@@ -81,6 +70,8 @@ external API key is needed. OpenClaw is configured with:
 - **How-tos and tool gotchas belong in `TOOLS.md`.** Environment-specific
   procedures and caveats live there.
 - **Link to `docs/` for detail.** Keep injected context files compact.
+- **Follow links when you need detail.** When a main file references a `docs/`
+  file, read that file before acting on the information.
 - **Supersede in place.** When a preference or rule changes, update the
   existing entry; don't append contradictory entries.
 - **Review and prune.** Use `weekly_promoter.sh` or heartbeats to archive stale
@@ -94,17 +85,18 @@ external API key is needed. OpenClaw is configured with:
 |------|-----------|
 | `AGENTS.md` | Workspace rules: how to behave, file-filing rules, red lines. |
 | `SOUL.md` | Agent persona + communication style (closing-phrase rules, mood-matching). |
-| `USER.md` | About Ken — working style ("thinks out loud"), contact, email setup. |
+| `USER.md` | About Ken — working style ("thinks out loud"), contact, email. Detail in `docs/email-setup.md`. |
 | `MEMORY.md` | **Durable standing rules** — the canonical "always/never" truths. |
-| `TOOLS.md` | Environment-specific how-tos + tool gotchas (shell, cron, Nextcloud, git). |
+| `TOOLS.md` | Environment-specific how-tos + tool gotchas. Detail in `docs/`. |
 | `IDEAS.md` | Forward-looking / theoretical ideas with **no solid plan yet**. |
 | `IDENTITY.md` | Agent name/vibe/avatar. |
-| `HEARTBEAT.md` | Heartbeat template (empty = no scheduled heartbeat calls). |
+| `BOOT.md` | Session startup checklist — read on every new session or cold start. |
+| `HEARTBEAT.md` | Heartbeat checklist (periodic agent turns in main session). |
 | `memory/` | Daily timeline logs (`YYYY-MM-DD.md`). Raw "what happened when." |
 | `.learnings/` | Self-improvement logs: `ERRORS.md`, `LEARNINGS.md`, `FEATURE_REQUESTS.md`. |
-| `skills/` | Installed skills: `clawddocs`, `github`, `github-agent-workflow`, `openclaw-nextcloud`, `self-improving-agent`, `skills-creator`, `10day-forecast`. |
-| `scripts/` | Utility scripts (weather, backup, memory scan, Hostinger tools). See §4. |
-| `docs/` | Workspace reference docs: `deck-methodology.md` (Deck conventions + format tool), `hostinger-api.md` (three-layer API + token separation), `format-tool.md` (shell-safe text formatting). |
+| `skills/` | Installed skills (see §5 below). |
+| `scripts/` | Utility scripts (weather, backup, memory scan, Hostinger tools). See §6. |
+| `docs/` | Workspace reference docs (see §4 below). |
 | `avatars/` | Agent avatar images. |
 
 **Filing rule (where does a note belong?):**
@@ -124,16 +116,106 @@ external API key is needed. OpenClaw is configured with:
 | **GitHub** (`kens-agents`) | `gh` CLI, authed as `kens-agents` (noreply git identity). | Agent brain backup repo `kens-agents/openclaw-workspace`; fork+PR code workflow to `kendawson-online/*`. |
 | **Nextcloud** (`nextcloud@kendawson.cloud`) | `skills/openclaw-nextcloud/` — token from `pass`. | Tasks (to-do tracking), Deck (project tracking), Files, Notes. |
 | **Hostinger** (domains/Mail) | Official MCP server `hostinger-api` (npm package) + CLI wrapper `scripts/hostinger/email-api/`. | Domain/website portfolio (MCP) + email operations (CLI wrapper). |
-| **Hostinger Mail API** | CLI wrapper at `scripts/hostinger/email-api/hostinger_mail.py`, authed with `hostinger-api-token-email`. | Agent's own mailbox `agents@kendawson.cloud` (no longer shared with Nextcloud). `bert@kendawson.cloud` forwards to this. |
+| **Hostinger Mail API** | CLI wrapper at `scripts/hostinger/email-api/hostinger_mail.py`, authed with `hostinger-api-token-email`. | Agent's own mailbox `agents@kendawson.cloud`. `bert@kendawson.cloud` forwards to this. |
 | **Telegram** | OpenClaw channel `telegram:8563113206`. | Cron alerts + direct chat. |
+| **WebChat** | OpenClaw built-in web chat. | Direct chat via Control UI. |
 
 Secrets (tokens, `openclaw.json`, `~/.password-store`) come from `pass` — never
 hardcoded, never committed. The workspace repo is the **versioned brain only**;
-secrets live off-GitHub.
+secrets live off-GitHub. See `docs/credentials.md` for the full entry table.
 
 ---
 
-## 4. Backup strategy (4 independent copies)
+## 4. Reference docs (`docs/`)
+
+| File | Purpose |
+|------|---------|
+| `closing-phrases.md` | Rotating sign-off phrases and mood-matching rules |
+| `credentials.md` | Full `pass` entry table, GPG unlock notes, shell gotchas |
+| `deck-methodology.md` | Nextcloud Deck conventions, two-tier model, format tool usage |
+| `dev-workspace.md` | Dev workspace setup (~/Agents/, port 1337, Apache2 vhost) |
+| `email-setup.md` | Mailbox routing, public/private alias rules, previous mailbox notes |
+| `format-tool.md` | Shell-safe multi-line text formatting for CLI |
+| `github-workflow.md` | Full canonical fork+PR workflow, git conventions, PAT details |
+| `hostinger-api.md` | Three-layer API architecture, token separation, MCP server details |
+| `laravel-boost.md` | Boost MCP tools, two-stack convention (pmserve vs pushupman), skills |
+
+---
+
+## 5. Installed skills (`skills/`)
+
+### Core skills
+
+| Skill | Purpose |
+|-------|---------|
+| `10day-forecast` | 10-day extended weather forecast (cache + fetch.py) |
+| `clawddocs` | OpenClaw documentation navigation and search |
+| `deck-date-sync` | Sync GitHub repo dates to Nextcloud Deck cards |
+| `github` | GitHub CLI operations (issues, PRs, CI) |
+| `github-agent-workflow` | Fork+PR workflow for agent→Ken code contributions |
+| `openclaw-nextcloud` | Nextcloud (Notes, Tasks, Calendar, Files, Deck) |
+| `self-improving-agent` | Learnings, errors, and feature request capture |
+| `skills-creator` | Skill creation guidance and review |
+| `workspace-context-audit` | Periodic audit of workspace files against best practices |
+
+### Design & UX skills
+
+| Skill | Purpose |
+|-------|---------|
+| `colors` | Accessible color palettes with contrast ratios |
+| `design` | Visual design rules (hierarchy, spacing, type, color, layout) |
+| `steve-krug-ux-audit` | UX audit using Steve Krug's methodology |
+| `svg` | SVG creation and optimization |
+| `typography` | Type scale, leading, tracking, optical sizes |
+| `ui` | UI design (clear, consistent, polished) |
+| `ux` | UX design and analysis |
+
+### Dev skills
+
+| Skill | Purpose |
+|-------|---------|
+| `docker-essentials` | Docker container management and debugging |
+| `mermaid-diagrams` | Software diagrams using Mermaid syntax |
+| `vite` | Vite configuration and optimization |
+| `vue` | Vue 3 app building, debugging, and review |
+
+### ClawHub publishing skills
+
+| Skill | Purpose |
+|-------|---------|
+| `clawhub-publish-conventions` | Publishing conventions for ClawHub |
+| `clawhub-publish-mother-skill` | Mother skill for ClawHub publishing |
+
+### @kens-agents (scoped installs)
+
+| Skill | Purpose |
+|-------|---------|
+| `@kens-agents/bootstrap-docs-v5-3-8` | Bootstrap 5.3.8 documentation reference |
+| `@kens-agents/internet-time` | Swatch Internet Time in beats (@000–@999) |
+| `@kens-agents/preact-docs-v10-29-7` | Preact v10.29.7 documentation reference |
+
+---
+
+## 6. Scripts (`scripts/`)
+
+See `scripts/README.md` for the full index. Key entries:
+
+| Path | Purpose |
+|------|---------|
+| `backup/usb/` | USB thumb-drive full backup (disaster recovery). Manual, `--dry-run` default. |
+| `backup/github/` | Hourly GitHub brain-repo sync. Cron at `:05`. |
+| `hostinger/` | Official MCP server + Agentic Mail CLI wrapper. |
+| `hostinger/email-api/` | Agentic Mail CLI — read/send/search/move/delete for agents@ mailbox. |
+| `memory/` | promote_scan cron (10/15/21 ET). |
+| `text-formatter/` | Shell-safe multi-line text for CLI. Installed system-wide as `format`. |
+| `ssh_hostinger.py` | Run a command on Hostinger shared server via pexpect SSH. |
+| `scp_hostinger.py` | SCP files to/from Hostinger shared server via pexpect. |
+
+Each subfolder has a README with usage details.
+
+---
+
+## 7. Backup strategy (4 independent copies)
 
 | Copy | Where | How | Trigger |
 |------|-------|-----|---------|
@@ -156,28 +238,13 @@ breaks, there's always a local + GitHub copy.
 
 ---
 
-## 5. Scripts (`scripts/`)
-
-See `scripts/README.md` for the index. Key entries:
-
-| Path | Purpose |
-|------|---------|
-| `backup/usb/` | USB thumb-drive full backup (disaster recovery). Manual, `--dry-run` default. |
-| `backup/github/` | Hourly GitHub brain-repo sync. Cron at `:05`. |
-| `hostinger/` | Official MCP server + Agentic Mail CLI wrapper. |
-| `memory/` | promote_scan cron (10/15/21 ET). |
-| `text-formatter/` | Shell-safe multi-line text for CLI. Installed system-wide as `format`. |
-
-Each subfolder has a README with usage details.
-
----
-
-## 6. Cron jobs
+## 8. Cron jobs
 
 | Name | Schedule (ET) | What it does | Alert on |
 |------|---------------|--------------|----------|
 | `hourly-github-backup` | `5 * * * *` | Pushes workspace to GitHub. | failure only |
 | `10-day-weather-cache` | `30 6 * * *` | Refreshes forecast cache. | never (silent) |
+| `10-day-weather-cache-evening` | `30 18 * * *` | Refreshes forecast cache. | never (silent) |
 | `memory-promote-scan` | `0 10,15,21 * * *` | Scans memory for promotion candidates. | candidates found |
 
 > **Cron gotcha (learned the hard way):** `trigger.script` is **code-evaluated**,
@@ -187,7 +254,7 @@ Each subfolder has a README with usage details.
 
 ---
 
-## 7. Agent→Ken code workflow (canonical)
+## 9. Agent→Ken code workflow (canonical)
 
 1. Source of truth: `kendawson-online/<project>`. `kens-agents/<project>` is a **fork**.
 2. Sync fork `main`, branch off it (`feat/…`, `test/…`).
@@ -200,9 +267,11 @@ Each subfolder has a README with usage details.
 **Browser self-inspection:** start a dev server on **port 1337** (loopback),
 check console, verify diff. Confirm before starting any listener.
 
+Full details in `docs/github-workflow.md`.
+
 ---
 
-## 8. Recovery
+## 10. Recovery
 
 **From GitHub (code/brain):** clone `kens-agents/openclaw-workspace` → place at
 `~/openclaw/workspace`.
@@ -216,14 +285,10 @@ Hostinger Mail API config + `pass` store + `startup-gpg.sh`. Full steps in
 
 ---
 
-## 9. Notes / conventions
+## 11. Notes / conventions
 
-- **Ideas vs. tasks:** brainstorm → `IDEAS.md` → decision → Nextcloud Tasks →
-  project-scale → Deck (Idea Hopper) → per-project board. Deck is authoritative
-  for project state.
-- **Memory promotion:** the `memory-promote-scan` cron surfaces candidates from
-  daily notes into IDEAS/MEMORY; Ken reviews at 10/15/21.
-- **Self-improvement hook:** active (`~/.openclaw/hooks/self-improvement/`) —
-  sweeps sessions for errors into `.learnings/ERRORS.md`.
-- **Regenerable / excluded from repo:** `weather/10-day-weather.json`,
-  `openclaw-workspace-state.json`, `.send_log.json`, `packages.txt` (via `.gitignore`).
+- **Session startup:** read `BOOT.md` on every new session or cold start before doing user work.
+- **Ideas vs. tasks:** brainstorm → `IDEAS.md` → decision → Nextcloud Tasks → project-scale → Deck (Idea Hopper) → per-project board. Deck is authoritative for project state.
+- **Memory promotion:** the `memory-promote-scan` cron surfaces candidates from daily notes into IDEAS/MEMORY; Ken reviews at 10/15/21.
+- **Self-improvement hook:** active (`~/.openclaw/hooks/self-improvement/`) — sweeps sessions for errors into `.learnings/ERRORS.md`.
+- **Regenerable / excluded from repo:** `weather/10-day-weather.json`, `openclaw-workspace-state.json`, `.send_log.json`, `packages.txt` (via `.gitignore`).
