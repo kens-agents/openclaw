@@ -217,29 +217,31 @@ When a workspace skill shows as disabled despite all requirements being met, che
 
 ---
 
-## [LRN-20260801-003] best_practice
+## [LRN-20260801-003] best_practice [superseded]
 
 **Logged**: 2026-08-01T15:31:00Z
+**Superseded**: 2026-08-01T16:35:00Z
 **Priority**: high
-**Status**: active
+**Status**: superseded
 **Area**: cron, automations, reminders
 
 ### Summary
 
-One-shot (`at`) cron jobs created through the agent may not survive gateway restarts, and the `cron.add` tool response alone is not reliable evidence that a job was persisted. For time-sensitive reminders, prefer creating a permanent recurring cron job and removing it after it fires, rather than relying on a one-shot job.
+Original summary (superseded): One-shot (`at`) cron jobs created through the agent may not survive gateway restarts, and the `cron.add` tool response alone is not reliable evidence that a job was persisted.
+
+Corrected summary: One-shot (`at`) cron jobs **do** persist across gateway restarts. The original confusion arose because a created cron job fired and was delivered to a different session (Telegram) than the one where the user was looking (main/webchat). The `cron.add` tool response can be trusted when the job is verified with `cron.list`/`cron.get`.
 
 ### Details
 
-Agent reported creating two one-shot cron reminders for `@800` Swatch beats. The job IDs were later not found in `cron.list` and `cron.get` returned "job not found". Gateway logs showed no record of the jobs being created or executed. The user restarted the gateway multiple times before the scheduled fire time. OpenClaw docs state automations persist in SQLite and survive restarts, but the observed behavior suggests one-shot jobs created by the agent may be transient or may fail to persist silently.
+Agent reported creating two one-shot cron reminders for `@800` Swatch beats. The job IDs were later not found in `cron.list` and `cron.get` returned "job not found". This suggested the jobs were never persisted. Subsequent investigation showed that one of the jobs (`436ff33b-81c1-4636-a17e-cc0d1a195756`) **did** fire successfully and was delivered to Telegram. A later one-shot @900 cron job was created, survived a gateway restart, and was still present in the scheduler until it was manually removed. The real failure mode is **delivery visibility**, not persistence.
 
 ### Suggested Action
 
 For important reminders or scheduled actions:
-1. Create a **permanent** recurring cron job (not one-shot `at`) with an appropriate schedule.
-2. Verify persistence with `cron.list` and `cron.get <jobId>` immediately after creation.
-3. Remove the job with `cron.remove <jobId>` only after it has fired and the action is complete.
-
-For one-time events where the above is overkill, consider an external calendar/ICS event or a manual check instead of a one-shot automation.
+1. Verify persistence with `cron.list` and `cron.get <jobId>` immediately after creation.
+2. For user-facing reminders, use `delivery.mode: "announce"` with an explicit channel target (e.g. Telegram) so the user actually sees it.
+3. Avoid relying on `sessionTarget: "main"` + `systemEvent` for reminders — the event may surface in a different session than the user's active chat.
+4. Clean up the job with `cron.remove <jobId>` only after confirming it has fired or is no longer needed.
 
 ### Metadata
 
@@ -249,6 +251,7 @@ For one-time events where the above is overkill, consider an external calendar/I
 - Recurrence-Count: 1
 - First-Seen: 2026-08-01
 - Last-Seen: 2026-08-01
+- Superseded-By: LRN-20260731-004 and updated understanding in ERR-20260801-001
 
 ---
 

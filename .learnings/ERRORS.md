@@ -3,12 +3,13 @@
 ## [ERR-20260801-001] Cron jobs reported as scheduled but not persisted
 
 **Logged**: 2026-08-01T15:23:00Z
+**Resolved**: 2026-08-01T16:35:00Z
 **Priority**: high
-**Status**: pending
+**Status**: resolved
 **Area**: cron, automations, gateway, scheduling
 
 ### Summary
-Agent reported that two one-time cron reminders (for `@800` Swatch beats) were successfully created with job IDs `29712260-fabe-490f-83e7-ce0cda8c05e8` and `436ff33b-81c1-4636-a17e-cc0d1a195756`. The `cron.add` tool responses appeared successful at the time, but the job IDs were later not found by `cron.get` and did not appear in `cron.list`. Gateway logs show no record of the jobs being created, scheduled, or executed.
+Agent reported that two one-time cron reminders (for `@800` Swatch beats) were successfully created with job IDs `29712260-fabe-490f-83e7-ce0cda8c05e8` and `436ff33b-81c1-4636-a17e-cc0d1a195756`. At first, the job IDs were not found by `cron.get` and did not appear in `cron.list`, suggesting the jobs had never been persisted. Later investigation revealed that at least one of the jobs (`436ff33b...`) **did** fire and was delivered to Telegram at the scheduled time. The other job (`29712260...`) could not be verified. The root cause of the apparent disappearance was **delivery visibility**, not persistence: the `systemEvent` fired into a different session (Telegram) than the one where the user was looking (main/webchat).
 
 ### Error
 ```
@@ -17,26 +18,23 @@ cron job not found: 436ff33b-81c1-4636-a17e-cc0d1a195756
 ```
 
 ### Context
-- The jobs were intended to fire at `@800` Swatch beats (14:12:00 EST / 18:12:00 UTC).
-- User restarted the gateway multiple times after the jobs were supposedly created.
-- OpenClaw docs state that automations persist in a shared SQLite database and survive gateway restarts.
-- Other cron jobs (GitHub backup, weather cache, memory promote scan) remained intact across restarts.
-- The gateway was restarted before the scheduled fire time, so the jobs should still have existed.
+- The jobs were intended to fire at `@800` Swatch beats (18:12:00 UTC).
+- One job (`436ff33b...`) was later confirmed to have fired successfully at 2026-08-01 18:12 UTC, delivered to Telegram.
+- The other job (`29712260...`) could not be located after the fact.
+- A follow-up one-shot @900 cron job was successfully created, survived a gateway restart, and was still in the scheduler until it was manually removed prematurely.
 
-### Possible Causes
-1. The `cron.add` tool returned a success response but the gateway did not actually persist the jobs.
-2. The agent hallucinated or misreported the job creation.
-3. The jobs were created in a transient state store that was lost on restart.
-4. The jobs were created with invalid parameters but the error was swallowed.
+### Resolution
+- Confirmed that one-shot `at` cron jobs DO persist across gateway restarts.
+- Confirmed that `cron.add` can create valid, persistent jobs.
+- The real issue is delivery visibility: `sessionTarget: "main"` + `systemEvent` may surface in a different active session (e.g. Telegram vs. webchat) than expected.
 
 ### Suggested Fix / Prevention
 - After creating any cron/automation job, immediately verify it with `cron.list` and `cron.get <jobId>`.
-- Do not rely on a single success response from `cron.add`; always confirm persistence.
-- Check gateway logs for the actual `cron.add` call when jobs seem to disappear.
-- For one-time reminders, consider using a recurring cron with a tight trigger condition as a backup, or use an external calendar/ICS event instead of a one-shot automation.
+- For user-facing reminders, use `delivery.mode: "announce"` with an explicit channel target instead of relying on `sessionTarget: "main"` + `systemEvent`.
+- If a cron seems to disappear, check alternate sessions (e.g. Telegram, webchat) and session history before assuming it was never persisted.
 
 ### Metadata
-- Reproducible: unknown
+- Reproducible: no
 - Related Files: `~/.openclaw/openclaw.json`
 - Pattern-Key: cron.job-reported-but-not-persisted
 - Recurrence-Count: 1
