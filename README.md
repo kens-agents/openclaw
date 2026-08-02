@@ -291,4 +291,5 @@ Hostinger Mail API config + `pass` store + `startup-gpg.sh`. Full steps in
 - **Ideas vs. tasks:** brainstorm → `IDEAS.md` → decision → Nextcloud Tasks → project-scale → Deck (Idea Hopper) → per-project board. Deck is authoritative for project state.
 - **Memory promotion:** the `memory-promote-scan` cron surfaces candidates from daily notes into IDEAS/MEMORY; Ken reviews at 10/15/21.
 - **Self-improvement hook:** active (`~/.openclaw/hooks/self-improvement/`) — sweeps sessions for errors into `.learnings/ERRORS.md`.
+- **Paid external API tools blocked:** `tools.deny: ["music_generate", "image_generate", "video_generate"]` in `openclaw.json` + Tool Use Rules in `AGENTS.md` prevent models from hallucinating paid API calls (enforced at policy layer + prompt guidance).
 - **Regenerable / excluded from repo:** `weather/10-day-weather.json`, `openclaw-workspace-state.json`, `.send_log.json`, `packages.txt` (via `.gitignore`).

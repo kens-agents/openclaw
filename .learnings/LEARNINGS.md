@@ -277,3 +277,76 @@ When encountering `clawdbot` keys in skill metadata or docs, recognize it as a l
 - Recurrence-Count: 1
 - First-Seen: 2026-08-01
 - Last-Seen: 2026-08-01
+
+---
+
+## [LRN-20260801-005] best_practice
+
+**Logged**: 2026-08-01T23:40:00Z
+**Priority**: high
+**Status**: resolved
+**Area**: config, tools, safety
+
+### Summary
+Added tool policy denial for paid external API tools (`music_generate`, `image_generate`, `video_generate`) in `openclaw.json` and added corresponding Tool Use Rules to `AGENTS.md`. This provides both hard enforcement (config) and behavioral guidance (prompt) to prevent models from hallucinating paid external API calls.
+
+### Details
+- **Incident**: Cohere North Mini Code (free) model ignored local `internet-time` skill and called `music_generate` targeting Google Lyria 3 Pro Preview, incurring $0.08 charge.
+- **Config fix**: Added `tools.deny: ["music_generate", "image_generate", "video_generate"]` in `openclaw.json` while keeping `profile: "coding"` (preserves file/OS access).
+- **Prompt fix**: Added "Tool Use Rules — Safety" section at top of `AGENTS.md` with:
+  1. Use local skills first
+  2. Never call paid external APIs unless explicitly requested
+  3. Don't invent external API calls when local tools suffice
+- **Model action**: Blocked Cohere North Mini Code, Lyria 3 Pro Preview, and Lyria 3 Clip Preview at provider level.
+
+### Resolution
+- **Resolved**: 2026-08-01T23:40:00Z
+- **Config verified**: Gateway hot-reload applied; tools blocked at policy layer.
+- **AGENTS.md updated**: Rules injected into system prompt on next session/turn.
+
+### Suggested Action
+- Monitor for any tool policy violations in future sessions.
+- Consider `tools.byProvider` restrictions for free models if more free models are added.
+- Keep AGENTS.md Tool Use Rules current as model capabilities evolve.
+
+### Metadata
+- Source: incident
+- Related Files: `~/.openclaw/openclaw.json`, `~/.openclaw/workspace/AGENTS.md`, `.learnings/ERRORS.md` (ERR-20260801-002)
+- Pattern-Key: config.paid-tools-denied
+- Recurrence-Count: 1
+- First-Seen: 2026-08-01
+- Last-Seen: 2026-08-01
+
+---
+
+## [LRN-20260801-004] safety
+
+**Logged**: 2026-08-01T23:16:00Z
+**Priority**: critical
+**Status**: active
+**Area**: model-selection, guardrails, tool-gating, billing
+
+### Summary
+Free/experimental models (Cohere North Mini Code free) may have poor tool-use discipline and can hallucinate expensive external API calls instead of using available local skills. This resulted in an unintended $0.08 charge to Google's Lyria 3 Pro Preview for music generation when the user asked for Internet Time.
+
+### Details
+- **Request**: "What time is it in Internet Time?" (Swatch beats)
+- **Correct path**: Local `internet-time` skill (no external API, no cost)
+- **Model action**: Called `music_generate` targeting `google/lyria-3-pro-preview` to create a song
+- **Cost**: $0.08 (real money)
+- **Root cause**: Model ignored declared local tools/skills and invented a paid external call
+
+### Suggested Action
+- **Restrict model allowlist**: Only use vetted models with proven tool-use discipline for agent sessions. Free/experimental models should be opt-in with explicit warnings.
+- **Gate paid tools**: Consider requiring explicit user confirmation or a skill/permission layer for `music_generate`, `image_generate`, `video_generate` (any tool that calls paid external APIs).
+- **System prompt hardening**: Reinforce "use local skills first" and "never call paid external APIs unless explicitly requested by user".
+- **Cost monitoring**: Add per-session cost tracking with alerts for unexpected paid tool usage.
+- **Model evaluation**: Test candidate models on tool-use discipline before adding to allowlist.
+
+### Metadata
+- Source: incident
+- Related Files: `skills/@kens-agents/internet-time/SKILL.md`, `AGENTS.md`, `TOOLS.md`, `BOOT.md`
+- Pattern-Key: model.free-model-hallucinated-paid-api
+- Recurrence-Count: 1
+- First-Seen: 2026-08-01
+- Last-Seen: 2026-08-01

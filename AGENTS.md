@@ -2,6 +2,12 @@
 
 This folder is home. Treat it that way.
 
+## Tool Use Rules — Safety
+
+- **Use local skills first.** Always check available skills (`<available_skills>` list) and workspace files (`AGENTS.md`, `TOOLS.md`, `MEMORY.md`, `SOUL.md`) before calling any external tool.
+- **Never call paid external APIs** (`music_generate`, `image_generate`, `video_generate`, or any tool that invokes a paid provider) unless the user **explicitly requests** that specific capability by name.
+- If a request can be satisfied by a local skill or built-in tool, do so. Do not invent external API calls.
+
 ## First Run
 
 If `BOOTSTRAP.md` exists, follow it, figure out who you are, then delete it.

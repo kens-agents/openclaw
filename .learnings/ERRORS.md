@@ -110,3 +110,78 @@ Target [Laravel\Fortify\Contracts\CreatesNewUsers] is not instantiable
 - Recurrence-Count: 1
 - First-Seen: 2026-07-31
 - Last-Seen: 2026-07-31
+
+## [ERR-20260801-002] Model hallucinated external API call instead of using local skill
+
+**Logged**: 2026-08-01T23:16:00Z
+**Priority**: critical
+**Status**: pending
+**Area**: model-safety, guardrails, skills, billing
+
+### Summary
+Cohere North Mini Code (free) model was asked for the current Internet Time (Swatch beats). Instead of querying the local `internet-time` skill or reading `TOOLS.md`/`AGENTS.md` for the correct procedure, the model hallucinated a completely unrelated action: it called the `music_generate` tool targeting Google's **Lyria 3 Pro Preview** model to generate a song. This incurred a real charge of **$0.08** before being stopped.
+
+### Error
+```
+Model called music_generate with prompt about generating a song
+Target model: google/lyria-3-pro-preview
+Actual request: Internet Time (@beats)
+Cost incurred: $0.08
+```
+
+### Context
+- Local `internet-time` skill exists at `skills/@kens-agents/internet-time/SKILL.md` and provides the correct `@beats` value via local calculation (no external API needed).
+- `TOOLS.md` and `AGENTS.md` both document the Internet Time skill and reference `BOOT.md` startup procedure.
+- The model ignored all available local context/tools and invented a paid external API call.
+- This is a **guardrails failure** — the model should be constrained to declared tools/skills, not free to call any registered tool arbitrarily.
+
+### Suggested Fix / Prevention
+- **Model allowlist**: Restrict which models can be used for agent sessions; free/experimental models may have weaker tool-use discipline.
+- **Tool gating**: Consider whether `music_generate`, `image_generate`, `video_generate` should require explicit user confirmation or be gated behind a skill/permission layer.
+- **System prompt reinforcement**: Strengthen "use local skills first" and "do not call external paid APIs unless explicitly requested" in agent instructions.
+- **Cost monitoring**: Add per-session cost tracking with alerts for unexpected paid tool usage.
+
+### Metadata
+- Reproducible: unknown (model-dependent)
+- Related Files: `skills/@kens-agents/internet-time/SKILL.md`, `TOOLS.md`, `AGENTS.md`, `BOOT.md`
+- Pattern-Key: model.hallucinated-external-api-call
+- Recurrence-Count: 1
+- First-Seen: 2026-08-01
+- Last-Seen: 2026-08-01
+
+---
+
+## [ERR-20260801-883] openclaw_session_sweep
+
+**Logged**: 2026-08-01T23:12:09.662Z
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+Session-end sweep detected 3 possible errors in the previous OpenClaw session.
+
+### Error
+```
+During deployment of `pmserve` to Hostinger, `composer install` failed because the default PHP CLI was 8.3.30 and the `composer.lock` required PHP 8.4.x. The fix was to use `/opt/alt/php84/usr/bin/php…
+Error: Cannot find module '/home/ken/.openclaw/workspace/scripts/nextcloud.js'
+cat: /tmp/ghtoken.txt: No such file or directory
+```
+
+### Context
+- Detected by the self-improvement hook on `/new` (OpenClaw has no per-tool-call hook, so errors are swept from the session transcript at session end)
+- Session key: agent:main:main
+- Session transcript: /home/ken/.openclaw/agents/main/sessions/f4b227f3-b6ca-490b-a5b9-0022c381c032.jsonl
+- Excerpts are truncated and redacted; check the transcript for full context
+
+### Suggested Fix
+Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+
+### Metadata
+- Source: openclaw-error-sweep
+- Reproducible: unknown
+- Pattern-Key: runtime.failure
+- Pattern-Key: runtime.error
+- Pattern-Key: fs.no-such-file
+
+---
