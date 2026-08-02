@@ -7,12 +7,19 @@ flowchart LR
     end
 
     subgraph scan ["1. Scan"]
-        S1[promote_scan.py]
-        S2[weekly_promoter.sh]
+        S1[promote_scan.py<br/>keyword/regex based]
+        S2[weekly_promoter.sh<br/>orchestrator]
     end
 
-    subgraph promote ["2. Promote"]
-        P1[promote_to_memory.py<br/>--auto or interactive]
+    subgraph custom ["2. Custom Promote"]
+        P1[promote_to_memory.py<br/>--auto or interactive<br/>🔒 file lock + re-read]
+    end
+
+    subgraph dreaming ["Dreaming (background)"]
+        DL[Light Phase<br/>stage short-term]
+        DR[REM Phase<br/>reflect on themes]
+        DD[Deep Phase<br/>score & promote]
+        DD --> M
     end
 
     subgraph memory ["3. Curated Memory"]
@@ -21,6 +28,12 @@ flowchart LR
 
     subgraph archive ["4. Archive"]
         A[memory/archives/<br/>YYYY-MM-DD.md]
+    end
+
+    subgraph artifacts ["Dreaming Artifacts"]
+        DC[memory/.dreams/<br/>recall store + locks]
+        DDiary[DREAMS.md<br/>Dream Diary]
+        DP[memory/dreaming/<br/>phase reports]
     end
 
     D --> S1
@@ -33,5 +46,16 @@ flowchart LR
     P1 --> M
     AC --> A
 
+    D --> DL
+    DL --> DR
+    DR --> DD
+    DD -->|"passes gates"| M
+
+    DD --> DC
+    DD --> DDiary
+    DD --> DP
+
     style raw fill:#f9f,stroke:#333,stroke-width:2px
     style memory fill:#bbf,stroke:#333,stroke-width:2px
+    style dreaming fill:#ff9,stroke:#333,stroke-width:2px
+    style artifacts fill:#dfd,stroke:#333,stroke-width:1px

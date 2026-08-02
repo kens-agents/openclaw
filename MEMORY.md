@@ -9,6 +9,10 @@ Durable non-profile facts and standing decisions. Not a diary — concise rules 
 ## Memory Search
 - `memory_search` uses a local embedding model. No external API key needed. See `docs/memory/memory-search.md`.
 - Rebuild the index after a model/provider change: `openclaw memory status --index --agent main`.
+- Occasionally needs `openclaw memory index --force` to fully rebuild the index if it gets stale or corrupted.
+- **Full rebuild** (switching embedding model or quantization) takes a while; **refresh** (same model, just updating) is fast — seconds.
+- Use `openclaw memory status` to check the current state of the local memory search.
+- CLI search: `openclaw memory search "query"` — allows searching memory from the command line.
 
 ## Gateway Runtime — Never Restart
 - **Never** start, stop, or restart the OpenClaw gateway on your own. Only a human user should do this. The agent may edit config, but Ken validates and restarts. This is already in AGENTS.md Red Lines but bears repeating here as a standing rule.

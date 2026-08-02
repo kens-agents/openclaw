@@ -32,3 +32,5 @@
 {"actor": "openclaw-agent", "event": "backup_complete", "ts": "2026-07-31T20:24:57.648812+00:00", "drive": "USB STICK", "dest": "/media/ken/USB STICK/openclaw-backups/openclaw-backup-20260731-162443.tar.gz", "bytes": 7715374, "sources": 9}
 {"actor": "openclaw-agent", "event": "backup_start", "ts": "2026-08-01T19:46:17.770886+00:00", "manifest": "/home/ken/.openclaw/workspace/scripts/backup/usb/backup-manifest.json", "dry_run": false}
 {"actor": "openclaw-agent", "event": "backup_complete", "ts": "2026-08-01T19:46:28.456813+00:00", "drive": "USB STICK", "dest": "/media/ken/USB STICK/openclaw-backups/openclaw-backup-20260801-154617.tar.gz", "bytes": 8008594, "sources": 9}
+{"actor": "openclaw-agent", "event": "backup_start", "ts": "2026-08-02T17:25:36.573422+00:00", "manifest": "/home/ken/.openclaw/workspace/scripts/backup/usb/backup-manifest.json", "dry_run": false}
+{"actor": "openclaw-agent", "event": "backup_complete", "ts": "2026-08-02T17:25:47.112294+00:00", "drive": "USB STICK", "dest": "/media/ken/USB STICK/openclaw-backups/openclaw-backup-20260802-132536.tar.gz", "bytes": 8437625, "sources": 9}

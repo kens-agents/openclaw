@@ -33,7 +33,7 @@ stale.
 | Script | Purpose | Schedule |
 |--------|---------|----------|
 | `promote_scan.py` | Scan `memory/*.md` (last 7 days) for durable-fact candidates not yet in `MEMORY.md`. | Cron at 10:00, 15:00, 21:00 ET |
-| `promote_to_memory.py` | Promote pending `.learnings/` entries to `MEMORY.md`. | Manual / `weekly_promoter.sh` |
+| `promote_to_memory.py` | Promote pending `.learnings/` entries to `MEMORY.md`. Uses file locking and re-reads MEMORY.md before writing to avoid conflicts with dreaming. | Manual / `weekly_promoter.sh` |
 | `archive_cleanups.py` | Archive resolved/stale `.learnings/` entries older than `--days`. | Weekly via `weekly_promoter.sh` |
 | `weekly_promoter.sh` | Orchestrate archive → scan → promote workflow. | Weekly (manual or cron) |
 
@@ -47,6 +47,16 @@ worth promoting. `weekly_promoter.sh` runs the full weekly review.
 into `MEMORY.md`.
 4. **Archive** — `archive_cleanups.py` moves old, resolved, or promoted entries to
 `memory/archives/LEARNINGS-archive-YYYY-MM-DD.md` and similar.
+
+### Concurrency with Dreaming
+
+OpenClaw's built-in **dreaming** feature (`memory-core` plugin) also promotes daily notes to `MEMORY.md` via a background sweep (light → REM → deep phases). To prevent conflicts:
+
+- **`promote_to_memory.py` re-reads `MEMORY.md` right before writing** so it doesn't overwrite changes made by dreaming since the initial read.
+- **File locking** (`fcntl.flock` on `MEMORY.md.lock`) ensures only one process writes at a time.
+- Dreaming and the custom pipeline both target `MEMORY.md`, but the lock + re-read pattern makes them safe to run concurrently.
+
+See `scripts/memory/promote_to_memory.py` for the implementation.
 
 ### Memory search
 

@@ -16,6 +16,24 @@ If the index becomes incompatible after a model/provider change:
 openclaw memory status --index --agent main
 ```
 
+For a full rebuild from scratch (e.g., switching embedding models or
+quantization):
+
+```bash
+openclaw memory index --force
+```
+
+A refresh (same model, just updating) is fast — seconds. A full
+rebuild takes longer.
+
+### CLI Search
+
+```bash
+openclaw memory search "query"
+```
+
+Searches memory from the command line using the local embedding model.
+
 ## When to Use
 
 Use `memory_search` before answering questions about prior work, decisions, dates, people, preferences, or todos.

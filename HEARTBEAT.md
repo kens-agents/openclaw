@@ -18,6 +18,10 @@ tasks:
   interval: 12h
   prompt: "Check the modification time of skills/10day-forecast/10-day-weather.json. If it's more than 24 hours old, run: python3 /home/ken/.openclaw/workspace/skills/10day-forecast/fetch.py to refresh it. If the cache is fresh, no action needed."
 
+- name: dreaming-status-check
+  interval: 24h
+  prompt: "Run `openclaw memory status --deep` and check: (1) Is dreaming enabled in openclaw.json? (2) Are there any errors in the dreaming sweep? (3) Has the first sweep run yet (check for DREAMS.md and memory/.dreams/)? If everything looks clean, no action needed. If there are issues, surface them."
+
 # General heartbeat guidance
 
 - If a task above surfaces something important, alert Ken concisely.

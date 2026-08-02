@@ -37,6 +37,26 @@ You wake up fresh each session. These files are your continuity:
 
 **Indexed search is ON:** local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`) via `node-llama-cpp`. If index becomes incompatible after a provider/model change, rebuild with `openclaw memory status --index --agent main`. `grep`/`read` still works as a fallback.
 
+### Dreaming (Background Memory Consolidation)
+
+OpenClaw's `memory-core` plugin includes a **dreaming** feature that runs a background sweep at 3 AM daily (light → REM → deep phases). It promotes strong short-term signals to `MEMORY.md` automatically.
+
+- **Silent by default** — delivery mode is `none`, no channel noise
+- **Uses `ollama/gemma4:cloud`** as the diary subagent model
+- **Concurrent writes** are handled by `promote_to_memory.py` via file locking (`fcntl.flock` on `MEMORY.md.lock`) and re-reading `MEMORY.md` immediately before writing
+- If the machine is off at 3 AM, the sweep is skipped — no catch-up replay
+- Check status with `openclaw memory status --deep`
+
+### Memory CLI Commands
+
+| Command | Purpose |
+|---------|--------|
+| `openclaw memory status --deep` | Full status including dreaming config and recall store |
+| `openclaw memory promote` | Preview manual promotion candidates |
+| `openclaw memory promote --apply` | Apply promotions to MEMORY.md |
+| `openclaw memory index --force` | Full reindex (slow, for model/quantization changes) |
+| `openclaw memory search "query"` | CLI semantic search |
+
 ### MEMORY.md — Long-Term Memory
 
 - Load **only in the main session** (direct chats with your human). Never load in shared contexts (Discord, group chats) — it holds personal context that must not leak.

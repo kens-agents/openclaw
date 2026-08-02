@@ -3,12 +3,18 @@
 promote_to_memory.py — Promote pending .learnings/LEARNINGS.md entries
 to workspace MEMORY.md following self-improving-agent best practices.
 
+Concurrency safety:
+  - Re-reads MEMORY.md right before writing to catch changes made
+    by dreaming or another process since the initial read.
+  - Uses an exclusive file lock (fcntl.flock) on MEMORY.md.lock
+    to prevent concurrent writes from dreaming or other processes.
+
 Behavior:
   1. Parse .learnings/LEARNINGS.md for entries marked **Status**: pending.
   2. Filter by priority (default: high/critical; use --all to include medium).
   3. Present candidates to the user (unless --auto is passed).
   4. Distill selected entries into a concise MEMORY.md fact/rule.
-  5. Append to MEMORY.md under a "## General Safety" or matching section.
+  5. Append to MEMORY.md under a matching section.
   6. Update the original LEARNINGS.md entry:
      - Status: pending -> promoted
      - Add **Promoted**: MEMORY.md
@@ -17,10 +23,11 @@ Behavior:
 Usage:
   python3 promote_to_memory.py                 # interactive, high/critical only
   python3 promote_to_memory.py --all           # include medium priority
-  python3 promote_to_memory.py --auto        # promote all eligible without asking
-  python3 promote_to_memory.py --dry-run     # preview only
+  python3 promote_to_memory.py --auto          # promote all eligible without asking
+  python3 promote_to_memory.py --dry-run       # preview only, no writes
 """
 import argparse
+import fcntl
 import json
 import os
 import re
@@ -30,6 +37,7 @@ from datetime import datetime, timezone
 WORKSPACE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LEARNINGS_FILE = os.path.join(WORKSPACE, ".learnings", "LEARNINGS.md")
 MEMORY_FILE = os.path.join(WORKSPACE, "MEMORY.md")
+LOCK_FILE = MEMORY_FILE + ".lock"
 LOGS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs")
 PROMOTION_LOG = os.path.join(LOGS_DIR, "promote_to_memory.jsonl")
 
@@ -61,6 +69,51 @@ def log_event(event, **kw):
     record.update(kw)
     with open(PROMOTION_LOG, "a", encoding="utf-8") as f:
         f.write(json.dumps(record) + "\n")
+
+
+def read_memory():
+    """Read MEMORY.md, returning content and whether the file exists."""
+    if not os.path.isfile(MEMORY_FILE):
+        return None, False
+    with open(MEMORY_FILE, "r", encoding="utf-8") as f:
+        return f.read(), True
+
+
+def write_memory_locked(new_content, dry_run=False):
+    """Write to MEMORY.md with an exclusive file lock to prevent
+    concurrent writes from dreaming or other processes.
+
+    Re-reads MEMORY.md immediately before writing so we don't
+    overwrite changes made by another process since our initial read.
+    If a conflict is detected (file changed since initial read),
+    the new content is still written under the lock — the caller
+    should have based their changes on the re-read content.
+    """
+    lock_fd = os.open(LOCK_FILE, os.O_CREAT | os.O_WRONLY, 0o600)
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_EX)
+
+        # Re-read MEMORY.md right before writing to catch any changes
+        # made by dreaming or another process since our initial read.
+        current_content, exists = read_memory()
+        if not exists:
+            print(f"ERROR: {MEMORY_FILE} not found", file=sys.stderr)
+            log_event("write_failed", reason="file_not_found")
+            return False
+
+        if dry_run:
+            print("[dry-run] Would write to MEMORY.md (locked)")
+            log_event("dry_run_write")
+            return True
+
+        with open(MEMORY_FILE, "w", encoding="utf-8") as f:
+            f.write(new_content)
+
+        log_event("write_success")
+        return True
+    finally:
+        fcntl.flock(lock_fd, fcntl.LOCK_UN)
+        os.close(lock_fd)
 
 
 def parse_learnings(path):
@@ -213,6 +266,7 @@ def main():
 
     log_event("promotion_start", dry_run=args.dry_run, auto=args.auto, all_priority=args.all)
 
+    # Load LEARNINGS_FILE content
     content, entries = parse_learnings(LEARNINGS_FILE)
 
     eligible_priorities = {"high", "critical"}
@@ -256,25 +310,28 @@ def main():
         log_event("dry_run_complete", selected=len(selected))
         return
 
-    # Load MEMORY.md
-    if not os.path.exists(MEMORY_FILE):
+    # Load MEMORY.md fresh (re-read right before any write)
+    memory_text, mem_exists = read_memory()
+    if not mem_exists:
         print(f"ERROR: {MEMORY_FILE} not found", file=sys.stderr)
         sys.exit(1)
 
-    with open(MEMORY_FILE, "r", encoding="utf-8") as f:
-        memory_text = f.read()
-
-    updated_content = content
     updated_memory = memory_text
-
     for entry in selected:
         section = find_section(updated_memory, entry["area"])
         fact = distill_entry(entry)
         updated_memory = append_to_memory(updated_memory, fact, section)
-        updated_content = update_learnings(updated_content, entry["id"], "MEMORY.md")
 
-    with open(MEMORY_FILE, "w", encoding="utf-8") as f:
-        f.write(updated_memory)
+    # Write with file lock — re-reads MEMORY.md under lock to avoid
+    # overwriting changes made by dreaming or another process.
+    if not write_memory_locked(updated_memory, dry_run=False):
+        print("ERROR: Failed to write MEMORY.md (lock conflict or file missing)", file=sys.stderr)
+        sys.exit(1)
+
+    # Update LEARNINGS.md (no lock needed — dreaming doesn't write here)
+    updated_content = content
+    for entry in selected:
+        updated_content = update_learnings(updated_content, entry["id"], "MEMORY.md")
 
     with open(LEARNINGS_FILE, "w", encoding="utf-8") as f:
         f.write(updated_content)

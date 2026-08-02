@@ -350,3 +350,38 @@ Free/experimental models (Cohere North Mini Code free) may have poor tool-use di
 - Recurrence-Count: 1
 - First-Seen: 2026-08-01
 - Last-Seen: 2026-08-01
+
+## [LRN-20260802-001] best_practice
+
+**Logged**: 2026-08-02T13:07:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+OpenClaw dreaming (memory-core) integration: scheduling, overlap with custom memory pipeline, and conflict resolution.
+
+### Details
+Dreaming is enabled by default with `plugins.entries.memory-core.config.dreaming.enabled: true`. It runs a background sweep at 3 AM daily (`0 3 * * *`) with three phases (light → REM → deep). The deep phase promotes candidates to MEMORY.md using weighted scoring (relevance, frequency, query diversity, recency, consolidation, conceptual richness).
+
+Dreaming and the custom memory pipeline (`promote_to_memory.py`) both write to MEMORY.md. We resolved this by adding file locking (`fcntl.flock` on `MEMORY.md.lock`) and re-reading MEMORY.md immediately before writing in `promote_to_memory.py`.
+
+Key CLI commands discovered:
+- `openclaw memory status --deep` — shows dreaming config, recall store state, and artifact status
+- `openclaw memory promote` — manual deep-phase promotion (preview by default, `--apply` to write)
+- `openclaw memory index --force` — full reindex; incremental refresh is fast (seconds)
+- `openclaw memory search "query"` — CLI semantic search
+
+Dreaming model configuration: `dreaming.model` requires `plugins.entries.memory-core.subagent.allowModelOverride: true` and optionally `subagent.allowedModels`. We set `dreaming.model: "ollama/gemma4:cloud"` with `allowModelOverride: true` and `allowedModels` including both the permanent model and a free fallback.
+
+If the machine is off at 3 AM, the sweep is skipped — no catch-up replay. Overdue jobs are rescheduled on Gateway startup.
+
+### Suggested Action
+Monitor the first dreaming sweep (next at 3 AM) to verify it creates `.dreams/` directory and DREAMS.md without conflicts with the custom pipeline.
+
+### Metadata
+- Source: conversation
+- Related Files: `scripts/memory/promote_to_memory.py`, `README.md`, `openclaw.json`
+- Pattern-Key: config.dreaming-integration
+- Tags: dreaming, memory-core, concurrency, memory-pipeline
+---

@@ -15,7 +15,22 @@ Environment-specific how-tos, gotchas, and configuration. No speculation — onl
 
 - Uses local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`). No external API key needed.
 - If index breaks after model change, rebuild: `openclaw memory status --index --agent main`
-- Fallback: `grep`/`read` on files works when semantic search is unavailable.
+- Full rebuild from scratch (e.g., switching embedding models): `openclaw memory index --force` — takes a while
+- Refresh (same model, just updating) is fast — seconds
+- CLI search: `openclaw memory search "query"` — searches memory from the command line
+- Manual promotion: `openclaw memory promote` (preview) or `openclaw memory promote --apply` (write)
+- Status: `openclaw memory status --deep` — shows dreaming config, recall store, and artifact status
+
+### Dreaming Integration
+
+OpenClaw's built-in **dreaming** feature (`memory-core` plugin) runs a background sweep at 3 AM daily (light → REM → deep phases) to promote short-term memories to `MEMORY.md`. Key details:
+
+- **Delivery mode is `none`** — silent, no channel noise
+- **Uses `ollama/gemma4:cloud`** as the diary subagent model (configured in `openclaw.json`)
+- **Concurrent writes** are handled by `promote_to_memory.py` via file locking (`fcntl.flock` on `MEMORY.md.lock`) and re-reading `MEMORY.md` immediately before writing
+- If the machine is off at 3 AM, the sweep is skipped — no catch-up replay
+- Dreaming artifacts (`DREAMS.md`, `memory/.dreams/`) are created on first run
+- `dreaming.model` requires `plugins.entries.memory-core.subagent.allowModelOverride: true` to override the default model
 
 ## OpenClaw Cron Gotchas
 
