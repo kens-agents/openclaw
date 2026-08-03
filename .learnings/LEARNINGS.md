@@ -1,5 +1,36 @@
 
 
+## [LRN-20260803-001] memory search refresh after model switch
+
+**Logged**: 2026-08-03T11:56:00Z
+**Priority**: low
+**Status**: active
+**Area**: memory, memory-search, openclaw-cli
+
+### Summary
+Switching models can invalidate the local memory search index, causing `memory_search` to return an error about the index being built for a different embedding model/settings. A fast refresh usually fixes it; a full rebuild is only needed if the fast refresh fails.
+
+### Details
+- Error: `index was built for model ... expected ...`
+- The model file was the same, but the stored path string differed (absolute vs tilde-expanded).
+- `openclaw memory status --index --agent main` refreshed the index in seconds and restored memory search.
+- `openclaw memory index --force` remains the fallback for a full rebuild.
+
+### Suggested Action
+- After any model/provider change, run `openclaw memory status --index --agent main` first.
+- Only use `openclaw memory index --force` if the refresh doesn't resolve the mismatch.
+- Keep an eye on `memory status --deep` output for the indexed file count and any dirty warnings.
+- A partial indexed file count (e.g. 46/49 instead of 49/49) is a useful early clue that the index is stale or mismatched.
+
+### Metadata
+- Source: user-taught
+- Related Files: `TOOLS.md`
+- Pattern-Key: memory-search.model-switch-refresh
+- Recurrence-Count: 1
+- First-Seen: 2026-08-03
+
+---
+
 ## [LRN-20260731-001] deployment
 
 **Logged**: 2026-07-31T02:45:00Z
