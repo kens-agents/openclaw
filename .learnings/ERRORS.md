@@ -218,3 +218,38 @@ Triage this entry: if the error was real and non-obvious, keep it and fill in th
 - Pattern-Key: runtime.failure
 
 ---
+
+## [ERR-20260804-1FH] openclaw_session_sweep
+
+**Logged**: 2026-08-04T21:32:26.620Z
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+Session-end sweep detected 5 possible errors in the previous OpenClaw session.
+
+### Error
+```
+Got it. Since the GPG key is now unlocked, I can retry that Nextcloud operation that failed earlier if you'd like.
+"thinking": "Ken says he unlocked the GPG key. This is in response to a failed exec earlier where GPG was cancelled. I should acknowledge and maybe check if the nextcloud operation or whatever needs r…
+"text": "Got it. Since the GPG key is now unlocked, I can retry that Nextcloud operation that failed earlier if you'd like.\n\nWant me to re-run `node ~/.openclaw/workspace/skills/openclaw-nextcloud/s…
+Wait, let me reconsider. The user said "I unlocked the GPG key" which suggests there was a previous failed operation. But the session history might have been truncated. I need to find the actual comma…
+The memory search shows recent nextcloud activity but not a specific failed command in the last few minutes. I need to be honest with Ken that I don't see the command in my current visible session his…
+```
+
+### Context
+- Detected by the self-improvement hook on `/new` (OpenClaw has no per-tool-call hook, so errors are swept from the session transcript at session end)
+- Session key: agent:main:telegram:direct:8563113206
+- Session transcript: /home/ken/.openclaw/agents/main/sessions/ceb109d3-afb4-4ae5-b08f-473f5b2d7b24.jsonl
+- Excerpts are truncated and redacted; check the transcript for full context
+
+### Suggested Fix
+Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+
+### Metadata
+- Source: openclaw-error-sweep
+- Reproducible: unknown
+- Pattern-Key: runtime.failure
+
+---
