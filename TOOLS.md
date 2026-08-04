@@ -13,24 +13,7 @@ Environment-specific how-tos, gotchas, and configuration. No speculation — onl
 
 ## OpenClaw Memory Search
 
-- Uses local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`). No external API key needed.
-- If index breaks after model change, rebuild: `openclaw memory status --index --agent main`
-- Full rebuild from scratch (e.g., switching embedding models): `openclaw memory index --force` — takes a while
-- Refresh (same model, just updating) is fast — seconds
-- CLI search: `openclaw memory search "query"` — searches memory from the command line
-- Manual promotion: `openclaw memory promote` (preview) or `openclaw memory promote --apply` (write)
-- Status: `openclaw memory status --deep` — shows dreaming config, recall store, and artifact status
-
-### Dreaming Integration
-
-OpenClaw's built-in **dreaming** feature (`memory-core` plugin) runs a background sweep at 3 AM daily (light → REM → deep phases) to promote short-term memories to `MEMORY.md`. Key details:
-
-- **Delivery mode is `none`** — silent, no channel noise
-- **Uses `ollama/gemma4:cloud`** as the diary subagent model (configured in `openclaw.json`)
-- **Concurrent writes** are handled by `promote_to_memory.py` via file locking (`fcntl.flock` on `MEMORY.md.lock`) and re-reading `MEMORY.md` immediately before writing
-- If the machine is off at 3 AM, the sweep is skipped — no catch-up replay
-- Dreaming artifacts (`DREAMS.md`, `memory/.dreams/`) are created on first run
-- `dreaming.model` requires `plugins.entries.memory-core.subagent.allowModelOverride: true` to override the default model
+Uses local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`); no external API key needed. See `docs/memory/memory-search.md` for rebuild/promotion commands and `docs/memory/promotion-workflow.md` for the dreaming/promotion pipeline.
 
 ## OpenClaw Cron Gotchas
 
@@ -47,21 +30,20 @@ OpenClaw's built-in **dreaming** feature (`memory-core` plugin) runs a backgroun
 - `node ... | python3 - <<'PY'` frequently arrives **empty/garbled**. Write output to temp file, parse in separate step.
 
 ### Nextcloud Deck
-- **Read cards:** `cards list --board <id>` (NOT `boards get` — returns empty stacks). See `docs/deck-methodology.md` for full conventions.
-- **Edit/create cards:** use `format` for multi-line descriptions: `--description "$(format /tmp/desc.md)"`. Double quotes required.
-- **Deck DELETE patch:** `nextcloud.js` uses `_jsonHeaders` for all 4 DELETE ops (local patch for Nextcloud 34.0.2). See `skills/openclaw-nextcloud/SKILL_MODIFICATIONS.md`.
-- **Direct API PUT fails with 401** — always use CLI tool for mutations.
-- **No `nextcloud-env.sh`** — set env vars from `pass` manually each time.
+- Read cards with `cards list --board <id>` (not `boards get`).
+- Use `format` for multi-line descriptions: `--description "$(format /tmp/desc.md)"`.
+- Use the CLI tool for mutations; direct API PUT fails with 401.
+- See `docs/deck-methodology.md` and `skills/openclaw-nextcloud/SKILL_MODIFICATIONS.md` for details.
 
 ### Nextcloud Files
-- Use `files get` (WebDAV). Response bytes are a STRING in `data.content` — extract byte-safely. No vision model configured — ask Ken for image descriptions.
+- Use `files get` (WebDAV). `data.content` is a string — extract byte-safely. No vision model; ask Ken for image descriptions.
 
 ### Deck Date Sync
-- **Skill:** `skills/deck-date-sync/SKILL.md` — local skill (not from ClawHub). GitHub is source of truth; code commits only; always confirm before updating.
-- **Projects board:** id 3. Use `cards list --board 3`.
-- **5 GitHub PATs:** `github-pat-kendawson-online`, `github-pat-freetv-today`, `github-pat-edumatic3k`, `github-pat-swatchtime`, `github-pat-solacenetwork` (all read-only).
-- **Org slugs:** `edumatic3k` (not "em3k"), `solacenetwork` (not "SOLACE-Network").
-- **Was disabled in `openclaw.json`.** If it shows as disabled again, check `skills.entries.deck-date-sync.enabled` in config.
+- Skill: `skills/deck-date-sync/SKILL.md` (local). GitHub is source of truth; confirm before updating.
+- Projects board id: 3.
+- PATs: `github-pat-kendawson-online`, `github-pat-freetv-today`, `github-pat-edumatic3k`, `github-pat-swatchtime`, `github-pat-solacenetwork` (read-only).
+- Org slugs: `edumatic3k`, `solacenetwork`.
+- If disabled, check `skills.entries.deck-date-sync.enabled`.
 
 ## Dev Workspace & Testing
 
@@ -98,6 +80,15 @@ See `docs/laravel-boost.md` for full details. Key points:
 - Installed in `~/Agents/pmserve`. Registered in `openclaw.json` as `laravel-boost`.
 - 9 tools including `database-schema`, `database-query`, `search-docs`.
 - **Two frontends, two stacks:** pmserve (Vue + Inertia) vs pushupman (Preact). Boost skills apply to pmserve only.
+
+## Cloudflare MCP Server
+
+- Registered as `cloudflare` (API) and `cloudflare-docs` (documentation lookup) via MCP.
+- Available tools:
+  - `cloudflare__docs` — search Cloudflare documentation.
+  - `cloudflare__execute` — run Cloudflare API calls via the configured account.
+  - `cloudflare__search` — search the Cloudflare OpenAPI spec for endpoints.
+- **Read freely, change only when asked.** I can inspect resources and look up docs at any time, but I must not modify anything in Cloudflare without Ken's explicit approval. Same boundary as Hostinger SSH.
 
 ## Hostinger MCP Server
 

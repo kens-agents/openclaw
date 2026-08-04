@@ -185,3 +185,36 @@ Triage this entry: if the error was real and non-obvious, keep it and fill in th
 - Pattern-Key: fs.no-such-file
 
 ---
+
+## [ERR-20260804-1XV] openclaw_session_sweep
+
+**Logged**: 2026-08-04T15:28:36.832Z
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+Session-end sweep detected 2 possible errors in the previous OpenClaw session.
+
+### Error
+```
+- Error: `index was built for model ... expected ...`
+The project created `App\Actions\Fortify\CreateNewUser` that implements `Laravel\Fortify\Contracts\CreatesNewUsers` and returns a 409 response for duplicate emails. In production, registration failed …
+```
+
+### Context
+- Detected by the self-improvement hook on `/new` (OpenClaw has no per-tool-call hook, so errors are swept from the session transcript at session end)
+- Session key: agent:main:main
+- Session transcript: /home/ken/.openclaw/agents/main/sessions/bc9974e3-29ab-4b21-ab45-d80137eb219d.jsonl
+- Excerpts are truncated and redacted; check the transcript for full context
+
+### Suggested Fix
+Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+
+### Metadata
+- Source: openclaw-error-sweep
+- Reproducible: unknown
+- Pattern-Key: runtime.error
+- Pattern-Key: runtime.failure
+
+---

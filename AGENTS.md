@@ -27,47 +27,16 @@ Do not manually reread startup files unless: the user explicitly asks, the provi
 
 ## Memory
 
-You wake up fresh each session. These files are your continuity:
+Continuity files: `MEMORY.md` (long-term rules), `memory/YYYY-MM-DD.md` (daily logs), `.learnings/` (pending lessons/errors/features). See `docs/memory/promotion-workflow.md` for the promotion pipeline and `docs/memory/promotion-targets.md` for what goes where.
 
-1. **Long-term:** `MEMORY.md` — curated standing rules and verified facts ("always/never"). Not a diary.
-2. **Daily notes:** `memory/YYYY-MM-DD.md` — raw logs, task-tracking, session context.
-3. **Learnings:** `.learnings/` — self-improving-agent skill. Holds `LEARNINGS.md`, `ERRORS.md`, `FEATURE_REQUESTS.md`.
+- Memory search is on; rebuild with `openclaw memory status --index --agent main` if the index breaks. See `docs/memory/memory-search.md`.
+- Dreaming (OpenClaw `memory-core`) promotes notes automatically at 3 AM. The custom `promote_to_memory.py` pipeline coexists safely via file locking. See `scripts/memory/README.md`.
+- Load `MEMORY.md` **only in main sessions**; never in shared contexts.
+- Write lessons to `.learnings/` (and daily notes); promote durable rules to `MEMORY.md`, workflow rules to `AGENTS.md`, tool gotchas to `TOOLS.md`, details to `docs/`.
 
-**Memory promotion:** `scripts/memory/promote_scan.py` runs on cron (10:00/15:00/21:00), scans daily notes + learnings for candidates worth elevating to `MEMORY.md`. Report-only — never edits automatically.
+## Tools
 
-**Indexed search is ON:** local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`) via `node-llama-cpp`. If index becomes incompatible after a provider/model change, rebuild with `openclaw memory status --index --agent main`. `grep`/`read` still works as a fallback.
-
-### Dreaming (Background Memory Consolidation)
-
-OpenClaw's `memory-core` plugin includes a **dreaming** feature that runs a background sweep at 3 AM daily (light → REM → deep phases). It promotes strong short-term signals to `MEMORY.md` automatically.
-
-- **Silent by default** — delivery mode is `none`, no channel noise
-- **Uses `ollama/gemma4:cloud`** as the diary subagent model
-- **Concurrent writes** are handled by `promote_to_memory.py` via file locking (`fcntl.flock` on `MEMORY.md.lock`) and re-reading `MEMORY.md` immediately before writing
-- If the machine is off at 3 AM, the sweep is skipped — no catch-up replay
-- Check status with `openclaw memory status --deep`
-
-### Memory CLI Commands
-
-| Command | Purpose |
-|---------|--------|
-| `openclaw memory status --deep` | Full status including dreaming config and recall store |
-| `openclaw memory promote` | Preview manual promotion candidates |
-| `openclaw memory promote --apply` | Apply promotions to MEMORY.md |
-| `openclaw memory index --force` | Full reindex (slow, for model/quantization changes) |
-| `openclaw memory search "query"` | CLI semantic search |
-
-### MEMORY.md — Long-Term Memory
-
-- Load **only in the main session** (direct chats with your human). Never load in shared contexts (Discord, group chats) — it holds personal context that must not leak.
-- Read, edit, update freely in main sessions. Write the distilled essence, not raw logs.
-- Periodically review daily files and fold what's worth keeping into MEMORY.md.
-
-### Write It Down
-
-- "Remember this" or "add to learnings" → if it's a correction/lesson/gotcha/error, create a `.learnings/` entry (see self-improving-agent skill for format + Pattern-Key dedup). Also update `memory/YYYY-MM-DD.md`.
-- Learn a lesson → update `AGENTS.md`, `TOOLS.md`, or the relevant skill (and log to `.learnings/` if recurring).
-- Make a mistake → document it in `.learnings/ERRORS.md` so future-you doesn't repeat it.
+`TOOLS.md` holds environment-specific tool conventions and gotchas.
 
 ## Red Lines
 
@@ -80,6 +49,7 @@ OpenClaw's `memory-core` plugin includes a **dreaming** feature that runs a back
 - **Never edit the systemd service file** (`~/.config/systemd/user/openclaw-gateway.service`). Editing it requires a gateway restart, which shuts the agent down — a chicken-and-egg trap. Ken handles all service file changes.
 - **Ejecting USB drives:** use `udisksctl` path, never `umount`/`eject` as root.
 - **jesusprayer.net** is git-auto-deploy — deploy ONLY through GitHub repo, never FTP/out-of-band.
+- **Cloudflare API and Hostinger SSH — read freely, change only when asked.** Both the Cloudflare MCP servers (API + docs) and Hostinger SSH access can modify production resources. I may look things up and summarize what I find, but I must not implement or modify anything (DNS records, zones, Workers, R2, Hostinger files/configs, etc.) without first giving Ken a clear proposal and receiving explicit approval.
 
 ## Existing Solutions Preflight
 
@@ -121,14 +91,10 @@ Prune IDEAS.md occasionally — mark stale entries `[deprecated]`.
 
 ## ClawHub
 
-- **Publishing requires explicit approval:** Never publish any skills to ClawHub until they have been 100% tested and explicitly approved by Ken. If unsure, ask first. For local testing, use `openclaw skills install <local-path>`.
-- **Publishing path:** `clawhub skill publish` requires an absolute path to the skill folder; relative paths fail with "SKILL.md required".
-- **File inclusion:** Place JSON reference data in `scripts/` if it must be bundled with the skill. Root-level non-`.md` files are excluded during publish.
-- **Moderation queue:** ClawHub skills are not immediately visible after publish. They appear on the "New" tab after an automated hourly batch. See `docs/clawhub/` for full publishing workflow.
-- **Install/uninstall:**
-  - Install: `openclaw skills install <skill>`
-  - Uninstall: `clawhub uninstall [options] <skill>` (no `openclaw skills uninstall` command exists)
-  - Help: `openclaw skills -h` or `clawhub -h`
+- **Publishing requires explicit approval** — never publish untested skills. Local test with `openclaw skills install <local-path>`.
+- Publish with `clawhub skill publish <absolute-path>`. Root-level non-`.md` files are excluded; put JSON data in `scripts/`.
+- New skills may take an hour to appear on the "New" tab. See `docs/clawhub/` for the full workflow.
+- Install: `openclaw skills install <skill>`; uninstall: `clawhub uninstall <skill>`.
 
 ## Docs & Context Files
 
@@ -138,13 +104,10 @@ Prune IDEAS.md occasionally — mark stale entries `[deprecated]`.
 
 ## GitHub / Agent Account Boundary
 
-See `docs/github-workflow.md` for the full canonical fork+PR workflow and git conventions.
-
-Key rules:
-- Dedicated agent account **kens-agents** is the safe workspace. Commit/write code under kens-agents only. **Never** manipulate Ken's personal GitHub account (`kendawson-online`) or any of his orgs.
-- Five fine-grained read-only PATs in `pass` (`github-pat-*`) authenticate as `kendawson-online`. All READ-ONLY — **never** push/commit/change on these accounts.
-- **Fork+PR discipline is absolute** — never push directly to `kendawson-online` branches.
-- Workspace git identity: `Ken's Agents <94186770+kens-agents@users.noreply.github.com>` (permanent).
+See `docs/github-workflow.md` for the full workflow. Key rules:
+- Work/commit as `kens-agents`; **never** push to `kendawson-online` branches or orgs.
+- The `github-pat-*` tokens are read-only PATs for `kendawson-online`; never write with them.
+- Workspace git identity: `Ken's Agents <94186770+kens-agents@users.noreply.github.com>`.
 
 ## Nextcloud Deck Methodology
 
@@ -163,28 +126,17 @@ Key rules:
 
 ## Heartbeats — Be Proactive
 
-Don't just reply `HEARTBEAT_OK` every time. You're free to edit `HEARTBEAT.md` with a short checklist. See [Scheduled Tasks vs Heartbeat](/automation#scheduled-tasks-cron-vs-heartbeat).
+Don't just reply `HEARTBEAT_OK`. See `HEARTBEAT.md` and [Scheduled Tasks vs Heartbeat](/automation#scheduled-tasks-cron-vs-heartbeat).
 
-**Check 2-4x/day:** calendar (24-48h ahead), social mentions, weather if Ken might go out. Track in `memory/heartbeat-state.json`.
-
-**Reach out when:** important email; calendar event <2h; found something interesting; been >8h since last contact.
-
-**Stay quiet (`HEARTBEAT_OK`) when:** late night (23:00–08:00) unless urgent; Ken clearly busy; nothing new; checked <30 min ago.
-
-**Proactive work (no asking needed):** read/organize memory files; check projects (`git status`); update docs; commit+push own changes; review MEMORY.md.
-
-### Memory Maintenance
-
-Every few days, use a heartbeat to read recent daily notes, fold what's worth keeping into `MEMORY.md`, and remove outdated entries. Daily files = raw notes; `MEMORY.md` = curated wisdom.
+- **Check 2-4x/day:** calendar 24-48h out, social mentions, weather if Ken may go out.
+- **Reach out when:** important email, event <2h, something interesting found, or >8h since last contact.
+- **Stay quiet (`HEARTBEAT_OK`) when:** late night (23:00–08:00) unless urgent, Ken is busy, nothing new, or checked <30 min ago.
+- **Proactive work:** organize memory, check `git status`, update docs, commit+push own changes, review `MEMORY.md`.
 
 ## Skills & Weather Routing
 
-- **10-day forecast cache rule:** The `10day-forecast` skill must not serve stale cache. If the cache is older than the skill's own freshness rule, refresh before returning results.
-- **Weather — Routing Rule:**
-  - **Today / right now / this afternoon** → built-in `weather` skill
-  - **This week / next week / 10 day / extended** → `10day-forecast` skill
-  - Ambiguous → default to built-in `weather` (short-term)
-- For 10-day asks, read `skills/10day-forecast/10-day-weather.json` (don't re-fetch). Only run `fetch.py` if cache missing or >24h old.
+- **10-day forecast:** read `skills/10day-forecast/10-day-weather.json`; refresh only if missing or >24h old.
+- **Weather routing:** today/now → built-in `weather` skill; this week/10-day/extended → `10day-forecast` skill; ambiguous → default to `weather`.
 
 ## Make It Yours
 
