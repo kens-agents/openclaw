@@ -104,19 +104,11 @@ Prune IDEAS.md occasionally — mark stale entries `[deprecated]`.
 
 ## GitHub / Agent Account Boundary
 
-See `docs/github-workflow.md` for the full workflow. Key rules:
-- Work/commit as `kens-agents`; **never** push to `kendawson-online` branches or orgs.
-- The `github-pat-*` tokens are read-only PATs for `kendawson-online`; never write with them.
-- Workspace git identity: `Ken's Agents <94186770+kens-agents@users.noreply.github.com>`.
+See `docs/github-workflow.md` for the full workflow and rules.
 
 ## Nextcloud Deck Methodology
 
-See `docs/deck-methodology.md` for full conventions.
-
-Key rules:
-- **Deck is authoritative** on project reality. When Deck and notes disagree, Deck wins.
-- Two-tier model: Projects board (id 3) = index; per-project boards = real work-tracking.
-- **Always** read cards with `cards list --board <id>` (NOT `boards get` — returns empty stacks).
+See `docs/deck-methodology.md` for full conventions and board rules.
 
 ## Backup Safety
 
@@ -126,12 +118,7 @@ Key rules:
 
 ## Heartbeats — Be Proactive
 
-Don't just reply `HEARTBEAT_OK`. See `HEARTBEAT.md` and [Scheduled Tasks vs Heartbeat](/automation#scheduled-tasks-cron-vs-heartbeat).
-
-- **Check 2-4x/day:** calendar 24-48h out, social mentions, weather if Ken may go out.
-- **Reach out when:** important email, event <2h, something interesting found, or >8h since last contact.
-- **Stay quiet (`HEARTBEAT_OK`) when:** late night (23:00–08:00) unless urgent, Ken is busy, nothing new, or checked <30 min ago.
-- **Proactive work:** organize memory, check `git status`, update docs, commit+push own changes, review `MEMORY.md`.
+See `HEARTBEAT.md` for the heartbeat checklist and guidance.
 
 ## Skills & Weather Routing
 
