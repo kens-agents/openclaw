@@ -505,3 +505,27 @@ Keep the 10-day truncation in `fetch.py` and document the table format in `SKILL
 - Last-Seen: 2026-08-05
 
 ---
+
+## [LRN-20260805-004] knowledge_gap
+
+**Logged**: 2026-08-05T16:13:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+`memory_search` tool can report as unavailable/timeout even when the underlying memory system is healthy and fully indexed. The reliable diagnostic is `openclaw memory status --deep`, not the `memory_search` tool itself.
+
+### Details
+The `memory_search` tool timed out after 15 seconds and returned `unavailable: true` with an "embedding/provider error" message. However, `openclaw memory status --deep` showed the system was fully healthy: 62/62 files indexed (243 chunks), embeddings ready, vector store ready, FTS ready, dreaming artifacts present. The false negative could mislead an agent into thinking the memory system is broken when it isn't.
+
+### Suggested Action
+When `memory_search` reports as unavailable or times out, run `openclaw memory status --deep` as a secondary check before concluding the memory system is broken. The tool-level timeout may be transient (e.g. embedding provider cold start) while the index itself is current and functional.
+
+### Metadata
+- Source: discovered
+- Related Files: `~/.openclaw/workspace/.learnings/LEARNINGS.md`
+- Pattern-Key: memory.search-tool-false-negative
+- Recurrence-Count: 1
+- First-Seen: 2026-08-05
+- Last-Seen: 2026-08-05
