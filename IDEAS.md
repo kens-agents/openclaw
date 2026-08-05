@@ -19,6 +19,9 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 ---
 
 ## [IDEA-007] Publish the meta-tool as a "docs-to-skill" generator skill
+- **What:** Publish the meta-tool for creating skills from documentation sources as a reusable skill on ClawHub
+- **Why:** So other users can generate documentation skills from their own documentation sources
+- **Status:** pending
 
 ## [IDEA-021] Seamless Node version upgrades
 - **What:** Make Node version upgrades friction-free so that switching to a newer NVM-managed Node (e.g. `nvm use 24.x.x`) automatically updates all files and dependencies that currently hardcode the version. Today the workspace is pinned to v24.18.0 in three places: the service `ExecStart`/`PATH`, `openclaw.json`'s `tools.exec.pathPrepend`, and the NVM global packages (`clawhub`, `mermaid`, `@mermaid-js/mermaid-cli`). A future solution might use a single source of truth (e.g. a `NODE_VERSION` file and an install script that rewrites all dependent config files, or a wrapper that resolves `node` dynamically).
@@ -180,6 +183,7 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
   - Do more testing against the live weather data source.
   - Document the cron setup for fetching the JSON forecast cache.
   - Improve output formatting so emojis appear consistently even when the source feed doesn't include them.
+  - **Improve formatting for Telegram channel (markdown tables render poorly).**
   - Add a better way to configure location and units (Fahrenheit/Celsius) before publishing.
   - Make output just the weather with no additional commentary, internal reasoning, or extra text.
 - **Why:** `10day-forecast` is the only local skill Ken is considering publishing. It needs to work out-of-the-box for strangers with their own locations and preferences.
