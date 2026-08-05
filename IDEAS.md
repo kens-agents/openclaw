@@ -20,6 +20,11 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 
 ## [IDEA-007] Publish the meta-tool as a "docs-to-skill" generator skill
 
+## [IDEA-021] Seamless Node version upgrades
+- **What:** Make Node version upgrades friction-free so that switching to a newer NVM-managed Node (e.g. `nvm use 24.x.x`) automatically updates all files and dependencies that currently hardcode the version. Today the workspace is pinned to v24.18.0 in three places: the service `ExecStart`/`PATH`, `openclaw.json`'s `tools.exec.pathPrepend`, and the NVM global packages (`clawhub`, `mermaid`, `@mermaid-js/mermaid-cli`). A future solution might use a single source of truth (e.g. a `NODE_VERSION` file and an install script that rewrites all dependent config files, or a wrapper that resolves `node` dynamically).
+- **Why:** Upgrading Node currently requires coordinated edits across multiple files and reinstalling globals. That's brittle and easy to forget.
+- **Status:** suggested by Ken (2026-08-04). Stick with v24.18.0 for now; revisit when we're ready to upgrade.
+
 ---
 
 ## [IDEA-001] Rotate / archive scan-log.jsonl

@@ -229,6 +229,65 @@ Each subfolder has a README with usage details.
 
 ---
 
+## Node.js runtime environment
+
+Node is managed by **NVM**, not the system Node at `/usr/bin/node`. The workspace is pinned to **Node v24.18.0** because the global packages OpenClaw depends on are installed under that NVM prefix.
+
+### Why it's pinned
+
+- LMDE 7 ships a system Node at `/usr/bin/node`. A system update installed **v24.19.0** there.
+- Ken also installed **v24.19.0** in NVM as a future upgrade path.
+- Global packages (`clawhub`, `mermaid`, `@mermaid-js/mermaid-cli`) are installed under `/home/ken/.nvm/versions/node/v24.18.0/lib`.
+- Until those globals are migrated to a newer Node version, the gateway and agent `exec()` must use **v24.18.0**.
+
+### How it's pinned
+
+1. **NVM active version**
+   ```bash
+   nvm use 24.18.0
+   ```
+   Confirm with `nvm current` and `node -v`.
+
+2. **`~/.config/systemd/user/openclaw-gateway.service`**
+   - `ExecStart` points directly at the pinned binary:
+     ```ini
+     ExecStart=/home/ken/.nvm/versions/node/v24.18.0/bin/node /home/ken/.npm-global/lib/node_modules/openclaw/dist/index.js gateway --port 18789
+     ```
+   - `Environment=PATH=...` starts with the v24.18.0 bin directory so any subprocess spawned by the gateway resolves `node` to the same version:
+     ```ini
+     Environment=PATH=/home/ken/.nvm/versions/node/v24.18.0/bin:/usr/bin:/usr/local/bin:/bin:...
+     ```
+
+3. **`~/.openclaw/openclaw.json`**
+   ```json
+   {
+     "tools": {
+       "exec": {
+         "pathPrepend": ["/home/ken/.nvm/versions/node/v24.18.0/bin"]
+       }
+     }
+   }
+   ```
+   This ensures `exec` calls from the agent resolve `node`/`npm` from the pinned version first.
+
+### Verifying
+
+In a fresh exec context, `node -v` should return `v24.18.0` and `npm list -g --depth=0` should show `clawhub`, `mermaid`, and `@mermaid-js/mermaid-cli` under `/home/ken/.nvm/versions/node/v24.18.0/lib`.
+
+### Upgrading Node
+
+To move to a newer Node version:
+1. Install the new version in NVM: `nvm install 24.x.x`.
+2. **Migrate global packages** to the new version. Currently that includes `clawhub`, `mermaid`, and `@mermaid-js/mermaid-cli` (verify with `npm list -g --depth=0`):
+   ```bash
+   nvm use 24.x.x
+   npm install -g clawhub mermaid @mermaid-js/mermaid-cli
+   ```
+3. Update `ExecStart`, the service `PATH`, and `openclaw.json`'s `tools.exec.pathPrepend` to the new `/home/ken/.nvm/versions/node/v24.x.x/bin` path.
+4. Restart the gateway and verify `node -v` inside an agent exec turn.
+
+---
+
 ## 7. Backup strategy (4 independent copies)
 
 | Copy | Where | How | Trigger |
