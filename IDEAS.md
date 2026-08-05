@@ -171,3 +171,16 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
   - This machine has no speakers or microphone — local testing would need the Android device
 - **Why:** Hands-free interaction with the agent. More natural on mobile, especially when driving or walking.
 - **Status:** suggested by Ken (2026-07-31). Future project — needs research before any action.
+
+---
+
+## [IDEA-022] Audit the 10day-forecast skill for potential publishing
+
+- **What:** Review and harden the `10day-forecast` skill so it's ready for ClawHub publishing.
+  - Do more testing against the live weather data source.
+  - Document the cron setup for fetching the JSON forecast cache.
+  - Improve output formatting so emojis appear consistently even when the source feed doesn't include them.
+  - Add a better way to configure location and units (Fahrenheit/Celsius) before publishing.
+  - Make output just the weather with no additional commentary, internal reasoning, or extra text.
+- **Why:** `10day-forecast` is the only local skill Ken is considering publishing. It needs to work out-of-the-box for strangers with their own locations and preferences.
+- **Status:** suggested by Ken (2026-08-05).

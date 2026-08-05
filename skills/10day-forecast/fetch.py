@@ -108,8 +108,10 @@ def find_daily_block(state):
 
 def build_forecast(block):
     dow = block.get("dayOfWeek", [])
-    tmax = block.get("calendarDayTemperatureMax") or block.get("temperatureMax") or []
-    tmin = block.get("calendarDayTemperatureMin") or block.get("temperatureMin") or []
+    # Use the forecast-specific values first; they match what Wunderground displays.
+    # calendarDay* values can be off by one day relative to the daily forecast.
+    tmax = block.get("temperatureMax") or block.get("calendarDayTemperatureMax") or []
+    tmin = block.get("temperatureMin") or block.get("calendarDayTemperatureMin") or []
     narr = block.get("narrative") or block.get("wxPhraseLong") or []
     icon = block.get("iconCode") or block.get("daypartIconCode") or []
 
@@ -118,7 +120,9 @@ def build_forecast(block):
     today = date.today()
 
     days = []
-    for i in range(len(dow)):
+    # Wunderground returns up to 11 days, but the website displays 10.
+    # Truncate to 10 so the skill name "10-day forecast" stays accurate.
+    for i in range(min(len(dow), 10)):
         def g(lst):
             return lst[i] if isinstance(lst, list) and i < len(lst) else None
 

@@ -415,4 +415,93 @@ Monitor the first dreaming sweep (next at 3 AM) to verify it creates `.dreams/` 
 - Related Files: `scripts/memory/promote_to_memory.py`, `README.md`, `openclaw.json`
 - Pattern-Key: config.dreaming-integration
 - Tags: dreaming, memory-core, concurrency, memory-pipeline
+
+---
+
+## [LRN-20260805-001] best_practice
+
+**Logged**: 2026-08-05T14:55:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: backend
+
+### Summary
+When scraping Wunderground forecasts, use `temperatureMax`/`temperatureMin`, not `calendarDayTemperatureMax`/`calendarDayTemperatureMin`, for displayed daily highs/lows.
+
+### Details
+The `10day-forecast` skill was returning low temperatures that did not match the Wunderground website. Investigation showed the source JSON contains two similar fields:
+- `calendarDayTemperatureMin`/`Max` — calendar-day values that can be offset by one day from the displayed forecast
+- `temperatureMin`/`Max` — the actual forecast values shown on the site
+
+For example, Thursday 8/6 showed low=71 from `calendarDayTemperatureMin` but the website showed 69, which matched `temperatureMin`.
+
+### Suggested Action
+Update `skills/10day-forecast/fetch.py` to prefer `temperatureMax`/`temperatureMin` and only fall back to calendar-day values if the forecast-specific fields are missing.
+
+### Metadata
+- Source: conversation
+- Related Files: `skills/10day-forecast/fetch.py`, `skills/10day-forecast/SKILL.md`
+- Pattern-Key: api.schema-mismatch
+- Recurrence-Count: 1
+- First-Seen: 2026-08-05
+- Last-Seen: 2026-08-05
+
+---
+
+## [LRN-20260805-002] best_practice
+
+**Logged**: 2026-08-05T14:55:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: backend
+
+### Summary
+OpenClaw cron jobs that send `systemEvent` reminders do not guarantee the script runs. Add a read-time freshness check so stale cache is refreshed on demand.
+
+### Details
+The `10day-forecast` skill relied on a daily cron (`10-day-weather-cache`) to refresh its JSON cache. The cron sent a system event telling the agent to run `fetch.py`, but if the agent did not act on it, the cache stayed stale. This caused the skill to return "yesterday's weather" until the script was run manually.
+
+Fix: at read time, check the cache's `fetched_at` timestamp; if missing or older than 24 hours, run `fetch.py` before rendering. The cron can remain as a backup, but the read-time check is now the reliable source.
+
+### Suggested Action
+Update `skills/10day-forecast/SKILL.md` chat behavior to require a cache freshness check and on-demand refresh. Consider this pattern for any skill that caches external data.
+
+### Metadata
+- Source: conversation
+- Related Files: `skills/10day-forecast/SKILL.md`, `skills/10day-forecast/fetch.py`
+- Pattern-Key: config.cron-does-not-auto-run
+- Recurrence-Count: 1
+- First-Seen: 2026-08-05
+- Last-Seen: 2026-08-05
+
+---
+
+## [LRN-20260805-003] insight
+
+**Logged**: 2026-08-05T14:55:00Z
+**Priority**: low
+**Status**: pending
+**Area**: frontend
+
+### Summary
+Truncate source data to match the skill's advertised scope and keep rendered output compact.
+
+### Details
+Wunderground's app-root-state JSON returns 11 days, but the website only displays 10. The `10day-forecast` skill was rendering all 11, which conflicted with its name and user expectations. Truncating the array to 10 days keeps the output aligned with the website and the skill name.
+
+User preference for the rendered table:
+- Order: Emoji (blank header), Day, Date, High/Low, Summary
+- No extra commentary, cache age, or reasoning in chat
+
+### Suggested Action
+Keep the 10-day truncation in `fetch.py` and document the table format in `SKILL.md` so future renders are consistent.
+
+### Metadata
+- Source: conversation
+- Related Files: `skills/10day-forecast/fetch.py`, `skills/10day-forecast/SKILL.md`
+- Pattern-Key: simplify.scope-creep
+- Recurrence-Count: 1
+- First-Seen: 2026-08-05
+- Last-Seen: 2026-08-05
+
 ---
