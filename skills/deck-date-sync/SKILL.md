@@ -1,7 +1,7 @@
 ---
 name: "deck-date-sync"
 description: "Sync Deck card dates with GitHub. Use when \"check/sync/update dates in Deck\", \"check last updated dates\", \"make sure dates current\", \"Project dates Deck\"."
-metadata: {"clawdbot":{"emoji":"🔄","requires":{"bins":["gh","node","pass"],"env":["NEXTCLOUD_URL","NEXTCLOUD_USER","NEXTCLOUD_TOKEN"]},"primaryEnv":"NEXTCLOUD_TOKEN"}}
+metadata: {"openclaw":{"emoji":"🔄","requires":{"bins":["gh","node","pass"],"env":["NEXTCLOUD_URL","NEXTCLOUD_USER","NEXTCLOUD_TOKEN"],"always":true},"primaryEnv":"NEXTCLOUD_TOKEN"}}
 ---
 
 # Deck Date Sync
@@ -114,7 +114,7 @@ For each card that maps to a GitHub repo:
 
 **Card-to-repo mapping is not always 1:1.** Some variations exist:
 - Card title "Vanilla Timeline (vantl)" → repo `vantl`
-- Card title "3D Cube UI" → repo `3d-cube-ui`
+- Cube UI" → repo `3d-cube-ui`
 - Card title "To Do List" → repo `todo`
 - Org cards may reference multiple repos (e.g., FreeTV Today → freetv-server + freetv-viewer)
 
