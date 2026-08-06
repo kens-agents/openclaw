@@ -529,3 +529,34 @@ When `memory_search` reports as unavailable or times out, run `openclaw memory s
 - Recurrence-Count: 1
 - First-Seen: 2026-08-05
 - Last-Seen: 2026-08-05
+
+---
+
+## [LRN-20260806-001] best_practice
+
+**Logged**: 2026-08-06T15:35:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: clawhub, skills, publishing, scoping
+
+### Summary
+To publish a skill to ClawHub that installs under a scoped directory (e.g. `skills/@kens-agents/`), you must publish as the correct publisher handle and install using the scoped name. Publishing as the `kens-agents` user makes the skill owned by `@kens-agents`. Installing with `clawhub install @kens-agents/<slug>` places it in `~/.openclaw/workspace/skills/@kens-agents/<slug>/`, while `clawhub install <slug>` installs it to `~/.openclaw/workspace/skills/<slug>/`. Both commands can refer to the same published skill.
+
+### Details
+- Scoping is determined by the publisher handle (kens-agents) and the install command used
+- The skill becomes available as both `<slug>` and `@kens-agents/<slug>` once published
+- Memory from 2026-07-29 showed the workflow: publish with `clawhub skill publish /absolute/path`, then install with `clawhub install @kens-agents/<slug>`
+- Verified by checking `.clawhub/origin.json` in installed skills showing `"ownerHandle": "kens-agents"`
+
+### Suggested Action
+- Always verify publisher with `clawhub whoami` before publishing
+- To get scoped installation, use `clawhub install @kens-agents/<slug>`
+- The unscoped install command (`clawhub install <slug>`) is still valid but installs to the unscoped path
+- When documenting skill usage, specify the scoped install command for users who want the skill in the publisher-scoped directory
+
+### Metadata
+- Source: user-taught (research session on 2026-08-06)
+- Related Files: `~/Agents/internet-time/SKILL.md`, `~/Agents/internet-time/reference.json`
+- Pattern-Key: clawhub.scoped-installation
+- Recurrence-Count: 1
+- First-Seen: 2026-08-06
