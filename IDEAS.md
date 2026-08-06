@@ -135,6 +135,7 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **What:** The doc skills (bootstrap-docs, preact-docs) include a `skill-card.md` file with a structured description, methodology, and output format. The internet-time skill doesn't have one. Add it for consistency and completeness.
 - **Why:** ClawHub may use skill-card.md for display/metadata. The doc skills have it, internet-time should too.
 - **Status:** suggested (2026-07-31). Add on next version bump.
+- **Note (2026-08-06):** Still pending. Not addressed in v1.0.6.
 
 ## [IDEA-011] Ensure forecast emoji is consistent across all days
 - **What:** The 10-day forecast sometimes omits emoji for certain days because the upstream source does not provide one. Add a client-side mapping in the skill/fetch to assign a sensible default emoji for missing conditions so every day shows an icon.
@@ -189,8 +190,9 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **Why:** `10day-forecast` is the only local skill Ken is considering publishing. It needs to work out-of-the-box for strangers with their own locations and preferences.
 - **Status:** suggested by Ken (2026-08-05).
 
-## [IDEA-023] Clarify internet-time skill script location in SKILL.md
+## [IDEA-023] Clarify internet-time skill script location in SKILL.md — RESOLVED
 
 - **What:** The `internet-time` skill SKILL.md shows `scripts/get_swatch_time.py` as a relative path but doesn't clarify how to locate or run the script. Users trying to run it directly get a "No such file or directory" error because they don't know the script lives inside the skill's own directory tree.
 - **Why:** The SKILL.md should make it clear that `scripts/` is relative to the skill's directory, not the workspace root. Since this is a public ClawHub skill, the fix should keep paths relative and add clarifying instructions (e.g. "run from the skill directory" or "the script is at `<skill-dir>/scripts/get_swatch_time.py`") rather than adding an absolute path that would be wrong on other machines.
-- **Status:** suggested by Ken (2026-08-05). Deferred — Ken doesn't want to tackle this tonight. When ready, modify the `~/Agents` copy, republish a new version, then update the skills directory copy.
+- **Resolution (2026-08-06):** Fixed in v1.0.6 upload. Added a "Usage Notes" section that explicitly explains `scripts/` is relative to the skill directory, with examples for running from skill root vs. workspace root. Also fixed unicode corruption (garbled replacement chars before emoji), added Quick Reference table, Error Handling section, and Security Disclaimers. Changes committed and pushed to `github.com/kens-agents/internet-time` (master, commit `4d5d565`).
+- **Status:** resolved (2026-08-06).
