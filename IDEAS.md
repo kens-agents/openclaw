@@ -188,3 +188,9 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
   - Make output just the weather with no additional commentary, internal reasoning, or extra text.
 - **Why:** `10day-forecast` is the only local skill Ken is considering publishing. It needs to work out-of-the-box for strangers with their own locations and preferences.
 - **Status:** suggested by Ken (2026-08-05).
+
+## [IDEA-023] Clarify internet-time skill script location in SKILL.md
+
+- **What:** The `internet-time` skill SKILL.md shows `scripts/get_swatch_time.py` as a relative path but doesn't clarify how to locate or run the script. Users trying to run it directly get a "No such file or directory" error because they don't know the script lives inside the skill's own directory tree.
+- **Why:** The SKILL.md should make it clear that `scripts/` is relative to the skill's directory, not the workspace root. Since this is a public ClawHub skill, the fix should keep paths relative and add clarifying instructions (e.g. "run from the skill directory" or "the script is at `<skill-dir>/scripts/get_swatch_time.py`") rather than adding an absolute path that would be wrong on other machines.
+- **Status:** suggested by Ken (2026-08-05). Deferred — Ken doesn't want to tackle this tonight. When ready, modify the `~/Agents` copy, republish a new version, then update the skills directory copy.

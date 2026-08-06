@@ -253,3 +253,34 @@ Triage this entry: if the error was real and non-obvious, keep it and fill in th
 - Pattern-Key: runtime.failure
 
 ---
+
+## [ERR-20260805-001] fs.no-such-file — get_swatch_time.py wrong path
+
+**Logged**: 2026-08-05T21:40:00Z
+**Priority**: low
+**Status**: pending
+**Area**: config
+
+### Summary
+User tried to run `python3 ~/.openclaw/workspace/scripts/get_swatch_time.py` and got "No such file or directory". The script is actually located inside the internet-time skill directory at `~/.openclaw/workspace/skills/@kens-agents/internet-time/scripts/get_swatch_time.py`.
+
+### Error
+```
+python3: can't open file '/home/ken/.openclaw/workspace/scripts/get_swatch_time.py': [Errno 2] No such file or directory
+```
+
+### Context
+- User expected the script to be at `~/scripts/` but it lives inside the skill directory.
+- The `scripts/` directory at workspace root contains backup, hostinger, memory, and text-formatter utilities — no internet-time script.
+- The correct path is `~/.openclaw/workspace/skills/@kens-agents/internet-time/scripts/get_swatch_time.py`.
+
+### Suggested Fix
+Update the internet-time skill SKILL.md to clarify the script location, or add a symlink at `~/scripts/get_swatch_time.py` pointing to the skill's script.
+
+### Metadata
+- Reproducible: yes
+- Related Files: `~/.openclaw/workspace/skills/@kens-agents/internet-time/SKILL.md`
+- Pattern-Key: fs.no-such-file
+- Recurrence-Count: 1
+- First-Seen: 2026-08-05
+- Last-Seen: 2026-08-05
