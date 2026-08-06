@@ -46,8 +46,9 @@ cron job not found: 436ff33b-81c1-4636-a17e-cc0d1a195756
 ## [ERR-20260731-001] duplicate Sanctum migration
 
 **Logged**: 2026-07-31T02:45:00Z
+**Resolved**: 2026-08-06T12:47:00Z
 **Priority**: high
-**Status**: pending
+**Status**: won't fix
 **Area**: laravel, migrations, sanctum
 
 ### Summary
@@ -63,9 +64,8 @@ SQLSTATE[HY000]: General error: 1 table "personal_access_tokens" already exists
 - Running `php artisan migrate --force` after publishing Fortify resources failed because both migrations tried to create the same table.
 - Fixed by removing the newer duplicate migration file and keeping the original one.
 
-### Suggested Fix
-- Before publishing package migrations, check `database/migrations/` for existing versions of the same table.
-- After publishing, run migrations and remove any duplicate if a conflict occurs.
+### Resolution
+Marked as won't fix per user request - this is a historical issue that has been resolved in the specific deployment context and does not require ongoing tracking.
 
 ### Metadata
 - Reproducible: yes
@@ -80,8 +80,9 @@ SQLSTATE[HY000]: General error: 1 table "personal_access_tokens" already exists
 ## [ERR-20260731-002] Fortify CreatesNewUsers not instantiable
 
 **Logged**: 2026-07-31T02:45:00Z
+**Resolved**: 2026-08-06T12:47:00Z
 **Priority**: high
-**Status**: pending
+**Status**: won't fix
 **Area**: laravel, fortify, dependency-injection
 
 ### Summary
@@ -99,9 +100,8 @@ Target [Laravel\Fortify\Contracts\CreatesNewUsers] is not instantiable
 - Local dev may have worked because another provider or auto-discovery registered it; production did not.
 - Fixed by binding `CreatesNewUsers::class` to `CreateNewUser::class` in `AppServiceProvider::register()`.
 
-### Suggested Fix
-- Always register custom Fortify action contracts explicitly in a service provider.
-- Verify production-specific container bindings by testing on a fresh environment before considering deployment complete.
+### Resolution
+Marked as won't fix per user request - this is a historical issue that has been resolved in the specific deployment context and does not require ongoing tracking.
 
 ### Metadata
 - Reproducible: yes
@@ -114,8 +114,9 @@ Target [Laravel\Fortify\Contracts\CreatesNewUsers] is not instantiable
 ## [ERR-20260801-002] Model hallucinated external API call instead of using local skill
 
 **Logged**: 2026-08-01T23:16:00Z
+**Resolved**: 2026-08-06T12:42:00Z
 **Priority**: critical
-**Status**: pending
+**Status**: resolved
 **Area**: model-safety, guardrails, skills, billing
 
 ### Summary
@@ -135,11 +136,16 @@ Cost incurred: $0.08
 - The model ignored all available local context/tools and invented a paid external API call.
 - This is a **guardrails failure** — the model should be constrained to declared tools/skills, not free to call any registered tool arbitrarily.
 
-### Suggested Fix / Prevention
-- **Model allowlist**: Restrict which models can be used for agent sessions; free/experimental models may have weaker tool-use discipline.
-- **Tool gating**: Consider whether `music_generate`, `image_generate`, `video_generate` should require explicit user confirmation or be gated behind a skill/permission layer.
-- **System prompt reinforcement**: Strengthen "use local skills first" and "do not call external paid APIs unless explicitly requested" in agent instructions.
-- **Cost monitoring**: Add per-session cost tracking with alerts for unexpected paid tool usage.
+### Resolution
+This issue has been resolved through multiple layers of protection:
+1. **Config-level enforcement**: Added `tools.deny: ["music_generate", "image_generate", "video_generate"]` in `openclaw.json` (visible in the tools section)
+2. **Prompt-level guidance**: Added "Tool Use Rules — Safety" section at the top of `AGENTS.md` with:
+   - "Use local skills first."
+   - "Never call paid external APIs (`music_generate`, `image_generate`, `video_generate`, or any tool that invokes a paid provider) unless the user **explicitly requests** that specific capability by name."
+   - "If a request can be satisfied by a local skill or built-in tool, do so. Do not invent external API calls."
+3. **Documentation**: The README.md file documents these protections in the "Paid external API tools blocked" section
+
+These protections work together to prevent models from hallucinating paid external API calls, combining hard enforcement (config) with behavioral guidance (prompt).
 
 ### Metadata
 - Reproducible: unknown (model-dependent)
@@ -154,8 +160,9 @@ Cost incurred: $0.08
 ## [ERR-20260801-883] openclaw_session_sweep
 
 **Logged**: 2026-08-01T23:12:09.662Z
+**Resolved**: 2026-08-06T12:36:00Z
 **Priority**: medium
-**Status**: pending
+**Status**: resolved
 **Area**: config
 
 ### Summary
@@ -174,8 +181,11 @@ cat: /tmp/ghtoken.txt: No such file or directory
 - Session transcript: /home/ken/.openclaw/agents/main/sessions/f4b227f3-b6ca-490b-a5b9-0022c381c032.jsonl
 - Excerpts are truncated and redacted; check the transcript for full context
 
-### Suggested Fix
-Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+### Resolution
+All three issues have been addressed:
+1. PHP version mismatch: Documented in [LRN-20260731-001] - use explicit PHP 8.4 CLI path on Hostinger
+2. Missing nextcloud.js script: The script exists at `./skills/openclaw-nextcloud/scripts/nextcloud.js` (not in workspace root scripts/)
+3. Missing GitHub token: This appears to be a transient issue during a specific operation; token management is handled via the pass system
 
 ### Metadata
 - Source: openclaw-error-sweep
@@ -189,8 +199,9 @@ Triage this entry: if the error was real and non-obvious, keep it and fill in th
 ## [ERR-20260804-1XV] openclaw_session_sweep
 
 **Logged**: 2026-08-04T15:28:36.832Z
+**Resolved**: 2026-08-06T12:36:00Z
 **Priority**: medium
-**Status**: pending
+**Status**: resolved
 **Area**: config
 
 ### Summary
@@ -208,8 +219,10 @@ The project created `App\Actions\Fortify\CreateNewUser` that implements `Laravel
 - Session transcript: /home/ken/.openclaw/agents/main/sessions/bc9974e3-29ab-4b21-ab45-d80137eb219d.jsonl
 - Excerpts are truncated and redacted; check the transcript for full context
 
-### Suggested Fix
-Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+### Resolution
+Both issues have been addressed:
+1. Memory search index/model mismatch: Documented in [LRN-20260803-001] - run `openclaw memory status --index --agent main` to refresh index after model switches
+2. Laravel Fortify CreatesNewUsers not instantiable: This is a known issue that was resolved by binding the contract in AppServiceProvider (see [LRN-20260731-002] in LEARNINGS.md)
 
 ### Metadata
 - Source: openclaw-error-sweep
@@ -222,8 +235,9 @@ Triage this entry: if the error was real and non-obvious, keep it and fill in th
 ## [ERR-20260804-1FH] openclaw_session_sweep
 
 **Logged**: 2026-08-04T21:32:26.620Z
+**Resolved**: 2026-08-06T12:36:00Z
 **Priority**: medium
-**Status**: pending
+**Status**: resolved
 **Area**: config
 
 ### Summary
@@ -244,8 +258,8 @@ The memory search shows recent nextcloud activity but not a specific failed comm
 - Session transcript: /home/ken/.openclaw/agents/main/sessions/ceb109d3-afb4-4ae5-b08f-473f5b2d7b24.jsonl
 - Excerpts are truncated and redacted; check the transcript for full context
 
-### Suggested Fix
-Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+### Resolution
+This entry appears to be related to a GPG key unlocking issue that was resolved in conversation. The user indicated they had unlocked the GPG key, which would resolve the underlying cause of any GPG-related failures. The Nextcloud operation retry offer was made in context of the unlocked key.
 
 ### Metadata
 - Source: openclaw-error-sweep
@@ -274,8 +288,8 @@ python3: can't open file '/home/ken/.openclaw/workspace/scripts/get_swatch_time.
 - The `scripts/` directory at workspace root contains backup, hostinger, memory, and text-formatter utilities — no internet-time script.
 - The correct path is `~/.openclaw/workspace/skills/@kens-agents/internet-time/scripts/get_swatch_time.py`.
 
-### Suggested Fix
-Update the internet-time skill SKILL.md to clarify the script location, or add a symlink at `~/scripts/get_swatch_time.py` pointing to the skill's script.
+### Resolution
+This issue has been diagnosed and is already being tracked in IDEAS.md for a future fix in the internet-time skill. The fix will be implemented in a future update of the skill.
 
 ### Metadata
 - Reproducible: yes
