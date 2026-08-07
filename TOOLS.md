@@ -67,6 +67,7 @@ Uses local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`); no external AP
 
 - **Fork+PR workflow** — never push to `kendawson-online`. See `docs/github-workflow.md` for full canonical workflow.
 - **Workspace git identity:** `Ken's Agents <94186770+kens-agents@users.noreply.github.com>` (permanent).
+- **Verify fork before working:** Before working in a `~/Agents/<repo>` directory, confirm the remote points to a proper `kens-agents` fork (not a direct clone of the source repo). Run `gh repo view -H <repo>` (e.g. `gh repo view -H kens-agents/openclaw-time-skill`). If no fork exists on `kens-agents`, STOP and ask Ken. Do NOT proceed with a direct clone of the source repo. Safe approach: (a) create the repo on `kens-agents` if missing, (b) compare local code to upstream, (c) remove local clone and re-fork properly.
 
 ## Backup Procedures
 
@@ -114,6 +115,7 @@ See `docs/credentials.md` for the full pass entry table and GPG unlock notes.
 ## Tools & Operations
 
 - **`gh repo fork` has no `--yes` flag.** Use `gh repo fork <author>/<repo> --clone=false` (non-interactive) and clone separately.
+- **GitHub PATs are primarily read-only.** They allow reading repos, checking permissions, and opening PRs, but direct pushes to upstream repos are not permitted. Always use fork+PR workflow: create a fork under `kens-agents`, push to the fork, and open a PR back to the upstream repo.
 - **Bundled skills require rebuilding after source edits.** E.g. `openclaw-nextcloud` bundles `index.js` → `scripts/nextcloud.js` with `npm run build`; commit both files.
 - **Use `edit` for scattered changes:** For files with multiple scattered changes, use the `edit` tool instead of `apply_patch` — `edit` matches on unique text blocks, not exact line numbers.
 - **npm audit fixes:** `npm audit fix --force` can introduce SemVer-major breaking changes that silently break builds. Always rebuild and run tests after.

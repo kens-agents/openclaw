@@ -649,19 +649,59 @@ When we maintain a local patch for a third-party OpenClaw skill, upstream the fi
   - `gh repo fork` does **not** accept `--yes`; omit it.
   - Bundled skills require rebuilding the bundle after source edits; the repo commits both source and bundle.
   - Keep unrelated fixes in separate PRs/branches so each can be reviewed independently.
+  - **Standard working pattern**: For all GitHub contributions, create a `kens-agents` fork and work in `~/Agents/<repo>/` (temporary working location). After upstream merge + release, clean up BOTH the GitHub fork and the local working copy to prevent version confusion. No reason to retain code long-term.
 - **Artifacts:** Two PRs opened: `keithvassallomt/openclaw-nextcloud#15` (STATUS filter) and `#16` (Deck DELETE Content-Type).
+  - New PR: `swatchtime/openclaw-time-skill#1` (internet-time skill contribution) — created from `kens-agents/openclaw-time-skill` fork, merged, and cleaned up after.
 
 ### Suggested Action
 - For any third-party skill patch that is generalizable (not Ken-environment-specific), evaluate upstreaming it via `kens-agents` fork+PR.
 - Before `clawhub update` after the upstream merge, verify the release includes the fix; then remove the local `SKILL_MODIFICATIONS.md` entry and update cleanly.
 - Document the upstream PR links in the daily memory note and learning entry.
+- After PR merge + cleanup, remove the temporary working clone from `~/Agents/` and delete the `kens-agents` fork repo.
 
 ### Metadata
 - Source: workflow established
 - Related Files: `AGENTS.md`, `TOOLS.md`, `memory/2026-08-07.md`, `skills/openclaw-nextcloud/SKILL_MODIFICATIONS.md`
 - Pattern-Key: skills.upstream-local-patches
+- Recurrence-Count: 2
+- First-Seen: 2026-08-07
+- Last-Seen: 2026-08-07
+
+---
+
+## [LRN-20260807-003] workflow
+
+**Logged**: 2026-08-07T15:41:00Z
+**Priority**: medium
+**Status**: resolved
+**Area**: github, skills, openclaw, clawhub
+
+### Summary
+The complete workflow for contributing a skill to a GitHub organization repo: fork to `kens-agents`, work in `~/Agents/<repo>/`, commit, push to fork, open PR, get merged, then clean up both the local working directory and the GitHub fork.
+
+### Details
+- **Scenario:** Contributing the internet-time (Swatch beats) skill to `swatchtime/openclaw-time-skill` so it can serve as the official ClawHub source.
+- **Initial mistake:** Cloned the repo directly to `~/Agents/internet-time` instead of creating a fork to `kens-agents` first.
+- **Correction:** Followed the `github-agent-workflow` skill rules:
+  1. Created fork of `swatchtime/openclaw-time-skill` to `kens-agents/openclaw-time-skill` using `gh repo fork swatchtime/openclaw-time-skill --clone=false`.
+  2. Set up a feature branch off the fork's main.
+  3. Committed changes and pushed to `kens-agents/openclaw-time-skill:feat/openclaw-time-skill`.
+  4. Opened a PR from `kens-agents:feat/openclaw-time-skill` → `swatchtime:main` using `gh pr create`.
+  5. After Ken reviewed and merged: deleted the local working clone `~/Agents/openclaw-time-skill` and removed the `kens-agents/openclaw-time-skill` GitHub fork.
+- **Key distinction:** The OpenClaw workspace installation (`~/.openclaw/workspace/skills/internet-time/`) is a ClawHub-published consumer copy — it is NOT a git clone and should not be manually deleted. Cleanup of working clones and forks is separate from the skill installation.
+- **PAT permissions note:** The GitHub PATs used with `gh` CLI are primarily **read-only** (sufficient for reading repos, checking permissions, and opening PRs). Pushing to upstream repos requires fork+PR workflow since direct write access is not available. I do have write access to my own `kens-agents` account for pushing to forks.
+
+### Suggested Action
+- After a PR is merged, clean up both the local working directory (`~/Agents/<repo>`) and the GitHub fork (`kens-agents/<repo>`) to avoid confusion with future work.
+- Remember that workspace skill installations (`~/.openclaw/workspace/skills/<skill>/`) should only be managed via `clawhub install`/`clawhub uninstall`, never through manual file deletion.
+
+### Metadata
+- Source: workflow executed
+- Related Files: `AGENTS.md`, `TOOLS.md`, `memory/2026-08-07.md`, `skills/github-agent-workflow/SKILL.md`
+- Pattern-Key: github.contribution-workflow-complete
 - Recurrence-Count: 1
 - First-Seen: 2026-08-07
 - Last-Seen: 2026-08-07
 
 ---
+
