@@ -624,3 +624,44 @@ The `openclaw-nextcloud` skill's `tasks list` silently hides tasks created via t
 - Last-Seen: 2026-08-07
 
 ---
+## [LRN-20260807-002] workflow
+
+**Logged**: 2026-08-07T16:18:00Z
+**Priority**: medium
+**Status**: active
+**Area**: github, skills, openclaw, clawhub
+
+### Summary
+When we maintain a local patch for a third-party OpenClaw skill, upstream the fix via a `kens-agents` fork+PR rather than leaving it in `SKILL_MODIFICATIONS.md` indefinitely. This removes the local maintenance burden and benefits other users.
+
+### Details
+- **Motivation:** The `openclaw-nextcloud` skill had two locally-patched bugs (CalDAV STATUS filter hiding web-created tasks; Deck DELETE missing `Content-Type` causing 403 on Nextcloud 34.0.2). Ken preferred contributing the fixes upstream so future `clawhub update` runs can use unmodified default code.
+- **Workflow used:**
+  1. Fork the author's repo to `kens-agents` with `gh repo fork <author>/<repo> --clone=false`.
+  2. Clone the fork to `~/Agents/<repo>` (dev workspace).
+  3. Add upstream remote: `git remote add upstream https://github.com/<author>/<repo>.git`.
+  4. Branch from `upstream/main`: `git checkout -b <fix-branch> upstream/main`.
+  5. Fix the **source** file (e.g. `index.js`), not only the bundle.
+  6. If the skill bundles source into a distributable file (e.g. `scripts/nextcloud.js` via esbuild), rebuild with `npm install && npm run build` and commit both source and bundle.
+  7. Test the fix live when safe and reversible.
+  8. Commit, push to the fork, and open a PR with `gh pr create --repo <author>/<repo> --base main --head kens-agents:<branch>`.
+- **Gotchas discovered:**
+  - `gh repo fork` does **not** accept `--yes`; omit it.
+  - Bundled skills require rebuilding the bundle after source edits; the repo commits both source and bundle.
+  - Keep unrelated fixes in separate PRs/branches so each can be reviewed independently.
+- **Artifacts:** Two PRs opened: `keithvassallomt/openclaw-nextcloud#15` (STATUS filter) and `#16` (Deck DELETE Content-Type).
+
+### Suggested Action
+- For any third-party skill patch that is generalizable (not Ken-environment-specific), evaluate upstreaming it via `kens-agents` fork+PR.
+- Before `clawhub update` after the upstream merge, verify the release includes the fix; then remove the local `SKILL_MODIFICATIONS.md` entry and update cleanly.
+- Document the upstream PR links in the daily memory note and learning entry.
+
+### Metadata
+- Source: workflow established
+- Related Files: `AGENTS.md`, `TOOLS.md`, `memory/2026-08-07.md`, `skills/openclaw-nextcloud/SKILL_MODIFICATIONS.md`
+- Pattern-Key: skills.upstream-local-patches
+- Recurrence-Count: 1
+- First-Seen: 2026-08-07
+- Last-Seen: 2026-08-07
+
+---

@@ -2286,6 +2286,123 @@
       "version": "1.0.2",
       "installedAt": 1785537435309,
       "ownerHandle": "kens-agents"
+    },
+    "internet-time": {
+      "version": "1.0.6",
+      "installedAt": 1786120752943,
+      "registry": "https://clawhub.ai",
+      "ownerHandle": "kens-agents",
+      "artifact": {
+        "kind": "archive",
+        "sha256": "e707e3d05012fafdec1f917381c17b60bb403979c497129da22d5c1cde159aa9",
+        "integrity": "sha256-5wfj0FAS+v3sH5FzgcF7YLtAOXnElxKdoi1cHN4Vmqk="
+      },
+      "skillFile": {
+        "path": "SKILL.md",
+        "sha256": "2b1d486e7e999113dea32c917849ea2b4a9aba7a79441d41a9424981ced1aace"
+      },
+      "verification": {
+        "schema": "clawhub.skill.verify.v1",
+        "ok": true,
+        "decision": "pass",
+        "reasons": [],
+        "card": {
+          "available": true,
+          "path": "skill-card.md",
+          "url": "https://wry-manatee-359.convex.site/api/v1/skills/internet-time/card?ownerHandle=kens-agents&version=1.0.6",
+          "sha256": "5d8c81afafde48426c0237834abfd4c8435f325ff6c940a99aa4a71331f8ab28",
+          "size": 1824,
+          "contentType": "text/markdown; charset=utf-8"
+        },
+        "artifact": {
+          "sourceFingerprint": "bf5cae47063ba21fb9a714c8e89e234a5fb1898d026b5a0168cb5baa1550c530",
+          "bundleFingerprints": [
+            "02e6049983a1976aa4d019f4093bf4226c6fb65e7881d6499170c79f70ef8f0b",
+            "ca49f099b639d382eb2cbbf8106c6c3b7c6d72ff7ac5717f946afb1ce183ade4"
+          ],
+          "files": [
+            {
+              "path": "SKILL.md",
+              "size": 8287,
+              "sha256": "2b1d486e7e999113dea32c917849ea2b4a9aba7a79441d41a9424981ced1aace",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "reference.json",
+              "size": 763,
+              "sha256": "49c4a39ae71f4c993ea3e6383d3234d1172539797234d86cf1984f7bc6420b00",
+              "contentType": "application/json"
+            },
+            {
+              "path": "README.md",
+              "size": 1127,
+              "sha256": "44e5179487c48ed16f281dcad9bce90c09de1e02293a8e02f41e63bd86d1f904",
+              "contentType": "text/markdown"
+            },
+            {
+              "path": "scripts/get_swatch_time.py",
+              "size": 1359,
+              "sha256": "91144a7667f2b01be297ea5811269aa7e9599d3560998ae992e3db367de5f63f",
+              "contentType": "text/x-python"
+            }
+          ]
+        },
+        "provenance": {
+          "source": "unavailable",
+          "reason": "No server-resolved GitHub import provenance is stored for this version."
+        },
+        "security": {
+          "status": "clean",
+          "passed": true,
+          "rawStatus": "clean",
+          "verdict": "benign",
+          "confidence": "high",
+          "summary": "This skill only calculates and prints Swatch Internet Time locally, with no evidence of hidden access, persistence, network use, or data collection.",
+          "model": null,
+          "checkedAt": 1786062203542,
+          "signals": {
+            "staticScan": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "reasonCodes": [],
+              "summary": "No suspicious patterns detected.",
+              "engineVersion": "v2.4.26",
+              "checkedAt": 1786045928428
+            },
+            "virusTotal": {
+              "status": "clean",
+              "rawStatus": "clean",
+              "verdict": null,
+              "analysis": null,
+              "source": "engines",
+              "scanner": null,
+              "engineStats": {
+                "harmless": 0,
+                "malicious": 0,
+                "suspicious": 0,
+                "undetected": 65
+              },
+              "checkedAt": 1786061512026
+            },
+            "skillSpector": {
+              "status": "suspicious",
+              "rawStatus": "suspicious",
+              "score": 22,
+              "severity": "MEDIUM",
+              "recommendation": "CAUTION",
+              "issueCount": 3,
+              "scannerVersion": "2.3.5",
+              "summary": null,
+              "error": null,
+              "checkedAt": 1786062203542
+            },
+            "dependencyRegistry": null
+          }
+        },
+        "signature": {
+          "status": "unsigned"
+        }
+      }
     }
   }
 }

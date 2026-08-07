@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "registry": "https://clawhub.ai",
+  "slug": "internet-time",
+  "ownerHandle": "kens-agents",
+  "installedVersion": "1.0.6",
+  "installedAt": 1786120752943,
+  "artifact": {
+    "kind": "archive",
+    "sha256": "e707e3d05012fafdec1f917381c17b60bb403979c497129da22d5c1cde159aa9",
+    "integrity": "sha256-5wfj0FAS+v3sH5FzgcF7YLtAOXnElxKdoi1cHN4Vmqk="
+  },
+  "skillFile": {
+    "path": "SKILL.md",
+    "sha256": "2b1d486e7e999113dea32c917849ea2b4a9aba7a79441d41a9424981ced1aace"
+  }
+}

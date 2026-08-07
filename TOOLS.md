@@ -47,7 +47,8 @@ Uses local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`); no external AP
 ### ClawHub / Skill updates
 - Before `clawhub update <skill>`: check `skills/<skill>/SKILL_MODIFICATIONS.md` for documented local patches (some installs patch the bundle). A local patch makes `clawhub update` fail with "local changes (no match)" until `--force` is used — and `--force` **overwrites** the patch.
 - Non-destructive version check: `clawhub inspect <skill> --version <v> --file index.js` fetches the target source (<=200KB) without touching the installed skill — compare filters/behavior before deciding to update.
-- After a forced update, re-apply local patches from `SKILL_MODIFICATIONS.md` (e.g. openclaw-nextcloud: swap the 4 Deck `DELETE` calls from `this._headers` to `this._jsonHeaders` for the Nextcloud 34.x 403 fix).
+- **Prefer upstreaming generalizable patches.** For third-party skills, fork the author's repo to `kens-agents`, fix in `~/Agents/<repo>/`, rebuild the bundle if present, and open a PR. Once merged and released, remove the local `SKILL_MODIFICATIONS.md` entry and update cleanly.
+- After a forced update, re-apply local patches from `SKILL_MODIFICATIONS.md` (e.g. openclaw-nextcloud: swap the 4 Deck `DELETE` calls from `this._headers` to `this._jsonHeaders` for the Nextcloud 34.x 403 fix) until the upstream PR is released.
 
 ### Deck Date Sync
 - Skill: `skills/deck-date-sync/SKILL.md` (local). GitHub is source of truth; confirm before updating.
@@ -112,6 +113,8 @@ See `docs/credentials.md` for the full pass entry table and GPG unlock notes.
 
 ## Tools & Operations
 
+- **`gh repo fork` has no `--yes` flag.** Use `gh repo fork <author>/<repo> --clone=false` (non-interactive) and clone separately.
+- **Bundled skills require rebuilding after source edits.** E.g. `openclaw-nextcloud` bundles `index.js` → `scripts/nextcloud.js` with `npm run build`; commit both files.
 - **Use `edit` for scattered changes:** For files with multiple scattered changes, use the `edit` tool instead of `apply_patch` — `edit` matches on unique text blocks, not exact line numbers.
 - **npm audit fixes:** `npm audit fix --force` can introduce SemVer-major breaking changes that silently break builds. Always rebuild and run tests after.
 - **Config references before deletion:** Before deleting any file, search all config files (e.g., `vitest.config.js`, `tsconfig.json`, `rollup.config.js`) for aliases or references to it.

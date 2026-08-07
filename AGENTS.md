@@ -106,6 +106,9 @@ Prune IDEAS.md occasionally — mark stale entries `[deprecated]`.
 
 See `docs/github-workflow.md` for the full workflow and rules.
 
+- **Never push directly to `kendawson-online`** — always fork+PR.
+- **For third-party repos (e.g. upstream OpenClaw skills), fork the author's repo to `kens-agents`**, work in `~/Agents/<repo>/`, and open PRs back to upstream. This lets us drop local `SKILL_MODIFICATIONS.md` patches once the fixes are merged and released.
+
 ## Nextcloud Deck Methodology
 
 See `docs/deck-methodology.md` for full conventions and board rules.
