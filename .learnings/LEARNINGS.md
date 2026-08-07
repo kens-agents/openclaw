@@ -560,3 +560,67 @@ To publish a skill to ClawHub that installs under a scoped directory (e.g. `skil
 - Pattern-Key: clawhub.scoped-installation
 - Recurrence-Count: 1
 - First-Seen: 2026-08-06
+## [LRN-20260807-001] best_practice
+
+**Logged**: 2026-08-07T15:03:44Z
+**Priority**: medium
+**Status**: pending
+**Area**: nextcloud, skills, caldav
+
+### Summary
+The `openclaw-nextcloud` skill's `tasks list` silently hides tasks created via the Nextcloud **Tasks web app** that lack an explicit `STATUS` property; only tasks with an explicit `STATUS:NEEDS-ACTION` (e.g. agent-created, or Android-app-created) are returned. The hidden tasks exist server-side and are visible in the web UI — they are filtered out by a CalDAV report filter, not missing.
+
+### Details
+- `getTodos` (`index.js`) runs a CalDAV `REPORT calendar-query` with:
+  ```xml
+  <c:prop-filter name="STATUS">
+    <c:text-match negate-condition="yes">COMPLETED</c:text-match>
+  </c:prop-filter>
+  ```
+- Per RFC 4791 §3.6.4, a `prop-filter` containing a `text-match` child matches only VTODOs where `STATUS` **exists** AND is not `COMPLETED`. VTODOs that omit `STATUS` (implicit `NEEDS-ACTION`) are excluded entirely — even though the skill's own JS parser already defaults a missing `STATUS` to `NEEDS-ACTION`.
+- Evidence: a raw CalDAV `PROPFIND` on `…/calendars/<user>/to-do-list/` (Depth:1, no STATUS filter) returned all 23 resources, including the 5 "invisible" tasks. Each web app v0.18.1 VTODO omitted `STATUS`; each Android-app VTODO had `STATUS:NEEDS-ACTION`. After injecting `STATUS:NEEDS-ACTION` into the 5 web-created tasks via CalDAV `PUT` (UID preserved), `tasks list` returned all 7.
+- Root cause: the web Tasks app (v0.18.1) omits `STATUS` on active todos; the skill's read filter treats "no `STATUS` property" as "exclude". This only affects `tasks list` (read). `tasks create` always writes `STATUS:NEEDS-ACTION`, which is why agent-created tasks are unaffected.
+
+### Suggested Action
+- For the skill: in `getTodos`, drop the `STATUS` `prop-filter` from the `calendar-query` REPORT and instead post-filter in JavaScript — return all VTODOs and omit `STATUS:COMPLETED` in JS (the parser already normalizes missing `STATUS` to `NEEDS-ACTION`). Upstream issue filed: keithvassallomt/openclaw-nextcloud#14.
+- For operators until fixed: ensure web-created tasks carry `STATUS:NEEDS-ACTION`. Quick UI trick: in Nextcloud Tasks web app, mark the task Complete then set it back to Active — that round-trip writes `STATUS:NEEDS-ACTION`. Documented as a gotcha in `TOOLS.md` → Nextcloud Tasks.
+
+### Metadata
+- Source: discovered
+- Related Files: `skills/openclaw-nextcloud/index.js` (`getTodos`), `TOOLS.md` (Nextcloud Tasks gotcha)
+- Pattern-Key: nextcloud.tasks-status-filter
+- Recurrence-Count: 1
+- First-Seen: 2026-08-07
+- Last-Seen: 2026-08-07
+
+---
+## [LRN-20260807-001] best_practice
+
+**Logged**: 2026-08-07T15:12:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: nextcloud, skills, caldav
+
+### Summary
+`openclaw-nextcloud` `tasks list` hides CalDAV VTODOs that lack an explicit `STATUS` property (e.g. tasks created via the Nextcloud Tasks web app), even though the tasks exist server-side and are visible in the web UI. Diagnose with a raw CalDAV PROPFIND; verify target versions non-destructively with `clawhub inspect --file` before updating a locally-patched skill.
+
+### Details
+- **Bug:** `getTodos` (index.js / scripts/nextcloud.js) filters the CalDAV `REPORT calendar-query` with `<c:prop-filter name="STATUS"><c:text-match negate-condition="yes">COMPLETED</c:text-match></c:prop-filter>`. Per RFC 4791 §3.6.4, a `prop-filter` with a `text-match` child matches only VTODOs where `STATUS` **exists**; `negate-condition` inverts only the text match, not existence. VTODOs omitting `STATUS` (implicit `NEEDS-ACTION`) are excluded.
+- **Asymmetry:** agent-created tasks and Android-app tasks include `STATUS:NEEDS-ACTION` and are visible; the web Tasks app v0.18.1 (PRODID `//-//Nextcloud Tasks v0.18.1`) omits `STATUS` on active todos and those are invisible. (Server: Nextcloud 34.0.2.1.)
+- **Evidence:** a raw CalDAV PROPFIND (Depth:1, no STATUS filter) on `…/calendars/<user>/to-do-list/` returned all 21 VTODOs (incl. the 5 "missing"); injecting `STATUS:NEEDS-ACTION` into each via CalDAV `PUT` (UID + `If-Match` etag) made all 7 appear in `tasks list`.
+- **Fix (proposed):** in `getTodos`, drop the `STATUS` `prop-filter` from the report and post-filter `COMPLETED` in JS (the parser already defaults a missing `STATUS` to `NEEDS-ACTION`). Upstream issue: `keithvassallomt/openclaw-nextcloud#14`.
+- **Version check:** `clawhub inspect openclaw-nextcloud --version 0.3.3 --file index.js` (non-destructive, fetches source ≤200KB without installing) confirmed 0.3.3 still contains the buggy filter AND the unpatched Deck `DELETE` using `this._headers` (no `Content-Type`) — 0.3.3 fixes neither, so updating the live install is not yet warranted.
+
+### Suggested Action
+- **Author**: replace the `prop-filter STATUS` server-side exclusion with a client-side JS check (omit `STATUS:COMPLETED` after parse).
+- **Operators**: use the Complete→Active round-trip (or a raw CalDAV `PUT`, UID+`If-Match`) to set `STATUS:NEEDS-ACTION` on web-created tasks; before `clawhub update`, consult `skills/<skill>/SKILL_MODIFICATIONS.md` and compare target source with `clawhub inspect --file` to avoid clobbering local patches (`--force` overwrites them).
+
+### Metadata
+- Source: discovered
+- Related Files: `skills/openclaw-nextcloud/index.js` (`getTodos`), `skills/openclaw-nextcloud/scripts/nextcloud.js`, `TOOLS.md` (Nextcloud Tasks, ClawHub / Skill updates)
+- Pattern-Key: nextcloud.tasks-status-filter
+- Recurrence-Count: 1
+- First-Seen: 2026-08-07
+- Last-Seen: 2026-08-07
+
+---

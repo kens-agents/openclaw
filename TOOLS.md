@@ -38,6 +38,17 @@ Uses local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`); no external AP
 ### Nextcloud Files
 - Use `files get` (WebDAV). `data.content` is a string — extract byte-safely. No vision model; ask Ken for image descriptions.
 
+### Nextcloud Tasks (CalDAV)
+- ⚠️ **Known bug:** `tasks list` hides tasks created via the Nextcloud **Tasks web app** that lack an explicit `STATUS` property. The skill's CalDAV `calendar-query` uses a `<c:prop-filter name="STATUS"><c:text-match negate-condition="yes">COMPLETED</c:text-match</c:prop-filter>`, which (per RFC 4791 §3.6.4) only matches VTODOs where `STATUS` **exists** — so web app v0.18.1 todos that omit `STATUS` (implicit `NEEDS-ACTION`) are dropped, even though they exist server-side and appear in the web UI.
+  - Agent-created tasks (`tasks create`) always write `STATUS:NEEDS-ACTION`, so they're visible. Android-app tasks also include `STATUS:NEEDS-ACTION`.
+  - Raw CalDAV ground truth (Depth:1 PROPFIND, no status filter) on `…/remote.php/dav/calendars/<user>/to-do-list/` returns every VTODO including the hidden ones. Fix upstream: `keithvassallomt/openclaw-nextcloud#14`.
+- **Workaround (until fixed):** give the task an explicit `STATUS:NEEDS-ACTION`. In the Nextcloud Tasks web app, open the task → tick Complete → immediately un-tick it; that round-trip writes `STATUS:NEEDS-ACTION`. The task then appears in `tasks list`. The agent can also inject it via a raw CalDAV `PUT` (UID preserved, guarded by `If-Match` etag). See `skills/openclaw-nextcloud/index.js` `getTodos`.
+
+### ClawHub / Skill updates
+- Before `clawhub update <skill>`: check `skills/<skill>/SKILL_MODIFICATIONS.md` for documented local patches (some installs patch the bundle). A local patch makes `clawhub update` fail with "local changes (no match)" until `--force` is used — and `--force` **overwrites** the patch.
+- Non-destructive version check: `clawhub inspect <skill> --version <v> --file index.js` fetches the target source (<=200KB) without touching the installed skill — compare filters/behavior before deciding to update.
+- After a forced update, re-apply local patches from `SKILL_MODIFICATIONS.md` (e.g. openclaw-nextcloud: swap the 4 Deck `DELETE` calls from `this._headers` to `this._jsonHeaders` for the Nextcloud 34.x 403 fix).
+
 ### Deck Date Sync
 - Skill: `skills/deck-date-sync/SKILL.md` (local). GitHub is source of truth; confirm before updating.
 - Projects board id: 3.
