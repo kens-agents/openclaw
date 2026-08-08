@@ -15,8 +15,10 @@ def fetch_unseen_count():
     if not os.path.exists(SCRIPT_PATH):
         return None
     try:
+        # Use the venv Python where hostinger_mail_api is installed
+        venv_python = os.path.join(os.path.dirname(SCRIPT_PATH), '.venv', 'bin', 'python3')
         result = subprocess.run(
-            [sys.executable, SCRIPT_PATH, 'messages', 'list', '--folder', 'INBOX'],
+            [venv_python, SCRIPT_PATH, 'messages', 'list', '--folder', 'INBOX'],
             capture_output=True, text=True, check=True
         )
         data = json.loads(result.stdout)

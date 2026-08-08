@@ -1855,11 +1855,6 @@
         }
       }
     },
-    "@kens-agents/bootstrap-docs-v5-3-8": {
-      "version": "1.0.0",
-      "installedAt": 1785355704096,
-      "ownerHandle": "kens-agents"
-    },
     "@kens-agents/preact-docs-v10-29-7": {
       "version": "1.0.0",
       "installedAt": 1785355711847,
@@ -2014,6 +2009,11 @@
       "version": "0.4.2",
       "installedAt": 1786200835077,
       "ownerHandle": "keithvassallomt"
+    },
+    "@kens-agents/bootstrap-docs-v5-3-8": {
+      "version": "1.0.0",
+      "installedAt": 1786215120158,
+      "ownerHandle": "kens-agents"
     }
   }
 }

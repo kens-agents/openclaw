@@ -215,7 +215,7 @@ def cmd_messages_read(args):
         try:
             text = api.get_message_text(mailbox_id, args.folder, args.uid)
             out = {
-                "plain": text.data.plain if text.data.plain else "",
+                "plain": text.data.text if text.data.text else "",
                 "html": text.data.html if text.data.html else "",
             }
             print(json.dumps({"data": out}, indent=2))
