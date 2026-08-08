@@ -168,6 +168,7 @@ secrets live off-GitHub. See `docs/credentials.md` for the full entry table.
 | `github` | GitHub CLI operations (issues, PRs, CI) |
 | `github-agent-workflow` | Fork+PR workflow for agent→Ken code contributions |
 | `openclaw-nextcloud` | Nextcloud (Notes, Tasks, Calendar, Files, Deck) |
+| `search-clawdocs` | Unified OpenClaw documentation retrieval (clawddocs discovery + web_fetch) |
 | `self-improving-agent` | Learnings, errors, and feature request capture |
 | `skills-creator` | Skill creation guidance and review |
 | `workspace-context-audit` | Periodic audit of workspace files against best practices |

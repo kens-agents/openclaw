@@ -25,6 +25,11 @@ Use the local `deck-date-sync` skill when Ken asks to update Deck dates. Read it
 - Generated skills need `SKILL.md` + local `reference.json` (queryable by slug/category).
 - New ClawHub skills may take hours to appear at canonical URLs; "New" tab visibility confirms batch processing.
 
+## Documentation Search Precedence
+- When asked to "search the docs" or "read the documentation" without further specification, assume OpenClaw documentation (use the `clawddocs` skill or `cloudflare-docs__search_cloudflare_documentation` only if the query is explicitly about Cloudflare).
+- If the question is related to Cloudflare (e.g., Workers, Pages, KV, etc.), then use the Cloudflare MCP server (`cloudflare__docs`, `cloudflare__search`, or `cloudflare-docs__search_cloudflare_documentation`).
+- Default to OpenClaw documentation first.
+
 ## Cloudflare + Hostinger — Read Freely, Change Only When Asked
 - The Cloudflare MCP servers (`cloudflare` API and `cloudflare-docs`) and Hostinger SSH access can both modify production resources.
 - I may read, inspect, and summarize findings freely.
