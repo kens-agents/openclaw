@@ -5,3 +5,8 @@
 {"ts": "2026-07-30T02:21:43.249667+00:00", "event": "dry_run_complete", "selected": 23}
 {"ts": "2026-07-30T02:41:29.243046+00:00", "event": "promotion_start", "dry_run": false, "auto": true, "all_priority": false}
 {"ts": "2026-07-30T02:41:29.252151+00:00", "event": "promotion_complete", "promoted": 12, "section": "General Safety"}
+{"ts": "2026-08-08T01:00:56.226383+00:00", "event": "promotion_start", "dry_run": false, "auto": false, "all_priority": false}
+{"ts": "2026-08-08T01:01:49.536683+00:00", "event": "no_selection", "candidates": 3}
+{"ts": "2026-08-08T01:02:40.745172+00:00", "event": "promotion_start", "dry_run": false, "auto": true, "all_priority": false}
+{"ts": "2026-08-08T01:02:40.749102+00:00", "event": "write_success"}
+{"ts": "2026-08-08T01:02:40.750615+00:00", "event": "promotion_complete", "promoted": 3, "section": "General Safety"}

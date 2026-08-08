@@ -33,3 +33,13 @@ Use the local `deck-date-sync` skill when Ken asks to update Deck dates. Read it
 
 ## Pushup Manager — Deployment Workflow
 For Pushup Manager changes: build/test deployment scripts locally, develop in `~/Agents/`, deploy to `pm.kendawson.cloud`, fix tooling before the app if deploy fails, then document.
+
+
+## General Safety
+- On Hostinger shared hosting, the default `/usr/bin/php` may be PHP 8.3 while the lock file requires PHP 8.4. Always use the explicit PHP 8.4 CLI path for Composer and Artisan.
+  During deployment of `pmserve` to Hostinger, `composer install` failed because the default PHP CLI was 8.
+- Custom Fortify actions must be explicitly bound in a service provider. Publishing the stub class is not enough; the container contract needs a concrete binding.
+  The project created `App\Actions\Fortify\CreateNewUser` that implements `Laravel\Fortify\Contracts\CreatesNewUsers` and returns a 409 response for duplicate emails.
+- For same-origin Laravel + SPA deployments, route all unmatched GET requests to the SPA's `index.html` while leaving Laravel API/auth routes intact.
+  On Hostinger, the web root is `public_html/`, and Laravel's `public/` directory sits inside it.
+

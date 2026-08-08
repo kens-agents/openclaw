@@ -123,6 +123,12 @@ See `docs/credentials.md` for the full pass entry table and GPG unlock notes.
 - **Timer cleanup:** Always track `setTimeout`/`setInterval` handles and clear them in cleanup — leaked timers crash after environment teardown.
 - **Shell quoting for multi-line content:** Shell quoting breaks multi-line markdown content passed as CLI arguments. Use file-based input (`format` tool) instead.
 - **SDK field discovery:** Use a diagnostic script to discover actual field names before assuming when building a CLI wrapper against an unfamiliar SDK.
+- **ClawHub scoped installation: `openclaw skills install` vs `clawhub install`.** These two tools install scoped commands differently:
+  - `openclaw skills install @owner/<slug>` installs to `skills/<slug>/` (strips the owner prefix — NOT scoped)
+  - `clawhub install @owner/<slug>` installs to `skills/@owner/<slug>/` (respects the owner prefix — properly scoped)
+  - Even though both commands accept the same `@owner/<slug>` format and fetch the same package, only the standalone `clawhub` CLI respects the scope in the install path.
+  - The ClawHub web UI install suggestion (`openclaw skills install @kens-agents/internet-time`) will NOT produce a scoped install.
+  - See `.learnings/LEARNINGS.md` → LRN-20260807-004.
 
 ## Scripts layout
 

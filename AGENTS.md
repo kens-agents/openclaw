@@ -94,6 +94,7 @@ Prune IDEAS.md occasionally — mark stale entries `[deprecated]`.
 - **Publishing requires explicit approval** — never publish untested skills. Local test with `openclaw skills install <local-path>`.
 - Publish with `clawhub skill publish <absolute-path>`. Root-level non-`.md` files are excluded; put JSON data in `scripts/`.
 - New skills may take an hour to appear on the "New" tab. See `docs/clawhub/` for the full workflow.
+- **Scoped installation matters.** `clawhub install @owner/<slug>` (standalone CLI) installs to `skills/@owner/<slug>/` (scoped). `openclaw skills install @owner/<slug>` installs to `skills/<slug>/` (strips the prefix — NOT scoped). Use `clawhub install` for scoped installs. See `.learnings/LEARNINGS.md` → LRN-20260807-004.
 - Install: `openclaw skills install <skill>`; uninstall: `clawhub uninstall <skill>`.
 
 ## Docs & Context Files

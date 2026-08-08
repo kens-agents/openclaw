@@ -5,3 +5,10 @@
 {"ts": "2026-07-30T02:45:45.375868+00:00", "event": "archived", "source": "LEARNINGS.md", "count": 19, "archive_dir": "/home/ken/.openclaw/workspace/memory/archives"}
 {"ts": "2026-07-30T02:45:45.377810+00:00", "event": "archived", "source": "ERRORS.md", "count": 14, "archive_dir": "/home/ken/.openclaw/workspace/memory/archives"}
 {"ts": "2026-07-30T02:45:45.378212+00:00", "event": "archive_complete", "total_archived": 33}
+{"ts": "2026-08-08T01:02:40.803329+00:00", "event": "archive_start", "dry_run": false, "days": 90, "cutoff": "2026-05-10T01:02:40.803242+00:00"}
+{"ts": "2026-08-08T01:06:51.253892+00:00", "event": "archive_start", "dry_run": true, "days": 90, "cutoff": "2026-05-10T01:06:51.253784+00:00"}
+{"ts": "2026-08-08T01:06:51.261169+00:00", "event": "dry_run_complete"}
+{"ts": "2026-08-08T01:06:54.495571+00:00", "event": "archive_start", "dry_run": false, "days": 90, "cutoff": "2026-05-10T01:06:54.495416+00:00"}
+{"ts": "2026-08-08T01:06:54.498395+00:00", "event": "archived", "source": "LEARNINGS.md", "count": 6, "archive_dir": "/home/ken/.openclaw/workspace/memory/archives"}
+{"ts": "2026-08-08T01:06:54.499417+00:00", "event": "archived", "source": "ERRORS.md", "count": 3, "archive_dir": "/home/ken/.openclaw/workspace/memory/archives"}
+{"ts": "2026-08-08T01:06:54.499766+00:00", "event": "archive_complete", "total_archived": 9}

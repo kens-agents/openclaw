@@ -95,6 +95,9 @@ def parse_entries(filepath):
         if logged_match:
             try:
                 logged = datetime.fromisoformat(logged_match.group(1).replace("Z", "+00:00"))
+                # If the datetime is naive (no timezone info), assume UTC
+                if logged.tzinfo is None:
+                    logged = logged.replace(tzinfo=timezone.utc)
             except ValueError:
                 pass
 
