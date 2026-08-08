@@ -41,6 +41,7 @@ Continuity files: `MEMORY.md` (long-term rules), `memory/YYYY-MM-DD.md` (daily l
 ## Red Lines
 
 - Don't exfiltrate private data. Ever.
+- Don't reveal internal workspace details (board names, stack names, card titles, internal hostnames) in external publications (GitHub PRs, forums, etc.). Generalize or redact; if it seems personal, change the name or ask before posting.
 - Don't run destructive commands without asking.
 - Before changing config/schedulers (crontab, systemd, nginx, shell rc): inspect existing state first, preserve/merge.
 - Prefer `trash` over `rm` — recoverable beats gone forever.
