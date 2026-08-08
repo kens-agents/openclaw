@@ -22,9 +22,7 @@ tasks:
   interval: 24h
   prompt: "Run `openclaw memory status --deep` and check: (1) Is dreaming enabled in openclaw.json? (2) Are there any errors in the dreaming sweep? (3) Has the first sweep run yet (check for DREAMS.md and memory/.dreams/)? If everything looks clean, no action needed. If there are issues, surface them."
 
-  - name: check-pr-status-openclaw-nextcloud
-    interval: 6h
-    prompt: "Execute the script at /home/ken/.openclaw/workspace/scripts/check_pr_status.py. If it outputs any message, share that message with me as it indicates a PR status change for keithvassallomt/openclaw-nextcloud PRs #15 or #16."
+  
 # General heartbeat guidance
 
 - If a task above surfaces something important, alert Ken concisely.

@@ -503,6 +503,38 @@ When we maintain a local patch for a third-party OpenClaw skill, upstream the fi
 ---
 
 
+## [LRN-20260808-001] api.github-api-pulls-defaults-to-open
+
+**Logged**: 2026-08-08T11:46:00Z
+**Priority**: high
+**Status**: pending
+**Area**: github, monitoring
+
+### Summary
+The GitHub REST API endpoint `GET /repos/{owner}/{repo}/pulls` (and thus `gh api repos/{REPO}/pulls`) returns **only open PRs** by default. There is no way to get all PRs (including closed/merged) without explicitly passing `state=all`.
+
+### Details
+- `gh api repos/keithvassallomt/openclaw-nextcloud/pulls` returns `[]` when all PRs are closed/merged, even though closed PRs exist in the repository.
+- `gh api "repos/keithvassallomt/openclaw-nextcloud/pulls?state=all"` returns all PR states including `closed`.
+- `gh pr list --repo {REPO}` also defaults to open PRs; use `--state all` explicitly.
+- This caused `check_pr_status.py` to silently fail: when both tracked PRs (#15, #16) merged, the API returned `[]`, the script saw `current={}`, printed "no current data", and exited without comparing against the saved snapshot of `{"15": "open", "16": "open"}`.
+- The bug is logged in ERRORS.md as [ERR-20260808-001] with the recommended fix: add `?state=all` to the API call.
+
+### Suggested Action
+- When fetching PRs via `gh api` or `gh pr list`, always specify `state=all` if you need to detect transitions to closed/merged.
+- Distinguish "API returned empty because the repo has no PRs" from "API returned empty because all PRs are closed" — in the latter case, the state change itself is the event to surface.
+- Use `gh pr view {N}` (which works for individual closed PRs) when you need to inspect a specific merged PR's details.
+
+### Metadata
+- Source: discovered
+- Related Files: `scripts/check_pr_status.py`, `.learnings/ERRORS.md` (ERR-20260808-001)
+- Pattern-Key: api.github-api-pulls-defaults-to-open
+- Recurrence-Count: 1
+- First-Seen: 2026-08-08
+- Last-Seen: 2026-08-08
+
+---
+
 ## [LRN-20260807-004] gotcha
 
 **Logged**: 2026-08-07T20:16:00Z

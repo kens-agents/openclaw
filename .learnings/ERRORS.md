@@ -143,6 +143,52 @@ This entry appears to be related to a GPG key unlocking issue that was resolved 
 
 ---
 
+## [ERR-20260808-001] check_pr_status.py silent failure when all tracked PRs merge
+
+**Logged**: 2026-08-08T11:46:00Z
+**Priority**: high
+**Status**: resolved
+**Area**: monitoring, github, cron
+
+### Summary
+`check_pr_status.py` failed to detect that PRs #15 and #16 in `keithvassallomt/openclaw-nextcloud` transitioned from `open` → `closed`/`merged` between 6:30–7:00 AM EDT (Aug 8). The script exited silently with "no current data" instead of reporting the state change.
+
+### Error
+```
+DEBUG: current={}
+DEBUG: no current data
+```
+
+### Context
+- **Command:** `python3 /home/ken/.openclaw/workspace/scripts/check_pr_status.py`
+- **Root cause:** The script fetches PRs via `gh api repos/{REPO}/pulls --paginate --jq '.[] | {number: .number, state: .state}'`. The GitHub REST API returns **only open PRs** by default — no `state=all` parameter was specified. When all tracked PRs become merged/closed, the API returns `[]`, so `current={}`.
+- The script treats an empty `current` dict as a fatal error: it prints `"no current data"` and exits **before** comparing against the saved state in `scripts/.state/pr_status.json` (which still held `{"15": "open", "16": "open"}` at the time of the merge).
+- **Verification:** I ran `gh api "repos/keithvassallomt/openclaw-nextcloud/pulls?state=all"` which returned all 11 PRs including #15 and #16 as `state: "closed"`. Without `?state=all`, the same call returns `[]`.
+- **Saved state location:** The state file is at `scripts/.state/pr_status.json` (not the workspace-root `.state/` directory), because `WORKSPACE = os.path.dirname(os.path.abspath(__file__))` resolves to the `scripts/` folder. This is a minor gotcha but not the primary bug.
+- PRs merged at: #15 → Aug 8 10:44 UTC (6:44 AM EDT), #16 → Aug 8 10:58 UTC (6:58 AM EDT).
+
+### Suggested Fix
+Add `?state=all` to the `gh api` URL so closed/merged PRs are included in results:
+```python
+cmd = ['gh', 'api', f'repos/{REPO}/pulls?state=all', '--paginate', '--jq', '.[] | {number: .number, state: .state}']
+```
+Additionally, the script should distinguish between "API returned empty because no PRs match" (e.g. new repo) vs "API returned empty because all PRs are closed" — in the latter case it should still save the empty state and compare against the previous snapshot, since `state="closed"` for previously-tracked PRs is itself a change worth surfacing.
+
+### Metadata
+- Reproducible: yes
+- Related Files: `scripts/check_pr_status.py`, `scripts/.state/pr_status.json`
+- Pattern-Key: api.github-api-pulls-defaults-to-open
+- Recurrence-Count: 1
+- First-Seen: 2026-08-08
+- Last-Seen: 2026-08-08
+
+### Resolution
+- **Resolved**: 2026-08-08T11:56:00Z
+- **Commit**: `scripts/check_pr_status.py` fixed — added `?state=all` to `gh api` call, made script generic with `--repo`, `--pr`, `--state-file`, `--debug` CLI flags, and verified it detects the `open → closed` transition. The `check-pr-status-openclaw-nextcloud` heartbeat task in `HEARTBEAT.md` has been removed since the PRs are now merged and monitoring is no longer needed.
+- **Notes**: PRs #15 and #16 in `keithvassallomt/openclaw-nextcloud` were both merged (Aug 8 10:44–10:58 UTC) with passing CI ("committed bundle matches index.js"). The fixes (CalDAV STATUS filter, Deck DELETE Content-Type) are now upstream. No local action required — the monitoring heartbeat check was the only consumer of this script for these PRs.
+
+---
+
 ## [ERR-20260805-001] fs.no-such-file — get_swatch_time.py wrong path
 
 **Logged**: 2026-08-05T21:40:00Z
