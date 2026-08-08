@@ -22,19 +22,7 @@ These are your standing rules and environment knowledge. Read them even if they 
 
 ## Step 3: Read your skills
 
-At minimum, scan each skill's description to know what's available:
-
-- `skills/10day-forecast/SKILL.md` — extended weather forecasts
-- `skills/clawddocs/SKILL.md` — OpenClaw documentation navigation
-- `skills/deck-date-sync/SKILL.md` — sync GitHub dates to Nextcloud Deck
-- `skills/github/SKILL.md` — GitHub CLI operations
-- `skills/github-agent-workflow/SKILL.md` — fork+PR workflow
-- `skills/@keithvassallomt/openclaw-nextcloud/SKILL.md` — Nextcloud (Notes, Tasks, Calendar, Files, Deck)
-- `skills/self-improving-agent/SKILL.md` — learnings and error tracking
-- `skills/workspace-context-audit/SKILL.md` — periodic audit of workspace files against best practices
-- `skills/weather/SKILL.md` — current weather forecasts
-
-Only read the full SKILL.md when a task matches that skill — the scan is enough for awareness.
+Run `clawhub list` to see all installed skills. Focus on the ones marked as "Ready" — these are the ones available for use. Only read the full SKILL.md when a task matches that skill; the listing is enough for awareness.
 
 ## Step 4: Read recent memory and learnings
 

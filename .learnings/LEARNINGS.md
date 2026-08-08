@@ -575,3 +575,59 @@ This discrepancy was discovered when v1.0.6 of internet-time was published via t
 - First-Seen: 2026-08-07
 - Last-Seen: 2026-08-07
 
+---
+
+## [LRN-20260808-002] best_practice
+
+**Logged**: 2026-08-08T12:25:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: nextcloud, skills, tasks, caldav
+
+### Summary
+openclaw-nextcloud has two task-marking subcommands with different purposes: tasks edit (field updates) and tasks complete (marks as done). The edit subcommand does NOT support a --status option — passing --status COMPLETED is silently ignored (no error, no effect). Use tasks complete --uid <uid> to mark a task done.
+
+### Details
+- tasks edit CLI parser recognizes: --uid, --calendar, --title, --due, --priority, --description, --description-file. It does NOT parse --status.
+- When --status COMPLETED is passed to tasks edit, args.indexOf("--status") returns -1 (not found among the recognized options), so updates remains {} and updateTask(uid, calendar, {}) is called with an empty updates object — resulting in a no-op PUT with no changes.
+- tasks complete --uid <uid> calls CalDAV.completeTask(uid, calendar) which properly sets STATUS:COMPLETED, adds a COMPLETED date property, and sets PERCENT-COMPLETE:100.
+- This behavior is the same in v0.3.1 and v0.4.2 — tasks complete is NOT a new feature in v0.4.2.
+- After completion, the task disappears from tasks list because the CalDAV query filters out STATUS:COMPLETED tasks by design (not a bug).
+
+### Suggested Action
+- When the user says "mark as done/complete/finished", always use tasks complete --uid <uid>, never tasks edit --status COMPLETED.
+- This gotcha is documented in TOOLS.md -> openclaw-nextcloud Tasks — Completing tasks section.
+
+### Metadata
+- Source: discovered
+- Related Files: skills/@keithvassallomt/openclaw-nextcloud/scripts/nextcloud.js, TOOLS.md
+- Pattern-Key: nextcloud.tasks-edit-no-status-option
+- Recurrence-Count: 1
+- First-Seen: 2026-08-08
+- Last-Seen: 2026-08-08
+
+---
+
+## [LRN-20260808-003] knowledge_gap
+
+**Logged**: 2026-08-08T12:30:00Z
+**Priority**: low
+**Status**: pending
+**Area**: nextcloud, skills, versioning
+
+### Summary
+Confirmed by inspecting the old v0.3.1 source (clawed from a temp download) that the tasks complete subcommand and the lack of --status support in tasks edit are present in BOTH v0.3.1 and v0.4.2 — tasks complete is NOT a new v0.4.2 feature.
+
+### Details
+- Checked /home/ken/Agents/temp/index.js (v0.3.1 source) at line 1955: `else if (subCommand === 'complete') { ... CalDAV.completeTask(uid, calendar) }` — same pattern as v0.4.2.
+- v0.3.1 SKILL.md (line 136) also lists `tasks complete --uid <u> [--calendar <c>]` as a documented command.
+- v0.3.1 tasks edit also only supports: --uid, --calendar, --title, --due, --priority, --description — no --status (confirmed in both SKILL.md line 134 and the CLI parser in index.js).
+- Temp directory was trashed after inspection.
+
+### Metadata
+- Source: verified
+- Related Files: memory/2026-08-08.md
+- Pattern-Key: nextcloud.tasks-edit-no-status-option
+- Recurrence-Count: 1
+- First-Seen: 2026-08-08
+- Last-Seen: 2026-08-08

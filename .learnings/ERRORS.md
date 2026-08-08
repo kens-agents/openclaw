@@ -219,3 +219,45 @@ This issue has been diagnosed and is already being tracked in IDEAS.md for a fut
 - Recurrence-Count: 1
 - First-Seen: 2026-08-05
 - Last-Seen: 2026-08-05
+
+---
+
+## [ERR-20260808-002] openclaw-nextcloud tasks edit --status silently ignored
+
+**Logged**: 2026-08-08T12:15:00Z
+**Priority**: low
+**Status**: resolved
+**Area**: nextcloud, tasks, caldav
+
+### Summary
+Attempted to mark a Nextcloud task as complete using `tasks edit --uid <uid> --status COMPLETED`. The command returned success but the task remained NEEDS-ACTION on the server — the --status argument was silently dropped by the CLI parser.
+
+### Error
+```
+Command: node scripts/nextcloud.js tasks edit --uid 89bba5dd-b8c4-40d1-b553-ec2077f26f5f --status COMPLETED
+Return: {"status": "success", "data": {"uid": "89bba5dd-...", "status": "updated"}}
+Result: Task still showed NEEDS-ACTION in subsequent tasks list query
+```
+
+### Context
+- The `tasks edit` subcommand parser only recognizes: --uid, --calendar, --title, --due, --priority, --description, --description-file.
+- --status is NOT in the recognized options, so `args.indexOf("--status")` returns -1 and updates stays empty `{}`.
+- `updateTask(uid, calendar, {})` is called with an empty updates object — a no-op that still returns success.
+- Root cause: misunderstanding the command structure. The correct command is `tasks complete --uid <uid>` (a separate subcommand that calls CalDAV.completeTask, which sets STATUS:COMPLETED, COMPLETED date, and PERCENT-COMPLETE:100).
+- Verified: tasks complete --uid <uid> returned `{"status": "completed"}` and the task disappeared from tasks list.
+
+### Suggested Fix
+- Use `tasks complete --uid <uid>` instead of `tasks edit --uid <uid> --status COMPLETED`.
+- Documented in TOOLS.md under "openclaw-nextcloud Tasks — Completing tasks" and LEARNINGS.md as [LRN-20260808-002].
+
+### Metadata
+- Reproducible: yes
+- Related Files: skills/@keithvassallomt/openclaw-nextcloud/scripts/nextcloud.js, TOOLS.md
+- Pattern-Key: shell.cli-arg-silently-ignored
+- Recurrence-Count: 1
+- First-Seen: 2026-08-08
+- Last-Seen: 2026-08-08
+
+### Resolution
+- **Resolved**: 2026-08-08T12:25:00Z
+- **Notes**: Root cause was a misunderstanding of the CLI command structure, not a bug in the skill. The fix is to use the correct `tasks complete` subcommand. Documented as a tool gotcha in TOOLS.md and a best_practice learning in LEARNINGS.md.
