@@ -29,7 +29,7 @@ At minimum, scan each skill's description to know what's available:
 - `skills/deck-date-sync/SKILL.md` — sync GitHub dates to Nextcloud Deck
 - `skills/github/SKILL.md` — GitHub CLI operations
 - `skills/github-agent-workflow/SKILL.md` — fork+PR workflow
-- `skills/openclaw-nextcloud/SKILL.md` — Nextcloud (Notes, Tasks, Calendar, Files, Deck)
+- `skills/@keithvassallomt/openclaw-nextcloud/SKILL.md` — Nextcloud (Notes, Tasks, Calendar, Files, Deck)
 - `skills/self-improving-agent/SKILL.md` — learnings and error tracking
 - `skills/workspace-context-audit/SKILL.md` — periodic audit of workspace files against best practices
 - `skills/weather/SKILL.md` — current weather forecasts

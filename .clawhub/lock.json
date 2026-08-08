@@ -1,136 +1,6 @@
 {
   "version": 1,
   "skills": {
-    "openclaw-nextcloud": {
-      "version": "0.3.1",
-      "installedAt": 1784133640108,
-      "registry": "https://clawhub.ai",
-      "artifact": {
-        "kind": "archive",
-        "sha256": "ab337c79158fa2249e6fd8a856895194bc5623469fcead536e78fabe2f29aa22",
-        "integrity": "sha256-qzN8eRWPoiSeb9ioVolRlLxWI0afzq1Tbnj6vi8pqiI="
-      },
-      "skillFile": {
-        "path": "SKILL.md",
-        "sha256": "551e3f5ce6a004aa5351317ab34603d18edd3e1ef0cad7accfd700e730d12c2c"
-      },
-      "verification": {
-        "schema": "clawhub.skill.verify.v1",
-        "ok": true,
-        "decision": "pass",
-        "reasons": [],
-        "card": {
-          "available": true,
-          "path": "skill-card.md",
-          "url": "https://wry-manatee-359.convex.site/api/v1/skills/openclaw-nextcloud/card?ownerHandle=keithvassallomt&version=0.3.1",
-          "sha256": "f4e203722ec5e63e48508d55c094372f0f34ba2c4a51da99cb378a85e0e20736",
-          "size": 2689,
-          "contentType": "text/markdown; charset=utf-8"
-        },
-        "artifact": {
-          "sourceFingerprint": "8d7b18c9d7660982b1a2c40bb4e8278191450b4c59e897ee6fb5c4001cd29d91",
-          "bundleFingerprints": [
-            "3d30ce193c6c76d19d4b358bd2fc22d75d41e504b146ab13d171f2a1b02b0498"
-          ],
-          "files": [
-            {
-              "path": "package-lock.json",
-              "size": 21317,
-              "sha256": "a8b94733ac96f0e04a91fe59c76ad02a1f3d7d2f23cb03d941d311ea29382f9f",
-              "contentType": "application/json"
-            },
-            {
-              "path": "index.js",
-              "size": 99777,
-              "sha256": "5c85b5636b309748ed129ad17a49af92d0c947b37e3cbfb01c3a838d0fe29b3b",
-              "contentType": "application/javascript"
-            },
-            {
-              "path": "package.json",
-              "size": 580,
-              "sha256": "fcf5bed56005aef4c47760c671009ffbf4e269520b45eba9397a46339eae359d",
-              "contentType": "application/json"
-            },
-            {
-              "path": "README.md",
-              "size": 12083,
-              "sha256": "b2bb602ae522317be314d10870b1532fec3d2d1fac8f2d10a9cee3358e5ddf20",
-              "contentType": "text/markdown"
-            },
-            {
-              "path": "scripts/nextcloud.js",
-              "size": 747325,
-              "sha256": "d6e19953c0d7aa17193d6f7eb3500189b8078dc5561670cc36ba0c92eec93e4d",
-              "contentType": "application/javascript"
-            },
-            {
-              "path": "SKILL.md",
-              "size": 19374,
-              "sha256": "551e3f5ce6a004aa5351317ab34603d18edd3e1ef0cad7accfd700e730d12c2c",
-              "contentType": "text/markdown"
-            }
-          ]
-        },
-        "provenance": {
-          "source": "unavailable",
-          "reason": "No server-resolved GitHub import provenance is stored for this version."
-        },
-        "security": {
-          "status": "clean",
-          "passed": true,
-          "rawStatus": "clean",
-          "verdict": "benign",
-          "confidence": "high",
-          "summary": "This is a powerful but coherent Nextcloud integration that clearly discloses account-level access, write/delete actions, and public link sharing.",
-          "model": "gpt-5.5",
-          "checkedAt": 1783786454194,
-          "signals": {
-            "staticScan": {
-              "status": "suspicious",
-              "rawStatus": "suspicious",
-              "reasonCodes": [
-                "suspicious.env_credential_access"
-              ],
-              "summary": "Detected: suspicious.env_credential_access",
-              "engineVersion": "v2.4.26",
-              "checkedAt": 1783786126901
-            },
-            "virusTotal": {
-              "status": "clean",
-              "rawStatus": "clean",
-              "verdict": null,
-              "analysis": null,
-              "source": "engines",
-              "scanner": null,
-              "engineStats": {
-                "harmless": 0,
-                "malicious": 0,
-                "suspicious": 0,
-                "undetected": 64
-              },
-              "checkedAt": 1783786312675
-            },
-            "skillSpector": {
-              "status": "suspicious",
-              "rawStatus": "suspicious",
-              "score": 100,
-              "severity": "CRITICAL",
-              "recommendation": "DO_NOT_INSTALL",
-              "issueCount": 3,
-              "scannerVersion": "2.3.5",
-              "summary": null,
-              "error": null,
-              "checkedAt": 1783786372122
-            },
-            "dependencyRegistry": null
-          }
-        },
-        "signature": {
-          "status": "unsigned"
-        }
-      },
-      "pinned": true
-    },
     "github": {
       "version": "1.0.0",
       "installedAt": 1784222225241,
@@ -2139,6 +2009,11 @@
       "version": "1.0.7",
       "installedAt": 1786147928227,
       "ownerHandle": "kens-agents"
+    },
+    "@keithvassallomt/openclaw-nextcloud": {
+      "version": "0.4.2",
+      "installedAt": 1786200835077,
+      "ownerHandle": "keithvassallomt"
     }
   }
 }

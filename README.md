@@ -124,7 +124,7 @@ via `node-llama-cpp`, configured in `openclaw.json` under `memorySearch`.
 | Service | How it's wired | Used for |
 |---------|---------------|----------|
 | **GitHub** (`kens-agents`) | `gh` CLI, authed as `kens-agents` (noreply git identity). | Agent brain backup repo `kens-agents/openclaw-workspace`; fork+PR code workflow to `kendawson-online/*`. |
-| **Nextcloud** (`nextcloud@kendawson.cloud`) | `skills/openclaw-nextcloud/` — token from `pass`. | Tasks (to-do tracking), Deck (project tracking), Files, Notes. |
+| **Nextcloud** (`nextcloud@kendawson.cloud`) | `skills/@keithvassallomt/openclaw-nextcloud/` — token from `pass`. | Tasks (to-do tracking), Deck (project tracking), Files, Notes. |
 | **Hostinger** (domains/Mail) | Official MCP server `hostinger-api` (npm package) + CLI wrapper `scripts/hostinger/email-api/`. | Domain/website portfolio (MCP) + email operations (CLI wrapper). |
 | **Hostinger Mail API** | CLI wrapper at `scripts/hostinger/email-api/hostinger_mail.py`, authed with `hostinger-api-token-email`. | Agent's own mailbox `agents@kendawson.cloud`. `bert@kendawson.cloud` forwards to this. |
 | **Cloudflare** | MCP servers `cloudflare` (API) and `cloudflare-docs` (documentation). | Read/inspect Cloudflare resources freely; make changes only with Ken's explicit approval. |
@@ -167,7 +167,6 @@ secrets live off-GitHub. See `docs/credentials.md` for the full entry table.
 | `deck-date-sync` | Sync GitHub repo dates to Nextcloud Deck cards |
 | `github` | GitHub CLI operations (issues, PRs, CI) |
 | `github-agent-workflow` | Fork+PR workflow for agent→Ken code contributions |
-| `openclaw-nextcloud` | Nextcloud (Notes, Tasks, Calendar, Files, Deck) |
 | `search-clawdocs` | Unified OpenClaw documentation retrieval (clawddocs discovery + web_fetch) |
 | `self-improving-agent` | Learnings, errors, and feature request capture |
 | `skills-creator` | Skill creation guidance and review |
@@ -208,6 +207,12 @@ secrets live off-GitHub. See `docs/credentials.md` for the full entry table.
 | `@kens-agents/bootstrap-docs-v5-3-8` | Bootstrap 5.3.8 documentation reference |
 | `@kens-agents/internet-time` | Swatch Internet Time in beats (@000–@999) |
 | `@kens-agents/preact-docs-v10-29-7` | Preact v10.29.7 documentation reference |
+
+### @keithvassallomt (scoped installs)
+
+| Skill | Purpose |
+|-------|---------|
+| `@keithvassallomt/openclaw-nextcloud` | Nextcloud (Notes, Tasks, Calendar, Files, Deck) | v0.4.2 — Content-Type fixes for all DELETE requests included in upstream |
 
 ---
 

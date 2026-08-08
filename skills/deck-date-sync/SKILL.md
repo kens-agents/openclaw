@@ -36,7 +36,7 @@ Compare GitHub repo `updated_at` dates with "Last updated" text in Nextcloud Dec
 
 ### Step 1: Read skills
 
-Read this SKILL.md and the openclaw-nextcloud skill (`~/.openclaw/workspace/skills/openclaw-nextcloud/SKILL.md`) before starting. Do not skip this step.
+Read this SKILL.md and the openclaw-nextcloud skill (`~/.openclaw/workspace/skills/@keithvassallomt/openclaw-nextcloud/SKILL.md`) before starting. Do not skip this step.
 
 ### Step 2: Determine which repos to check
 
@@ -99,7 +99,7 @@ export NEXTCLOUD_TOKEN="$(pass show nextcloud-token | tr -d '\n')"
 List all cards on the Projects board (id 3):
 
 ```bash
-cd ~/.openclaw/workspace/skills/openclaw-nextcloud
+cd ~/.openclaw/workspace/skills/@keithvassallomt/openclaw-nextcloud
 node scripts/nextcloud.js cards list --board 3
 ```
 
@@ -146,7 +146,7 @@ For each mismatch where GitHub is newer:
 5. Use the CLI tool to update:
 
 ```bash
-cd ~/.openclaw/workspace/skills/openclaw-nextcloud
+cd ~/.openclaw/workspace/skills/@keithvassallomt/openclaw-nextcloud
 node scripts/nextcloud.js cards edit --board 3 --stack <stackId> --card <cardId> --description "$(format /tmp/nc/desc.md)"
 ```
 
