@@ -48,3 +48,16 @@ For Pushup Manager changes: build/test deployment scripts locally, develop in `~
 - For same-origin Laravel + SPA deployments, route all unmatched GET requests to the SPA's `index.html` while leaving Laravel API/auth routes intact.
   On Hostinger, the web root is `public_html/`, and Laravel's `public/` directory sits inside it.
 
+
+## Promoted From Short-Term Memory (2026-08-08)
+
+<!-- openclaw-memory-promotion:memory:memory/2026-08-01.md:5:6 -->
+- Morning Catch-Up: Ken back, checked crons (all 4 green), memory, weather cache (slightly stale, cron will handle); GPG keyring unlocked for the day [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-01.md:5-6]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-01.md:10:13 -->
+- Deck Date Sync: Ran `deck-date-sync` skill to update Nextcloud Deck card dates against GitHub; 4 stale cards found: SOLACE Network, FreeTV Today, Pushupman, Timeliner; Ken said ignore SOLACE Network and Timeliner (unclear why dates changed); Updated FreeTV Today (2026-07-04 → 2026-07-13) and Pushupman (2026-07-27 → 2026-07-31) [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-01.md:10-13]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-01.md:26:28 -->
+- Name History: OpenClaw was previously "clawdbot" then "moltbot" before becoming "openclaw"; Anthropic's lawyers thought "clawd" was too similar to "claude"; This explains the `clawdbot` key still present in skill metadata frontmatter [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-01.md:26-28]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-01.md:14:15 -->
+- Deck Date Sync: Discovered `deck-date-sync` skill was disabled in `openclaw.json` (skills.entries.deck-date-sync.enabled = false); Enabled it by flipping to `true` in config — now shows ✓ Ready [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-01.md:14-15]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-01.md:19:22 -->
+- Skill Expertise: Ken confirmed I'm an expert at OpenClaw skills based on three skills:; skills-creator; clawhub-publish-conventions; clawhub-publish-mother-skill [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-01.md:19-22]
