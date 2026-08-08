@@ -631,3 +631,34 @@ Confirmed by inspecting the old v0.3.1 source (clawed from a temp download) that
 - Recurrence-Count: 1
 - First-Seen: 2026-08-08
 - Last-Seen: 2026-08-08
+## [LRN-20260808-004] knowledge_gap
+
+**Logged**: 2026-08-08T21:22:00Z
+**Priority**: medium
+**Status**: pending
+**Area**: hostinger, api, skills, mcp
+
+### Summary
+The Hostinger MCP server (`hostinger-api__*`) provides access to domains, websites, billing, provisioning, databases, analytics, etc. — **but NOT Agentic Mail access**. To interact with the Hostinger **Mail API**, use the separate `hostinger_mail_api` Python SDK via `scripts/hostinger/email-api/hostinger_mail.py` and the documentation at `scripts/hostinger/hostinger-openapi-1.8.0.json`. The two systems are entirely separate — same vendor name, different APIs with no overlap.
+
+### Details
+- The Hostinger MCP server tools (`hostinger-api__domains_*`, `hostinger-api__hosting_*`, `hostinger-api__billing_*`, etc.) handle hosting/domain/billing management only.
+- Agentic Mail operations (listing messages, reading source, updating flags, deleting) require the `hostinger_mail_api` Python SDK, accessed through `hostinger_mail.py`.
+- No MCP tool exists for mail operations — the mail API is accessed exclusively via the Python SDK and its OpenAPI spec.
+- Domain lookups (e.g. `domains_getDomainListV1`) only show registered domains (`freetv.today`), not hosting website entries. To find hosted subdomains like `test.freetv.today`, must use `hosting_listWebsitesV1` from the **same MCP server**.
+
+### Suggested Action
+- For hosting/website/domain management: use the `hostinger-api__*` MCP tools.
+- For email operations: use `hostinger_mail.py` via the `hostinger_mail_api` SDK.
+- These are entirely separate systems — do not expect MCP tools to handle mail tasks or the mail SDK to handle hosting tasks.
+- Future Hostinger MCP server updates may fold Agentic Mail access in; until then the SDK + OpenAPI spec remain the only path for mail operations.
+
+### Metadata
+- Source: conversation (corrected)
+- Related Files: `scripts/hostinger/email-api/hostinger_mail.py`, `scripts/check_email.py`, `scripts/hostinger/hostinger-openapi-1.8.0.json`
+- Pattern-Key: hostinger.separate-api-systems
+- Recurrence-Count: 1
+- First-Seen: 2026-08-08
+- Last-Seen: 2026-08-08
+
+---

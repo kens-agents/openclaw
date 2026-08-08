@@ -250,6 +250,23 @@ def cmd_messages_get(args):
             sys.exit(1)
 
 
+def cmd_messages_source(args):
+    """Get raw message source (full MIME including headers)."""
+    with get_api_client() as api_client:
+        api = hostinger_mail_api.MessagesApi(api_client)
+        mailbox_id = args.mailbox_id or MAILBOX_RESOURCE_ID
+        try:
+            source = api.get_message_source(mailbox_id, args.folder, args.uid)
+            if isinstance(source, bytes):
+                text = source.decode('utf-8', errors='replace')
+            else:
+                text = str(source)
+            print(json.dumps({"data": {"source": text}}, indent=2))
+        except ApiException as e:
+            print(json.dumps({"error": str(e)}), file=sys.stderr)
+            sys.exit(1)
+
+
 def cmd_messages_send(args):
     """Send an email message."""
     # Check duplicate send — block if same recipients + subject within cooldown window
@@ -448,11 +465,14 @@ def cmd_messages_flags(args):
         api = hostinger_mail_api.MessagesApi(api_client)
         mailbox_id = args.mailbox_id or MAILBOX_RESOURCE_ID
         try:
+            # Build request with only the flags that were provided
             flags_req = hostinger_mail_api.V1FolderMessagesFlagsBulkRequest(
                 uids=args.uid,
-                add=args.add_flags if args.add_flags else [],
-                remove=args.remove_flags if args.remove_flags else [],
             )
+            if args.add_flags:
+                flags_req.add_flags = args.add_flags
+            if args.remove_flags:
+                flags_req.remove_flags = args.remove_flags
             result = api.update_message_flags(mailbox_id, args.folder,
                                                v1_folder_messages_flags_bulk_request=flags_req)
             out = {
@@ -533,6 +553,11 @@ def main():
     p_mget.add_argument("--folder", default="INBOX")
     p_mget.add_argument("--uid", type=int, required=True)
 
+    # messages source (raw MIME/headers)
+    p_msource = m_sub.add_parser("source", help="Get raw message source (full MIME with headers)")
+    p_msource.add_argument("--folder", default="INBOX")
+    p_msource.add_argument("--uid", type=int, required=True)
+
     # messages send
     p_msend = m_sub.add_parser("send", help="Send an email")
     p_msend.add_argument("--to", required=True, nargs="+", help="Recipient(s)")
@@ -598,6 +623,7 @@ def main():
         ("messages", "list"): cmd_messages_list,
         ("messages", "read"): cmd_messages_read,
         ("messages", "get"): cmd_messages_get,
+        ("messages", "source"): cmd_messages_source,
         ("messages", "send"): cmd_messages_send,
         ("messages", "delete"): cmd_messages_delete,
         ("messages", "move"): cmd_messages_move,
