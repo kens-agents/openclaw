@@ -1,0 +1,26 @@
+{
+  "name": "hostinger",
+  "description": "Unified interface for Hostinger account management, including domains, mailboxes, WHOIS, DNS, and file operations (SSH/SCP) with strict safety gates.",
+  "categories": [
+    "domains",
+    "mail",
+    "whois",
+    "billing",
+    "files",
+    "transfers"
+  ],
+  "tools": [
+    "hostinger domains list",
+    "hostinger domains check-availability",
+    "hostinger domains register",
+    "hostinger mail list-orders",
+    "hostinger mail list-mailboxes",
+    "hostinger whois list",
+    "hostinger whois create",
+    "hostinger billing catalog",
+    "hostinger files ssh",
+    "hostinger files scp",
+    "hostinger transfers list",
+    "hostinger transfers status"
+  ]
+}

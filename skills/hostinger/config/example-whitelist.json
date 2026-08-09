@@ -1,0 +1,9 @@
+{
+  "description": "Authorized sender domains for email instructions.",
+  "domains": [
+    "kendawson.online",
+    "kendawson.cloud",
+    "hahanospam@gmail.com"
+  ],
+  "note": "Replace with your own authorized domains. Sender verification via DKIM/SPF/DMARC still applies."
+}
