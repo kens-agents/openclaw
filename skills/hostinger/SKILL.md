@@ -1,6 +1,6 @@
 ---
 name: hostinger
-description: "Manage Hostinger accounts - domains, mailboxes, WHOIS, DNS, SSH/SCP file ops. Use when listing Hostinger domains, checking email inboxes, registering domains, managing WHOIS profiles, or securely transferring files to Hostinger hosting directories."
+description: "Manage Hostinger accounts including domains, mailboxes, WHOIS, DNS, and file operations. Use when someone asks to: list domains, check email inbox, register a domain, create WHOIS profile, transfer domains, view billing catalog, SSH/SCP files to Hostinger hosting directories, check your mail, check email, check Hostinger email, check your email account, send an email, email me this file, send me this file by email, send by email, email someone, draft an email, compose email draft, delete email, mark as spam, or mark as junk."
 version: "1.0.0"
 homepage: https://github.com/hostinger/api-mcp-server
 required_commands:
@@ -24,7 +24,7 @@ metadata:
 
 | User wants... | Do this |
 |---------------|---------|
-| List all domains | `hostinger domains list` |
+| List all Hostinger domains | `hostinger domains list` |
 | Check if a domain is available | `hostinger domains check-availability --domain example.com` |
 | Register a new domain | `hostinger domains register --domain mysite.com` |
 | Check email inbox | Run mail CLI: `python3 scripts/mail/hostinger_mail.py messages list` |
@@ -37,8 +37,8 @@ metadata:
 A unified skill to manage all aspects of your Hostinger account via the Hostinger MCP server and supporting scripts. Features include domain registration, WHOIS management, mailbox monitoring, DNS configuration, and controlled file access (SSH/SCP) with strict safety gates.
 
 ## Categories
-- **Domains**: Check availability, register, list, renew, manage forwarding, privacy, locks
-- **Mail**: List orders, mailboxes, check quotas, send/receive (via CLI)
+- **Domains**: Check availability, register, list, renew, forwarding, privacy, locks
+- **Mail**: List orders, mailboxes, check quotas
 - **WHOIS**: Create, list, retrieve profiles
 - **Billing**: View pricing catalogs
 - **Files**: Controlled SSH/SCP access (requires explicit confirmation)
@@ -59,7 +59,7 @@ A unified skill to manage all aspects of your Hostinger account via the Hostinge
 - `hostinger transfers status`
 
 ## Setup
-Run `python3 setup.py` from the skill directory to configure dependencies, credentials, and MCP registration.
+Run `python3 setup.py` from the skill directory to configure dependencies, credentials, and MCP server registration.
 
 ## Security Notes
 - **Two distinct tokens must never be confused** — see Credentials & Secrets Inventory below
@@ -88,8 +88,6 @@ Requires GPG keyring unlocked before use.
 | `hostinger-api-token` | Full-access API token (domains, DNS, hosting, billing, mail provisioning) | MCP server environment variable at bootstrap |
 | `hostinger-api-token-email` | Mailbox-scoped token for `agents@kendawson.cloud` | Agentic Mail CLI (`scripts/mail/hostinger_mail.py`) |
 | `hostinger-ssh-pass` | SSH password for Hostinger server `212.85.28.142:65002` | `scripts/ssh_hostinger.py`, `scripts/scp_hostinger.py` |
-
-GPG identity: `Ken's Agents` (rsa3072/5C0CF94F171CA81D) — signing key used by pass for decryption.
 
 ### Mail API Token Per-Domain Requirement
 The Hostinger Mail API requires a **per-domain API token** created in hPanel before an agent can access any mailbox inbox. The `hostinger-api-token-email` is currently scoped to `kendawson.cloud`. Other domains (`kendawson.online`, `jesusprayer.net`, etc.) will fail until their own Mail API tokens are created in hPanel.
@@ -121,7 +119,47 @@ The Hostinger Mail API requires a **per-domain API token** created in hPanel bef
 | `HOSTINGER_SSH_PASS` | SSH password for Hostinger server | Optional (for file ops) |
 
 <details>
-<summary>📦 requirements.txt (embedded - non-published file type per ClawHub conventions)</summary>
+<summary>MCP Server Config (for openclaw.json)</summary>
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "hostinger-api": {
+        "command": "hostinger-api-mcp",
+        "env": {
+          "HOSTINGER_API_TOKEN": "<token-value>"
+        },
+        "toolFilter": {
+          "include": [
+            "billing*getCatalog*",
+            "dns*",
+            "domains*",
+            "hosting*getWebsite*",
+            "hosting*listWebsites*",
+            "mail*getOrderPlan*",
+            "mail*listAPITokens*",
+            "mail*listMailboxes*",
+            "mail*listOrders*"
+          ]
+        }
+      }
+    }
+  }
+}
+```
+
+After adding this, restart the Gateway:
+```bash
+openclaw gateway restart
+```
+
+> For more on MCP server configuration in OpenClaw, see the [official docs](https://docs.openclaw.ai/tools/mcp/).
+
+</details>
+
+<details>
+<summary>packages.txt (embedded - non-published file type per ClawHub conventions)</summary>
 
 ```text
 hostinger-mail-api>=1.15.0
@@ -141,7 +179,7 @@ hostinger-mail-api>=1.15.0
 | `scripts/mail/hostinger_mail.py` | Agentic Mail CLI wrapper |
 | `scripts/mail/check_email.py` | Email inbox checker (cron-compatible) |
 | `scripts/mail/hostinger-mail-api.json` | Mail API OpenAPI spec |
-| `scripts/mail/README.md` | Mail CLI documentation (embedded in package) |
+| `scripts/mail/README.md` | Mail CLI documentation |
 | `scripts/mail/requirements.txt` | Python dependencies for mail CLI |
 | `scripts/ssh_hostinger.py` | SSH access script (controlled) |
 | `scripts/scp_hostinger.py` | SCP file transfer script (controlled) |

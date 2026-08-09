@@ -151,6 +151,32 @@ To enable agent access to another domain's mailbox, you must:
 4. Store it with: `echo "<token>" | pass insert hostinger-api-token-email-<domain>`
 5. Update `scripts/mail/hostinger_mail.py` or the cron job config to reference the new mailbox
 
+## Email Operations
+
+### Intent Recognition
+
+The skill recognizes these user phrases for email operations:
+
+| User Says | Skill Action |
+|-----------|-------------|
+| "check your mail" / "check email" / "check Hostinger email" | `hostinger_mail.py messages list` | 
+| "send an email..." / "email me..." | `hostinger_mail.py messages send` (requires recipient, subject, body) |
+| "email me this file" / "send by email" | `hostinger_mail.py messages send` with file as attachment |
+| "draft an email" / "compose email draft" | `hostinger_mail.py messages send` with `--no-send` (saves to drafts) |
+| "delete email" | `hostinger_mail.py messages delete` |
+| "mark as spam" / "mark as junk" | Moves message to Spam folder. If folder doesn't exist, creates it via `folders create` API |
+
+### Folder Auto-Creation
+
+If asked to move an email to a folder (e.g., Spam, Junk, Archive) that doesn't
+exist, the skill creates the folder using the Hostinger Mail API:
+
+```
+POST /api/v1/mailboxes/{mailboxResourceId}/folders
+```
+
+Then moves the message to the new folder. No manual folder creation needed.
+
 ## Security & Boundaries
 
 ### Read Freely, Change Only When Asked
