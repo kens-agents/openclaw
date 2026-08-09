@@ -261,3 +261,41 @@ Result: Task still showed NEEDS-ACTION in subsequent tasks list query
 ### Resolution
 - **Resolved**: 2026-08-08T12:25:00Z
 - **Notes**: Root cause was a misunderstanding of the CLI command structure, not a bug in the skill. The fix is to use the correct `tasks complete` subcommand. Documented as a tool gotcha in TOOLS.md and a best_practice learning in LEARNINGS.md.
+
+## [ERR-20260809-85X] openclaw_session_sweep
+
+**Logged**: 2026-08-09T12:11:03.404Z
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+Session-end sweep detected 5 possible errors in the previous OpenClaw session.
+
+### Error
+```
+**Crons (6 jobs):** 5 green, 1 error:
+grep: /home/ken/.openclaw/workspace/openclaw.json: No such file or directory
+Traceback (most recent call last):
+FileNotFoundError: [Errno 2] No such file or directory: '/home/ken/.openclaw/workspace/openclaw.json'
+Updated — the first-run job now has `delivery.mode: "none"`. Next run is at 6:30 AM tomorrow. The error was in the delivery step only (the actual fetch script ran fine; it was the Telegram announce th…
+```
+
+### Context
+- Detected by the self-improvement hook on `/reset` (OpenClaw has no per-tool-call hook, so errors are swept from the session transcript at session end)
+- Session key: agent:main:telegram:direct:8563113206
+- Session transcript: /home/ken/.openclaw/agents/main/sessions/b59c755e-eb29-4a90-b71c-82915c90a50e.jsonl
+- Excerpts are truncated and redacted; check the transcript for full context
+
+### Suggested Fix
+Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+
+### Metadata
+- Source: openclaw-error-sweep
+- Reproducible: unknown
+- Pattern-Key: runtime.error
+- Pattern-Key: fs.no-such-file
+- Pattern-Key: runtime.python-exception
+- Pattern-Key: runtime.failure
+
+---
