@@ -662,3 +662,10 @@ The Hostinger MCP server (`hostinger-api__*`) provides access to domains, websit
 - Last-Seen: 2026-08-08
 
 ---
+
+## LRN-20260809-001 | Email escalation strategy: escalate-first, then optimize
+**Date:** 2026-08-09 16:53 EDT
+**Status:** pending
+**Decision:** For the Hostinger email skill, external/unauthenticated senders are currently configured to **escalate to Ken** with full email content for review, rather than being auto-ignored. Rationale: we're still in testing phase and don't know spam volume.
+**Next step:** After observing real-world volume for ~1 week, evaluate whether to switch rule 3c from "escalate entire email" to "ignore + summarize daily" for non-authorized domains. Key metrics to track: average daily external emails, spam ratio, false-positive risk.
+**Pattern:** escalate-first-then-optimize (same pattern used for other agentic inbox workflows)

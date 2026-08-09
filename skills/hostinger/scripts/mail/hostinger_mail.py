@@ -174,7 +174,7 @@ def cmd_messages_list(args):
             out = []
             for m in messages.data:
                 d = {"uid": m.uid}
-                for attr in ["subject", "from", "to", "date", "flags", "size", "has_attachments"]:
+                for attr in ["subject", "from", "to", "date", "flags", "unseen", "size", "has_attachments"]:
                     try:
                         val = getattr(m, attr)
                     except AttributeError:
@@ -426,7 +426,7 @@ def cmd_messages_search(args):
             out = []
             for m in messages.data:
                 d = {"uid": m.uid}
-                for attr in ["subject", "from", "to", "date", "flags", "size", "has_attachments"]:
+                for attr in ["subject", "from", "to", "date", "flags", "unseen", "size", "has_attachments"]:
                     try:
                         val = getattr(m, attr)
                     except AttributeError:
