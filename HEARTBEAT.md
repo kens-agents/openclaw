@@ -22,6 +22,8 @@ tasks:
   interval: 24h
   prompt: "Run `openclaw memory status --deep` and check: (1) Is dreaming enabled in openclaw.json? (2) Are there any errors in the dreaming sweep? (3) Has the first sweep run yet (check for DREAMS.md and memory/.dreams/)? If everything looks clean, no action needed. If there are issues, surface them."
 
+- if no action is needed on the tasks there's no need to post a message in chat. Only reply in chat if action is needed.
+
   
 # General heartbeat guidance
 
