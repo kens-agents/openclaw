@@ -9,7 +9,7 @@ Two distinct systems work together:
 | Layer | Tool | Purpose | Transport |
 |-------|------|---------|-----------|
 | **General API** | `hostinger-api-mcp` (npm-global) | Domains, DNS, hosting, VPS, billing, mail provisioning, WordPress, ecommerce — 268 MCP tools | stdio (MCP) |
-| **Agentic Mail** | `email-api/hostinger_mail.py` (Python CLI) | Day-to-day email for `agents@kendawson.cloud` | exec (shell) |
+| **Agentic Mail** | `scripts/mail/hostinger_mail.py` (Python CLI) | Day-to-day email for `agents@kendawson.cloud` | exec (shell) |
 
 ## What's Included
 
@@ -22,12 +22,48 @@ Two distinct systems work together:
 - **Transfers**: monitor incoming/outgoing registrar transfers
 - **Hosting**: website management, VPS operations
 
+### MCP Tool Scoping
+The Hostinger MCP server exposes 268 tools by default, but you should restrict
+which ones the agent can access using `toolFilter.include` in the
+`mcp.servers.hostinger-api` entry of `openclaw.json`.
+
+Recommended minimal filter (read-only operations only):
+
+```json
+"toolFilter": {
+  "include": [
+    "billing*getCatalog*",
+    "dns*",
+    "domains*",
+    "hosting*getWebsite*",
+    "hosting*listWebsites*",
+    "mail*getOrderPlan*",
+    "mail*listAPITokens*",
+    "mail*listMailboxes*",
+    "mail*listOrders*"
+  ]
+}
+```
+
+This enables read access to domains, DNS, billing, hosting, and mail
+provisioning — while blocking all write/delete operations through the MCP
+layer. Actual email send/receive is handled separately by the Agentic Mail
+CLI (`scripts/mail/hostinger_mail.py`), which enforces its own safeguards
+(3-retry cap, 15-min cooldown, mandatory signature).
+
+> **Note:** Adjust the filter to your needs. Removing `domains*` or `dns*`
+restricts domain/DNS operations; removing `mail*listMailboxes*` hides
+mailbox status from the agent.
+
 ### Agentic Mail CLI
 Send, receive, search, and manage email for `agents@kendawson.cloud` via the Hostinger Mail API.
 
 ```bash
-python3 scripts/hostinger/email-api/hostinger_mail.py messages list --folder "Inbox"
-python3 scripts/hostinger/email-api/hostinger_mail.py messages send --to "ken@kendawson.online" --subject "Test" --body "Hello"
+# Using the venv
+scripts/mail/.venv/bin/python scripts/mail/hostinger_mail.py messages list --folder "Inbox"
+
+# Or directly with system Python
+python3 scripts/mail/hostinger_mail.py messages list --folder "Inbox"
 ```
 
 ### SSH / SCP (Gated)
@@ -89,8 +125,8 @@ Three secret entries are stored in the local `pass` directory, protected by GPG 
 | pass Entry | Purpose | Used By | Requires Unlock |
 |------------|---------|---------|-----------------|
 | `hostinger-api-token` | Full-access API token (domains, DNS, hosting, billing, mail provisioning) | MCP server environment variable at bootstrap | GPG passphrase (for signing/decryption) |
-| `hostinger-api-token-email` | Mailbox-scoped token for `agents@kendawson.cloud` | Agentic Mail CLI (`email-api/hostinger_mail.py`) | GPG passphrase |
-| `hostinger-ssh-pass` | SSH password for Hostinger server `212.85.28.142:65002` | `ssh_hostinger.py`, `scp_hostinger.py` | GPG passphrase + SSH passphrase |
+| `hostinger-api-token-email` | Mailbox-scoped token for `agents@kendawson.cloud` | Agentic Mail CLI (`scripts/mail/hostinger_mail.py`) | GPG passphrase |
+| `hostinger-ssh-pass` | SSH password for Hostinger server `212.85.28.142:65002` | `scripts/ssh_hostinger.py`, `scripts/scp_hostinger.py` | GPG passphrase + SSH passphrase |
 
 GPG identity: `Ken's Agents` (rsa3072/5C0CF94F171CA81D)
 
@@ -98,7 +134,7 @@ Unlock command: `~/bin/startup-gpg.sh`
 
 ### Source 3: per-domain Mail API Tokens (hPanel)
 
-The Hostinger Mail API requires a **separate API token per domain** created inside hPanel under Email → Settings → API. This is distinct from the `hostinger-api-token-email` pass entry above, which is scoped specifically to the `agents@kendawson.cloud` mailbox on `kendawson.cloud`.
+The Hostinger Mail API requires a **separate API token per domain** created inside hPanel under Email -> Settings -> API. This is distinct from the `hostinger-api-token-email` pass entry above, which is scoped specifically to the `agents@kendawson.cloud` mailbox on `kendawson.cloud`.
 
 Current status:
 | Domain | Mail API Token | Agent Can Access? |
@@ -110,10 +146,10 @@ Current status:
 
 To enable agent access to another domain's mailbox, you must:
 1. Log into hPanel for that domain
-2. Navigate to Email → Settings → API
+2. Navigate to Email -> Settings -> API
 3. Generate a new Mail API token
 4. Store it with: `echo "<token>" | pass insert hostinger-api-token-email-<domain>`
-5. Update `email-api/hostinger_mail.py` or the cron job config to reference the new mailbox
+5. Update `scripts/mail/hostinger_mail.py` or the cron job config to reference the new mailbox
 
 ## Security & Boundaries
 
@@ -135,23 +171,79 @@ When processing email instructions, only act on messages from verified senders:
 
 ## Setup
 
-### MCP Server
-```bash
-# Install globally
-npm install -g hostinger-api-mcp --prefix ~/.npm-global
+### Quick Start
 
-# Register with OpenClaw
-openclaw mcp add hostinger-api --transport stdio ~/.npm-global/bin/hostinger-api-mcp
+1. **Install the skill locally** (this workspace is already cloned):
+   ```bash
+   openclaw skills install skills/hostinger
+   ```
+
+2. **Run setup** — installs dependencies, configures credentials, and registers the MCP server:
+   ```bash
+   cd skills/hostinger
+   python3 setup.py
+   ```
+
+3. **Restart the Gateway** so the MCP server picks up the config:
+   ```bash
+   openclaw gateway restart
+   ```
+
+4. **Test**:
+   ```bash
+   openclaw run hostinger domains list
+   ```
+
+### Step-by-Step: What setup.py Does
+
+| Step | Action |
+|------|--------|
+| 1. Check deps | Verifies `python3`, `npm` are installed |
+| 2. Install MCP server | `npm install -g hostinger-api-mcp` (if not already installed) |
+| 3. Mail CLI deps | Creates `.venv` and installs `requirements.txt` |
+| 4. State directory | Creates platform-appropriate cache dir |
+| 5. Credentials | Writes `.env` file (or uses env vars) |
+| 6. MCP config | Registers `hostinger-api` server in `openclaw.json` with tool filter |
+
+### Manual MCP Registration (Alternative)
+
+If you prefer to skip `setup.py` for the MCP server step, or if you're on a system where `setup.py` cannot write to `openclaw.json`, you can manually add the server config. Edit `~/.openclaw/openclaw.json` and add:
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "hostinger-api": {
+        "command": "hostinger-api-mcp",
+        "env": {
+          "HOSTINGER_API_TOKEN": "<your-token>"
+        },
+        "toolFilter": {
+          "include": [
+            "billing*getCatalog*",
+            "dns*",
+            "domains*",
+            "hosting*getWebsite*",
+            "hosting*listWebsites*",
+            "mail*getOrderPlan*",
+            "mail*listAPITokens*",
+            "mail*listMailboxes*",
+            "mail*listOrders*"
+          ]
+        }
+      }
+    }
+  }
+}
 ```
 
-### Mail CLI
+Save the file, then restart the Gateway:
+
 ```bash
-# Create venv
-cd scripts/hostinger/email-api
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+openclaw gateway restart
 ```
+
+> ℹ️ For more on MCP server configuration in OpenClaw, see the [official docs](https://docs.openclaw.ai/tools/mcp/).
 
 ### Prerequisites
 1. **GPG keyring unlocked** — run `~/bin/startup-gpg.sh` before using email or SSH features
@@ -168,13 +260,16 @@ pip install -r requirements.txt
 | File | Description |
 |------|-------------|
 | `docs/hostinger-openapi-1.8.0.json` | Full OpenAPI spec (General API) |
-| `scripts/hostinger/email-api/hostinger-mail-api.json` | Full OpenAPI spec (Mail API) |
+| `scripts/mail/hostinger-mail-api.json` | Full OpenAPI spec (Mail API) |
+
+### Agentic Mail Token Setup
+The Hostinger Mail API requires a **per-domain API token** to be configured in the Hostinger hPanel before an agent can access any mailbox inbox. The token for `kendawson.cloud` is already set up (`hostinger-api-token-email` in 1Password/passwords). Other domains (e.g., `kendawson.online`, `jesusprayer.net`) will fail API calls until their own Mail API tokens are created in hPanel.
 
 ## Disaster Recovery
 
 1. Restore workspace + `openclaw.json` from USB backup
 2. Reinstall npm-global packages: `npm install -g hostinger-api-mcp openclaw --prefix ~/.npm-global`
-3. Recreate email-api venv: `cd email-api && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
+3. Recreate email-api venv: `cd scripts/mail && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
 4. Reload MCP servers: `openclaw mcp reload`
 5. Unlock GPG: `~/bin/startup-gpg.sh`
 6. Verify: test a domain list call via MCP
@@ -190,6 +285,15 @@ All write operations require explicit confirmation before execution. This includ
 - Nameserver updates
 - SSH/SCP file operations
 - Any destructive action (delete, remove, overwrite)
+
+## Additional Resources
+
+- **Hostinger API-MCP Server**: https://github.com/hostinger/api-mcp-server  
+  Official implementation of the Hostinger Management Control Protocol (MCP). Also available: `gh repo clone hostinger/api-mcp-server` or `git clone https://github.com/hostinger/api-mcp-server.git`.
+- **Hostinger Support**: https://www.hostinger.com/support/  
+  Official documentation, tutorials, and troubleshooting guides.
+- **OpenClaw Integration Guide**: https://docs.openclaw.ai/skills/publishing  
+  Best practices for ClawHub-compatible skill development.
 
 ## License
 

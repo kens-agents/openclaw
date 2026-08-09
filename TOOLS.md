@@ -74,22 +74,23 @@ Uses local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`); no external AP
 - **USB:** `scripts/backup/usb/openclaw_backup.py` (defaults to `--dry-run`). See `scripts/backup/usb/README.md`.
 - **GitHub:** hourly cron auto-commits+pushes. Silent unless it fails. See `scripts/backup/github/README.md`.
 
-## Hostinger SSH
+## Hostinger
 
-- Scripts: `scripts/ssh_hostinger.py`, `scripts/scp_hostinger.py`
-- Host: `212.85.28.142`, Port: `65002`, User: `u910342463`
-- **Boundaries:** Only access the directory of the site we're working on. See `docs/hostinger-api.md` for full details.
+All Hostinger tooling is consolidated into a self-contained skill:
+`skills/hostinger/`. To check email, list domains, register WHOIS profiles,
+manage DNS, or securely transfer files, use the **hostinger skill** — it maps
+intent to action and dispatches to the appropriate scripts automatically.
 
-## Hostinger Mail API (Agentic Mail)
-
-- **CLI:** `scripts/hostinger/email-api/hostinger_mail.py` (run with venv Python from that directory)
-- **Auth:** `pass show hostinger-api-token-email` (NOT `hostinger-api-token`)
-- **Safety:** 3-retry send cap, 15-min duplicate cooldown, mandatory signature. See `scripts/hostinger/email-api/README.md`.
+- See `skills/hostinger/SKILL.md` for full tool inventory and usage.
+- **Host:** `212.85.28.142`, Port: `65002`, User: `u910342463`
+- **Boundaries:** Only access the directory of the site we're working on.
+- **Auth:** `pass show hostinger-api-token-email` for mail; `pass show hostinger-api-token` for MCP server. Never confuse the two.
+- **Safety:** 3-retry send cap, 15-min duplicate cooldown, mandatory signature (enforced in the skill's mail CLI).
 
 ## MCP Servers
 
 - **Cloudflare**: Registered as `cloudflare` (API) + `cloudflare-docs` (docs lookup). Read freely; changes require explicit approval.
-- **Hostinger**: Registered as `hostinger-api` (268 tools via stdio). Token separation is CRITICAL — `hostinger-api-token` (full-access) vs `hostinger-api-token-email` (mailbox-scoped). See `docs/hostinger-api.md`.
+- **Hostinger**: Registered as `hostinger-api` (268 tools via stdio). Token separation is CRITICAL — `hostinger-api-token` (full-access) vs `hostinger-api-token-email` (mailbox-scoped).
 - **Laravel Boost**: Installed in `~/Agents/pmserve`. See `docs/laravel-boost.md` for details.
 
 ## Credentials
