@@ -756,3 +756,46 @@ When triaging sweep entries:
 - Recurrence-Count: 1
 - First-Seen: 2026-08-10
 - Last-Seen: 2026-08-10
+
+---
+
+## [LRN-20260810-002] best_practice
+
+**Logged**: 2026-08-10T16:06:00Z
+**Priority**: medium
+**Status**: active
+**Area**: cron, monitoring, model-failover
+
+### Summary
+OpenClaw has a built-in `failureAlert` mechanism on cron jobs for notifying when jobs fail, plus a multi-layer automatic retry system. This is the official/supported approach for cron health monitoring — no need to build a custom two-cron state-file + watcher solution.
+
+### Details
+**Failure alert (`failureAlert` on cron jobs):**
+- Configurable per job: `after` (consecutive failures before alert), `mode` (announce/webhook), `channel` (telegram/etc.), `to` (destination), `cooldownMs` (min time between alerts)
+- All 6 enabled cron jobs were configured with: `after=1`, `mode=announce`, `channel=telegram`, `to=telegram:8563113206`, cooldown matched to each job's schedule interval
+- Persists in SQLite (`openclaw.sqlite` → `cron_jobs` table, columns: `failure_alert_after`, `failure_alert_mode`, `failure_alert_channel`, `failure_alert_to`, `failure_alert_cooldown_ms`)
+- The `cron` tool API supports this via `delivery.failureAlert` patch object
+
+**Retry system (3 automatic layers):**
+1. **Within a single run**: transient errors (rate limit, overload, network, server error) auto-retry up to 3 times with exponential backoff
+2. **Model failover**: if primary model fails, automatically tries configured fallback models in order (`payload.fallbacks` list)
+3. **Between runs**: consecutive failures use exponential backoff (30s, 1m, 5m, 15m, 60m) before the next scheduled attempt
+
+**Model failover behavior (from docs):**
+- `payload.model` is the job primary; `payload.fallbacks` is tried in order on failover-worthy errors
+- If the chain is exhausted only by overload failures, retries the full chain up to 10 times (2.5s→30s backoff) within the same turn
+- Explicit user session model selections are strict (no fallback); cron job `payload.model` is a job primary (uses configured fallbacks)
+
+### Suggested Action
+- For any new cron job with critical output: always configure `failureAlert` (after=1, announce mode, channel+to set)
+- Always include at least one fallback model in `payload.fallbacks` for `agentTurn` cron jobs using Ollama/local models (which can be transiently unavailable)
+- `poolside/laguna-s-2.1:free` is a reliable zero-cost primary fallback for `ollama/gemma4:cloud`
+- Pattern: 2-hour crons → 2h cooldown; daily crons → 24h cooldown; tri-daily crons → 12h cooldown
+
+### Metadata
+- Source: discovered
+- Related Files: `.learnings/ERRORS.md` (ERR-20260810-3MD), `MEMORY.md`
+- Pattern-Key: cron.failure-alert-and-retry
+- Recurrence-Count: 1
+- First-Seen: 2026-08-10
+- Last-Seen: 2026-08-10
