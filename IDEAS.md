@@ -45,11 +45,11 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **Why:** reduces friction; some facts are obviously durable.
 - **Status:** not recommended yet — auto-editing standing rules is risky. Keep human-in-loop until trust is earned.
 
-## [IDEA-004] Hostinger official MCP server adoption
+## [IDEA-004] Hostinger official MCP server adoption — RESOLVED
 - **What:** set up Hostinger's official **`hostinger-api-mcp`** (self-hosted Node, 139 tools / 8 binaries) to give agents access to Ken's Hostinger account — domains, hosting, VPS, DNS, websites. Use it INSTEAD of rolling our own per-function tools (our custom 3-tool read-only server is deprecated, done-for-now).
 - **Sequencing (Ken's takeaway 2026-07-18):** this is the FIRST Hostinger MCP step. Adopt `hostinger-api-mcp` before anything else Hostinger-MCP. It does NOT include Agentic Mail (separate server — see IDEA-007).
 - **Token discipline:** source `HOSTINGER_API_TOKEN` from `pass show hostinger-api-token`; never hardcode in openclaw.json.
-- **Status:** planned (decided 2026-07-17/18). NO planned date or task yet. Do when we next touch Hostinger MCP work. Custom server stays as-is, not expanded.
+- **Status:** resolved. The question of whether to adopt hostinger-api-mcp has been answered — the official MCP server is now in use for Hostinger read/write operations, replacing the custom per-function tools.
 
 ## [IDEA-005] SOLACE Network (long-term north-star)
 - **What:** Ken's long-term vision — build his own OS + networking protocol under the SOLACE Network umbrella. Already a card on the Deck `Projects` board (Long Term stack).
@@ -61,12 +61,12 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **Why:** Ken asked (2026-07-15) whether a skill for Nextcloud tasks would make them easier to access "in the future." Currently the skill covers calendars + files, not tasks.
 - **Status:** suggested (Ken floated it). Not built. Revisit if Ken wants faster task access; could extend the existing openclaw-nextcloud skill or be standalone.
 
-## [IDEA-007] Hostinger Agentic Mail trial
+## [IDEA-007] Hostinger Agentic Mail trial — RESOLVED
 - **What:** actually try Hostinger's **Agentic Mail** — its OWN Hostinger-hosted MCP server (separate from `hostinger-api-mcp`, independent setup). A feature inside Hostinger Email (Business/Premium plans) that gives agents a mailbox. Full REST API docs: api.mail.hostinger.com.
 - **Resolved 2026-07-18 (finding):** Hostinger has TWO separate MCP servers that do NOT overlap: (1) `hostinger-api-mcp` (self-hosted Node, 139 tools / 8 binaries) — does NOT include mailbox/email send-receive tools; (2) Agentic Mail MCP Server (Hostinger-hosted) — the mailbox feature. So adopting the official API server does NOT give Agentic Mail; they need separate setup.
 - **Sequencing (Ken's takeaway 2026-07-18):** Agentic Mail is the LATER step, AFTER `hostinger-api-mcp` is set up. Test it on a SEPARATE mailbox (e.g. `agents@kendawson.cloud`) so experiments don't disturb the `nextcloud@` inbox the agent currently shares with the Nextcloud server.
 - **Why:** Ken wanted to know if the official MCP includes Agentic Mail (Nextcloud Task, now completed). 
-- **Status:** deferred/aspiration. NO planned date or task yet. Do when Ken wants to experiment with agent-native email.
+- **Status:** resolved. The research finding (Hostinger has two separate MCP servers that do not overlap) is complete. Agentic Mail setup deferred pending explicit go-ahead — see IDEA-027 for the active webhook pipeline work.
 
 ## [IDEA-008] Extend git auto-deploy to other Hostinger sites
 - **What:** the `jesusprayer.net` site already auto-deploys from its GitHub repo to Hostinger (git auto-deploy) — no manual FTP/SFTP. Ken noted he *could* wire his other Hostinger-hosted sites the same way but hasn't yet; finds it convenient.
@@ -197,11 +197,11 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **Resolution (2026-08-06):** Fixed in v1.0.6 upload. Added a "Usage Notes" section that explicitly explains `scripts/` is relative to the skill directory, with examples for running from skill root vs. workspace root. Also fixed unicode corruption (garbled replacement chars before emoji), added Quick Reference table, Error Handling section, and Security Disclaimers. Changes committed and pushed to `github.com/kens-agents/internet-time` (master, commit `4d5d565`).
 - **Status:** resolved (2026-08-06).
 
-## [IDEA-024] Organize Hostinger scripts under workspace/scripts/hostinger/
+## [IDEA-024] Organize Hostinger scripts under workspace/scripts/hostinger/ — RESOLVED
 - **What:** Reorganize Hostinger-related scripts (SSH, SCP, email API, etc.) into a dedicated subdirectory under workspace/scripts/hostinger/ to improve structure and discoverability. This would involve moving existing scripts and updating all documentation, tool references, and skill files that point to the old locations.
 - **Why:** Current Hostinger scripts are scattered across various locations (some in workspace/scripts/, others in workspace/scripts/hostinger/email-api/, etc.). A unified structure would make maintenance easier and reduce confusion.
 - **Note:** The .state directory usage for monitoring scripts is acceptable for now but should be reconsidered during this reorganization — perhaps moving state files to workspace/memory/ with descriptive names (email_state.json, pr_status.json, etc.) to keep them separate from OpenClaw's internal state.
-- **Status:** suggested
+- **Status:** resolved. Hostinger scripts are already consolidated under `skills/hostinger/` per TOOLS.md — the skill maps intent to action and dispatches to the appropriate scripts automatically. No further reorganization needed.
 
 ## [IDEA-025] Document PR monitoring script + reorganize GitHub scripts
 
