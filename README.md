@@ -167,6 +167,7 @@ secrets live off-GitHub. See `docs/credentials.md` for the full entry table.
 | `deck-date-sync` | Sync GitHub repo dates to Nextcloud Deck cards |
 | `github` | GitHub CLI operations (issues, PRs, CI) |
 | `github-agent-workflow` | Fork+PR workflow for agent→Ken code contributions |
+| `hostinger` | Consolidated Hostinger skill — domains, WHOIS, mail CLI, DNS, SSH/SCP file ops. See §3. |
 | `search-clawdocs` | Unified OpenClaw documentation retrieval (clawddocs discovery + web_fetch) |
 | `self-improving-agent` | Learnings, errors, and feature request capture |
 | `skills-creator` | Skill creation guidance and review |
@@ -224,12 +225,11 @@ See `scripts/README.md` for the full index. Key entries:
 |------|---------|
 | `backup/usb/` | USB thumb-drive full backup (disaster recovery). Manual, `--dry-run` default. |
 | `backup/github/` | Hourly GitHub brain-repo sync. Cron at `:05`. |
-| `hostinger/` | Official MCP server + Agentic Mail CLI wrapper. |
-| `hostinger/email-api/` | Agentic Mail CLI — read/send/search/move/delete for agents@ mailbox. |
+| `skills/hostinger/` | Consolidated Hostinger skill (mail CLI, SSH/SCP, setup, API specs). MCP server is global npm (`hostinger-api-mcp`). See §3 + `skills/hostinger/SKILL.md`. |
 | `memory/` | promote_scan cron (10/15/21 ET). |
 | `text-formatter/` | Shell-safe multi-line text for CLI. Installed system-wide as `format`. |
-| `ssh_hostinger.py` | Run a command on Hostinger shared server via pexpect SSH. |
-| `scp_hostinger.py` | SCP files to/from Hostinger shared server via pexpect. |
+| `skills/hostinger/scripts/ssh_hostinger.py` | Run a command on Hostinger shared server via pexpect SSH. |
+| `skills/hostinger/scripts/scp_hostinger.py` | SCP files to/from Hostinger shared server via pexpect. |
 
 Each subfolder has a README with usage details.
 
