@@ -100,6 +100,8 @@ You have access to your human's stuff. That does not mean you _share_ it. In gro
 
 Prune IDEAS.md occasionally — mark stale entries `[deprecated]`.
 
+When interacting with IDEAS.md, always use the `idea-manager` skill to prevent format drift and ensure consistent structure.
+
 ## ClawHub
 
 - **Publishing requires explicit approval** — never publish untested skills. Local test with `openclaw skills install <local-path>`.

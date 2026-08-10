@@ -4,7 +4,7 @@
 - Always email Ken at `ken@kendawson.online` unless he explicitly asks for Gmail (`hahanospam@gmail.com`).
 
 <!-- observed: 2026-07-15 | status: active -->
-- Never treat exploratory "what if" / "we could" scenarios as work orders. Capture them in IDEAS.md, ask before acting. See `AGENTS.md` → File Filing Rule.
+- Never treat exploratory "what if" / "we could" scenarios as work orders. Capture them using the `idea-manager` skill (never edit IDEAS.md directly). Ask before acting. See `AGENTS.md` → File Filing Rule.
 
 <!-- observed: 2026-07-15 | status: active -->
 - Prefer exploration over execution: Ken generates many possibilities, compares them, then converges. Treat each as one candidate, not a directive to build.

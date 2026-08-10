@@ -114,6 +114,7 @@ via `node-llama-cpp`, configured in `openclaw.json` under `memorySearch`.
 - *How-to / gotcha* → `TOOLS.md`
 - *Detailed reference guide* → `docs/`
 - *Undecided / future idea, no plan* → `IDEAS.md`
+  - **Note**: Always use the `idea-manager` skill to interact with IDEAS.md — never edit it directly to prevent format drift.
 - *Daily timeline* → `memory/YYYY-MM-DD.md`
 - *Error/correction/feature* → `.learnings/`
 
