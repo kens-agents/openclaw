@@ -1,6 +1,5 @@
 
 
-
 ## [ERR-20260731-001] duplicate Sanctum migration
 
 **Logged**: 2026-07-31T02:45:00Z
@@ -68,8 +67,6 @@ Marked as won't fix per user request - this is a historical issue that has been 
 - Recurrence-Count: 1
 - First-Seen: 2026-07-31
 - Last-Seen: 2026-07-31
-
-
 
 ## [ERR-20260804-1XV] openclaw_session_sweep
 
@@ -192,8 +189,9 @@ Additionally, the script should distinguish between "API returned empty because 
 ## [ERR-20260805-001] fs.no-such-file — get_swatch_time.py wrong path
 
 **Logged**: 2026-08-05T21:40:00Z
+**Resolved**: 2026-08-10T11:06:00Z
 **Priority**: low
-**Status**: pending
+**Status**: resolved
 **Area**: config
 
 ### Summary
@@ -262,87 +260,14 @@ Result: Task still showed NEEDS-ACTION in subsequent tasks list query
 - **Resolved**: 2026-08-08T12:25:00Z
 - **Notes**: Root cause was a misunderstanding of the CLI command structure, not a bug in the skill. The fix is to use the correct `tasks complete` subcommand. Documented as a tool gotcha in TOOLS.md and a best_practice learning in LEARNINGS.md.
 
-## [ERR-20260809-85X] openclaw_session_sweep
-
-**Logged**: 2026-08-09T12:11:03.404Z
-**Priority**: medium
-**Status**: pending
-**Area**: config
-
-### Summary
-Session-end sweep detected 5 possible errors in the previous OpenClaw session.
-
-### Error
-```
-**Crons (6 jobs):** 5 green, 1 error:
-grep: /home/ken/.openclaw/workspace/openclaw.json: No such file or directory
-Traceback (most recent call last):
-FileNotFoundError: [Errno 2] No such file or directory: '/home/ken/.openclaw/workspace/openclaw.json'
-Updated — the first-run job now has `delivery.mode: "none"`. Next run is at 6:30 AM tomorrow. The error was in the delivery step only (the actual fetch script ran fine; it was the Telegram announce th…
-```
-
-### Context
-- Detected by the self-improvement hook on `/reset` (OpenClaw has no per-tool-call hook, so errors are swept from the session transcript at session end)
-- Session key: agent:main:telegram:direct:8563113206
-- Session transcript: /home/ken/.openclaw/agents/main/sessions/b59c755e-eb29-4a90-b71c-82915c90a50e.jsonl
-- Excerpts are truncated and redacted; check the transcript for full context
-
-### Suggested Fix
-Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
-
-### Metadata
-- Source: openclaw-error-sweep
-- Reproducible: unknown
-- Pattern-Key: runtime.error
-- Pattern-Key: fs.no-such-file
-- Pattern-Key: runtime.python-exception
-- Pattern-Key: runtime.failure
-
----
-
-## [ERR-20260810-6N1] openclaw_session_sweep
-
-**Logged**: 2026-08-10T00:29:14.157Z
-**Priority**: medium
-**Status**: pending
-**Area**: config
-
-### Summary
-Session-end sweep detected 5 possible errors in the previous OpenClaw session.
-
-### Error
-```
-- **`trigger.script` is CODE-evaluated, NOT a shell command.** No `&&`, pipes, or `cd` in it — throws `SyntaxError`. Use `trigger: null` + `payload.message` instead. See `.learnings/ERRORS.md` ERR-202…
-But first — let me confirm the correct way to list tools. Since `openclaw mcp hostinger-api list` failed earlier, let’s try the more robust approach: use the `hostinger-api` tool namespace discovery v…
-/bin/bash: line 1: hostinger: command not found
-[assistant turn failed before producing content]
-hostinger_mail.py: error: unrecognized arguments: --limit 5
-```
-
-### Context
-- Detected by the self-improvement hook on `/reset` (OpenClaw has no per-tool-call hook, so errors are swept from the session transcript at session end)
-- Session key: agent:main:main
-- Session transcript: /home/ken/.openclaw/agents/main/sessions/c4bc78bb-7242-4e68-8e83-540f9b479342.jsonl
-- Excerpts are truncated and redacted; check the transcript for full context
-
-### Suggested Fix
-Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
-
-### Metadata
-- Source: openclaw-error-sweep
-- Reproducible: unknown
-- Pattern-Key: runtime.syntax-error
-- Pattern-Key: runtime.failure
-- Pattern-Key: shell.command-not-found
-- Pattern-Key: runtime.error
-
 ---
 
 ## [ERR-20260810-3MD] openclaw_session_sweep
 
 **Logged**: 2026-08-10T02:48:18.017Z
 **Priority**: medium
-**Status**: pending
+**Resolved**: 2026-08-10T12:00:00Z
+**Status**: resolved
 **Area**: config
 
 ### Summary
@@ -363,39 +288,19 @@ Interesting — `gemma4:cloud` shows up as the model used by the run, but `ollam
 - Session transcript: /home/ken/.openclaw/agents/main/sessions/d2e9c3c6-d900-4895-9822-27594a735e3b.jsonl
 - Excerpts are truncated and redacted; check the transcript for full context
 
-### Suggested Fix
-Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+### Resolution
+**Status**: resolved (2026-08-10)
+**Root cause**: The check-email-inbox cron job uses `ollama/gemma4:cloud` as its LLM model. The sweep flagged a cascade of errors from a run that timed out mid-generation — the gateway log showed the model produced 45 output tokens then errored with "Agent couldn't generate a response." Gateway diagnostics confirmed an `incomplete turn detected` with `provider=ollama/gemma4:cloud`.
 
-### Metadata
-- Source: openclaw-error-sweep
-- Reproducible: unknown
-- Pattern-Key: runtime.failure
+**Investigation findings**:
+- The cron `payload_model` is `ollama/gemma4:cloud` with fallback `inclusionai/ling-2.6-flash`.
+- `delivery_mode` is already `none` (fixed per ERR-20260809-85X), so the Telegram announce step that originally caused the `openclaw.json` error no longer runs.
+- The script path is correct in the cron payload: `skills/hostinger/scripts/mail/check_email.py --read` (the sweep's "Exec failed: `python3 ~/.openclaw/workspace/scripts/check_email.py`" text is stale context from an earlier iteration, not the current payload).
+- The cron run history (15 entries checked) shows the check-email-inbox job has had **2 transient failures** (Aug 9 5:37 PM EDT and Aug 10 1:37 AM EDT), both on `gemma4:cloud` with the same "Agent couldn't generate a response" error. All other runs succeeded. The most recent run (Aug 10 9:37 AM EDT) returned `status=ok`.
+- The agent's thinking in-session confirmed: `ollama list` showed no local models (gemma4:cloud is an Ollama cloud/remote model that auto-loads/unloads), and the prior run mentioned "initial timeout" — consistent with transient model availability/load issues.
+- `consecutive_errors` is currently 0 (reset after successful run).
 
----
-
-## [ERR-20260810-5A1] openclaw_session_sweep
-
-**Logged**: 2026-08-10T02:48:57.753Z
-**Priority**: medium
-**Status**: pending
-**Area**: config
-
-### Summary
-Session-end sweep detected 1 possible error in the previous OpenClaw session.
-
-### Error
-```
-"description": "Lists active and recently completed asynchronous processes for an Agency Plan website.\n\nEach process has a unique ID (for tracking), a type, and a status (running, completed, failed)…
-```
-
-### Context
-- Detected by the self-improvement hook on `/reset` (OpenClaw has no per-tool-call hook, so errors are swept from the session transcript at session end)
-- Session key: agent:main:main
-- Session transcript: /home/ken/.openclaw/agents/main/sessions/03a830c4-0599-4003-93b9-e9c93c9f6672.jsonl
-- Excerpts are truncated and redacted; check the transcript for full context
-
-### Suggested Fix
-Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+**Verdict**: Transient model availability issue with `gemma4:cloud` (Ollama cloud), not a code bug. The cron self-recovers on the next 2-hour interval. If this recurs frequently, consider switching the cron model to the main session default (poolside/laguna-s-2.1:free via OpenRouter) which has a free fallback.
 
 ### Metadata
 - Source: openclaw-error-sweep

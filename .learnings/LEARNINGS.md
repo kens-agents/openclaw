@@ -717,3 +717,42 @@ Installed workspace-wide Python formatting toolchain (`black` + `ruff` + `libcst
 - Recurrence-Count: 1
 - First-Seen: 2026-08-09
 - Last-Seen: 2026-08-09
+
+---
+
+## [LRN-20260810-001] openclaw_session_sweep false-positive patterns
+
+**Logged**: 2026-08-10T12:30:00Z
+**Priority**: low
+**Status**: active
+**Area**: self-improvement, error-sweep, openclaw
+
+### Summary
+The self-improvement error sweep (`openclaw_session_sweep`) generates false-positive error entries from session transcripts. It keyword-matches on error-like terms ("failed", "No such file", "error", "command not found") appearing in non-error contexts:
+- API/tool SCHEMA descriptions where "failed" is a valid enum value (e.g. process statuses: running, completed, failed)
+- TOOLS.md gotcha text quoted in conversation
+- Exploration mistakes in brainstorming sessions (trying non-existent commands/flags)
+- Already-fixed issues whose context text still contains the original error string
+- Delivery-step errors in cron runs that don't affect the actual payload execution
+
+### Details
+Confirmed false positives during triage (2026-08-10):
+- **ERR-20260809-85X**: Flagged `openclaw.json: No such file or directory` in the Telegram delivery step of a cron first-run. The fetch script ran fine; the error was only in the announce step. The fix (`delivery.mode: "none"`) was already applied. The error text lingered in the conversation context.
+- **ERR-20260810-6N1**: Three items — `trigger.script` gotcha (TOOLS.md reference, not an error), `hostinger: command not found` (agent explored a non-existent CLI during brainstorming), `hostinger_mail.py --limit 5` (agent tried a flag not supported by the argparse CLI).
+- **ERR-20260810-5A1**: The sweep flagged the word "failed" in a Hostinger API tool description where it's a valid process status enum value. The real errors in that session were two `nvidia/nemotron-3-ultra-550b:free` turns failing due to OpenRouter rate limiting (`ResourceExhausted: Worker local total request limit reached`).
+
+### Suggested Action
+When triaging sweep entries:
+1. **Read the full session transcript**, not just the truncated excerpts — sweep excerpts are often misleading.
+2. **Check if the "error" is a quoted gotcha** or API description text (common in skill-building sessions).
+3. **Distinguish real errors from exploration artifacts** — `command not found` during a brainstorming session is not a bug.
+4. **Distinguish transient failures from persistent ones** — a cron run failing due to model unavailability (e.g. gemma4:cloud rate limiting) is transient; check run history for recurrence. In this case, 2 of 15 runs failed (both on gemma4:cloud), both recovered automatically.
+5. **Check if the fix was already applied** — the error text may linger in conversation context after resolution.
+
+### Metadata
+- Source: manual triage (2026-08-10)
+- Related Files: `.learnings/ERRORS.md`
+- Pattern-Key: runtime.error-sweep.false-positive
+- Recurrence-Count: 1
+- First-Seen: 2026-08-10
+- Last-Seen: 2026-08-10
