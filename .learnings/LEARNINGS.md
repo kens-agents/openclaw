@@ -799,3 +799,48 @@ OpenClaw has a built-in `failureAlert` mechanism on cron jobs for notifying when
 - Recurrence-Count: 1
 - First-Seen: 2026-08-10
 - Last-Seen: 2026-08-10
+
+## [LRN-20260810-003] best_practice
+
+**Logged**: 2026-08-10T16:55:00Z
+**Priority**: medium
+**Status**: active
+**Area**: skills, agent-instructions
+
+### Summary
+Always read a skill's `SKILL.md` before answering questions about its agent directives or invoking its commands. When a ⚠️ Agent Instruction says "Output ONLY...", output exactly that — no extra text, no emoji, no commentary. The script source may contain useful implementation comments, but the binding agent-facing instructions live in SKILL.md's ⚠️ section.
+
+### Details
+- Mistake #1 (#1975): `/beats` response was `**@912** Current Swatch Internet Time...` + emoji. Violated the internet-time skill's ⚠️ directive: "Output ONLY the beat time formatted as bold `@000`. No reasoning, no explanation, no inner monologue, no extra text."
+- Mistake #2 (#1979): When asked "what is the directive at the top for agents?", agent quoted the Python script's header comment ("Single-file example that prints...Biel = UTC+1...") instead of the SKILL.md ⚠️ section. The script comment documents implementation details for developers; the ⚠️ section in SKILL.md is what agents must follow.
+- Root cause: agent jumped to reading the script file instead of reading SKILL.md first. For questions about a skill's agent-facing rules or output format, SKILL.md is the authoritative source.
+- Corrected at #1982 after Ken asked to re-read SKILL.md.
+
+### Suggested Action
+- **Before answering any question about a skill's rules, directives, or expected output format**, read the skill's `SKILL.md` — not just the script.
+- **When a ⚠️ Agent Instruction says "Output ONLY X"**, emit only X (e.g. just `**@483**`) — no commentary, emoji, or follow-up text.
+- **For the internet-time skill specifically**: `/beats` responses should be **just** the bold `@000` beat time, nothing else.
+
+### Metadata
+- Source: self-correction (user prompted re-read of SKILL.md at #1980)
+- Related Files: `skills/@kens-agents/internet-time/SKILL.md`, `skills/@kens-agents/internet-time/scripts/get_swatch_time.py`
+- Pattern-Key: skills.read-skill-md-first
+- Recurrence-Count: 1
+- First-Seen: 2026-08-10
+- Last-Seen: 2026-08-10
+
+## [LRN-20260810-004] idea-manager_status_vocabulary_discrepancy
+
+**Logged**: 2026-08-10T17:56:00Z
+
+The `idea-manager` skill's argparse validates `--status` against (active, pending, completed, superseded, blocked). IDEAS.md's header previously documented (suggested, deferred, planned, resolved, deprecated). The Python script is authoritative: AGENTS.md mandates the idea-manager skill; it validates inputs; `write_entries` already overwrote the IDEAS.md header during the first edit (I027).
+
+**Mapping:** `suggested`→`pending`, `deferred`→`pending`, `planned`→`active`, `resolved`→`completed`, `deprecated`→`superseded`.
+
+### Metadata
+- Source: discovery during IDEAS.md status-review workflow (#2036)
+- Related Files: IDEAS.md, skills/idea-manager/scripts/idea_manager.py
+- Pattern-Key: idea-manager.status-vocabulary
+- Recurrence-Count: 1
+- First-Seen: 2026-08-10
+- Last-Seen: 2026-08-10

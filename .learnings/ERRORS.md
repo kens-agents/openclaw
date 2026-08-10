@@ -308,3 +308,40 @@ Interesting — `gemma4:cloud` shows up as the model used by the run, but `ollam
 - Pattern-Key: runtime.failure
 
 ---
+
+## [ERR-20260810-002] internet-time skill — violated Agent Instruction (/beats over-output)
+
+**Logged**: 2026-08-10T16:55:00Z
+**Priority**: low
+**Status**: resolved
+**Area**: skills, compliance, internet-time
+
+### Summary
+Agent violated the internet-time skill's Agent Instruction in two ways: (1) at #1975, appended explanatory text and an emoji to the `/beats` response; (2) at #1979, quoted the Python script header comment instead of the SKILL.md Agent Instruction section when asked about the skill's directive.
+
+### Error
+```
+#1975: /beats response was: **@912** Current Swatch Internet Time. One full day (1000 beats) is based on Biel time (UTC+1, fixed, no DST). Each beat = 86.4 seconds. 
+#      Directive: Output ONLY the bold beat time formatted as @000. No reasoning, no explanation, no extra text. -> Violation: added commentary + emoji
+#1979: Quoted Python script comment as the directive instead of reading SKILL.md
+```
+
+### Context
+- `/beats` invokes the internet-time skill v1.0.7. Its SKILL.md has an Agent Instruction: Output ONLY the beat time formatted as bold @000. No reasoning, no explanation, no inner monologue, no extra text.
+- At #1975: agent ran the script correctly but appended explanatory prose + emoji after the beat value.
+- At #1979: when Ken asked about the directive, the agent read get_swatch_time.py first and quoted its header comment. The actual directive lives in SKILL.md.
+- Corrected at #1982: re-read SKILL.md, found the real directive, acknowledged both mistakes.
+
+### Resolution
+**Status**: resolved (2026-08-10)
+- Correct directive identified at #1982 after re-reading SKILL.md.
+- Both mistakes acknowledged at #1982.
+- Rule internalized: always read SKILL.md for skill directives; follow them exactly.
+
+### Metadata
+- Source: self-correction (user prompted re-read of SKILL.md at #1980)
+- Related Files: skills/@kens-agents/internet-time/SKILL.md, skills/@kens-agents/internet-time/scripts/get_swatch_time.py
+- Pattern-Key: skills.directive-violation
+- Recurrence-Count: 1
+- First-Seen: 2026-08-10
+- Last-Seen: 2026-08-10
