@@ -18,10 +18,10 @@ Environment variables (non-interactive mode):
 
 import json
 import os
-import sys
-import subprocess
-import shutil
 import platform
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 # --- Constants ---
@@ -50,6 +50,7 @@ MCP_TOOL_FILTER = [
 
 # --- Cross-platform helpers ---
 
+
 def get_cache_dir() -> Path:
     """Get the appropriate cache/config directory for this platform."""
     system = platform.system()
@@ -70,10 +71,12 @@ def get_cache_dir() -> Path:
             return Path(xdg_cache) / "openclaw" / "hostinger"
         return Path.home() / ".cache" / "openclaw" / "hostinger"
 
+
 CACHE_DIR = get_cache_dir()
 
 
 # --- Secure subprocess helpers ---
+
 
 def run_command(cmd, cwd=None, env=None, timeout=300):
     """
@@ -88,7 +91,7 @@ def run_command(cmd, cwd=None, env=None, timeout=300):
             shell=False,
             capture_output=True,
             text=True,
-            timeout=timeout
+            timeout=timeout,
         )
         if result.returncode != 0:
             print(f"[ERROR] Command failed: {' '.join(cmd)}")
@@ -109,9 +112,16 @@ def _build_safe_env() -> dict:
     Prevents leaking host secrets to child processes.
     """
     ALLOWED = {
-        "PATH", "LANG", "LC_ALL", "HOME", "TMPDIR", "TERM",
-        "NVM_DIR", "NODE_VERSION",  # For Node.js operations
-        "LOCALAPPDATA", "APPDATA",  # Windows compatibility
+        "PATH",
+        "LANG",
+        "LC_ALL",
+        "HOME",
+        "TMPDIR",
+        "TERM",
+        "NVM_DIR",
+        "NODE_VERSION",  # For Node.js operations
+        "LOCALAPPDATA",
+        "APPDATA",  # Windows compatibility
         "XDG_CACHE_HOME",  # Linux cache path
     }
     safe = {k: v for k, v in os.environ.items() if k in ALLOWED}
@@ -121,6 +131,7 @@ def _build_safe_env() -> dict:
 
 
 # --- Core setup steps ---
+
 
 def check_dependencies():
     """Verify required tools are installed."""
@@ -138,7 +149,9 @@ def check_dependencies():
 
     # Check for optional tools
     if not shutil.which("pass"):
-        print("  -> Note: 'pass' not found. Credential management will use .env file only.")
+        print(
+            "  -> Note: 'pass' not found. Credential management will use .env file only."
+        )
     else:
         print("  -> pass found (can fallback to system keyring)")
 
@@ -169,14 +182,18 @@ def install_mcp_server():
     # Ensure .npm-global/bin exists
     Path(npm_prefix, "bin").mkdir(parents=True, exist_ok=True)
 
-    success = run_command([
-        "npm", "install", "-g", "hostinger-api-mcp", "--prefix", npm_prefix
-    ])
+    success = run_command(
+        ["npm", "install", "-g", "hostinger-api-mcp", "--prefix", npm_prefix]
+    )
     if success:
         print("  -> Installed successfully")
     else:
-        print("  -> Failed to install globally. You may need to add ~/.npm-global/bin to PATH.")
-        print("  -> Try manually: npm install -g hostinger-api-mcp --prefix ~/.npm-global")
+        print(
+            "  -> Failed to install globally. You may need to add ~/.npm-global/bin to PATH."
+        )
+        print(
+            "  -> Try manually: npm install -g hostinger-api-mcp --prefix ~/.npm-global"
+        )
     return success
 
 
@@ -206,9 +223,7 @@ def install_mail_cli_deps():
         run_command([str(pip_exec), "install", "--upgrade", "pip"])
 
     print("  -> Installing Python packages...")
-    success = run_command([
-        str(pip_exec), "install", "-r", str(REQUIREMENTS_FILE)
-    ])
+    success = run_command([str(pip_exec), "install", "-r", str(REQUIREMENTS_FILE)])
     if success:
         print("  -> Mail CLI dependencies installed")
     else:
@@ -224,7 +239,9 @@ def configure_state_dir():
         print(f"  -> Created: {CACHE_DIR}")
     except PermissionError:
         print(f"[WARNING] Could not create cache dir {CACHE_DIR}")
-        print("  -> Runtime state will be stored in-memory only (email state tracking will reset on restart)")
+        print(
+            "  -> Runtime state will be stored in-memory only (email state tracking will reset on restart)"
+        )
 
 
 def configure_credentials():
@@ -241,9 +258,14 @@ def configure_credentials():
 
     if not hostinger_api_token:
         try:
-            hostinger_api_token = input("  Enter your Hostinger API Token (from hPanel > Integrations > API): ").strip()
+            hostinger_api_token = input(
+                "  Enter your Hostinger API Token (from hPanel > Integrations > API): "
+            ).strip()
         except EOFError:
-            print("[ERROR] No token provided and stdin is not interactive.", file=sys.stderr)
+            print(
+                "[ERROR] No token provided and stdin is not interactive.",
+                file=sys.stderr,
+            )
             print("       Set HOSTINGER_API_TOKEN env var and re-run.", file=sys.stderr)
             return False
 
@@ -256,7 +278,9 @@ def configure_credentials():
     ssh_pass = os.environ.get("HOSTINGER_SSH_PASS", "")
     if not ssh_pass:
         try:
-            ssh_pass = input("  Enter SSH password for Hostinger server (press Enter to skip): ").strip()
+            ssh_pass = input(
+                "  Enter SSH password for Hostinger server (press Enter to skip): "
+            ).strip()
         except EOFError:
             ssh_pass = ""  # Skip if not interactive
 
@@ -269,7 +293,10 @@ def configure_credentials():
         with open(ENV_FILE, "w") as f:
             f.write(env_content)
     except PermissionError:
-        print(f"[ERROR] Cannot write to {ENV_FILE}. Check directory permissions.", file=sys.stderr)
+        print(
+            f"[ERROR] Cannot write to {ENV_FILE}. Check directory permissions.",
+            file=sys.stderr,
+        )
         return False
 
     # Restrict permissions (skip on Windows)
@@ -322,9 +349,14 @@ def register_mcp_server():
 
     if not token:
         try:
-            token = input("  Enter your Hostinger API Token for openclaw.json registration: ").strip()
+            token = input(
+                "  Enter your Hostinger API Token for openclaw.json registration: "
+            ).strip()
         except EOFError:
-            print("[ERROR] No token provided and stdin is not interactive.", file=sys.stderr)
+            print(
+                "[ERROR] No token provided and stdin is not interactive.",
+                file=sys.stderr,
+            )
             print("       Set HOSTINGER_API_TOKEN env var and re-run.", file=sys.stderr)
             return False
 
@@ -351,7 +383,9 @@ def register_mcp_server():
         if "HOSTINGER_API_TOKEN" not in existing_env:
             existing_env["HOSTINGER_API_TOKEN"] = token
         server_entry["env"] = {**existing_env, "HOSTINGER_API_TOKEN": token}
-        print("  -> Merging with existing hostinger-api entry (preserving other env vars)")
+        print(
+            "  -> Merging with existing hostinger-api entry (preserving other env vars)"
+        )
 
     config["mcp"]["servers"]["hostinger-api"] = server_entry
 
@@ -359,7 +393,10 @@ def register_mcp_server():
         OPENCLAW_CONFIG.write_text(json.dumps(config, indent=2) + "\n")
         print("  -> MCP server registered in openclaw.json")
     except PermissionError:
-        print(f"[ERROR] Cannot write to {OPENCLAW_CONFIG}. You may need to run this with elevated permissions.", file=sys.stderr)
+        print(
+            f"[ERROR] Cannot write to {OPENCLAW_CONFIG}. You may need to run this with elevated permissions.",
+            file=sys.stderr,
+        )
         print("  -> Or register manually: see README.md -> Setup -> Step 3")
         return False
 

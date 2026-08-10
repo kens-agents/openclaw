@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """SCP a file to/from the Hostinger shared server via pexpect."""
+
 import subprocess
 import sys
 
@@ -23,11 +24,17 @@ def get_password():
             sys.exit(1)
         return token
     except FileNotFoundError:
-        print("ERROR: 'pass' is not installed. Install pass + GPG keyring (see TOOLS.md).", file=sys.stderr)
+        print(
+            "ERROR: 'pass' is not installed. Install pass + GPG keyring (see TOOLS.md).",
+            file=sys.stderr,
+        )
         sys.exit(1)
     except subprocess.CalledProcessError:
         print("ERROR: Could not read 'hostinger-ssh-pass' from pass.", file=sys.stderr)
-        print("       GPG keyring may be locked. Run: pass show hostinger-ssh-pass", file=sys.stderr)
+        print(
+            "       GPG keyring may be locked. Run: pass show hostinger-ssh-pass",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
 
@@ -43,11 +50,16 @@ def _run_scp(scp_args):
     child = pexpect.spawn(
         "scp",
         [
-            "-P", str(PORT),
-            "-o", "StrictHostKeyChecking=no",
-            "-o", "UserKnownHostsFile=/dev/null",
-            "-o", "LogLevel=ERROR",
-        ] + scp_args,
+            "-P",
+            str(PORT),
+            "-o",
+            "StrictHostKeyChecking=no",
+            "-o",
+            "UserKnownHostsFile=/dev/null",
+            "-o",
+            "LogLevel=ERROR",
+        ]
+        + scp_args,
         encoding="utf-8",
     )
     try:

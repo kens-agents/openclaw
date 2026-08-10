@@ -35,7 +35,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 MEDIA_ROOT = "/media/ken"
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -47,7 +47,7 @@ DEFAULT_GPG_RECIPIENT = "30CB52BC72FB61632EE227785C0CF94F171CA81D"  # Ken's Agen
 
 def audit(event, log_file=None, **kw):
     """Write audit record to stderr and optionally append to log file."""
-    rec = {"actor": ACTOR, "event": event, "ts": datetime.now(timezone.utc).isoformat()}
+    rec = {"actor": ACTOR, "event": event, "ts": datetime.now(UTC).isoformat()}
     rec.update(kw)
     # Always write to stderr for immediate visibility
     print(json.dumps(rec), file=sys.stderr)
@@ -70,8 +70,11 @@ def discover_drive(override):
     if override:
         return override
     try:
-        entries = [e for e in os.listdir(MEDIA_ROOT)
-                   if os.path.ismount(os.path.join(MEDIA_ROOT, e))]
+        entries = [
+            e
+            for e in os.listdir(MEDIA_ROOT)
+            if os.path.ismount(os.path.join(MEDIA_ROOT, e))
+        ]
     except FileNotFoundError:
         entries = []
     if not entries:
@@ -86,12 +89,13 @@ def discover_drive(override):
 
 def gpg_encrypt(src, dst, recipient):
     """Encrypt src -> dst using GPG to the given recipient key fingerprint."""
-    cmd = ["gpg", "--yes", "--output", dst, "--encrypt",
-           "--recipient", recipient, src]
+    cmd = ["gpg", "--yes", "--output", dst, "--encrypt", "--recipient", recipient, src]
     subprocess.run(cmd, check=True)
 
 
-def build_archive(sources, staging_dir, dry_run, gpg_recipient, excludes=None, log_file=None):
+def build_archive(
+    sources, staging_dir, dry_run, gpg_recipient, excludes=None, log_file=None
+):
     """Stage sources (GPG-encrypting gpg:true ones) then tar.gz them.
     `excludes` is an optional list of glob patterns passed to tar --exclude.
     Returns path to the archive, or None in dry-run (no file written)."""
@@ -141,7 +145,11 @@ def build_archive(sources, staging_dir, dry_run, gpg_recipient, excludes=None, l
 def rotate_for_space(dest_dir, needed_bytes, dry_run, log_file=None):
     """Delete oldest archives in dest_dir until `needed_bytes` would fit."""
     arcs = sorted(
-        (f for f in os.listdir(dest_dir) if f.startswith("openclaw-backup-") and f.endswith(".tar.gz")),
+        (
+            f
+            for f in os.listdir(dest_dir)
+            if f.startswith("openclaw-backup-") and f.endswith(".tar.gz")
+        ),
     )
     freed = 0
     for a in arcs:
@@ -150,8 +158,10 @@ def rotate_for_space(dest_dir, needed_bytes, dry_run, log_file=None):
         ap = os.path.join(dest_dir, a)
         sz = os.path.getsize(ap)
         if dry_run:
-            print(f"[dry-run] would delete old archive to free space: {a} ({sz} bytes)",
-                  file=sys.stderr)
+            print(
+                f"[dry-run] would delete old archive to free space: {a} ({sz} bytes)",
+                file=sys.stderr,
+            )
         else:
             os.remove(ap)
             audit("rotate_delete", log_file=log_file, archive=a, bytes=sz)
@@ -161,13 +171,22 @@ def rotate_for_space(dest_dir, needed_bytes, dry_run, log_file=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="OpenClaw agent backup to removable drive.")
+    ap = argparse.ArgumentParser(
+        description="OpenClaw agent backup to removable drive."
+    )
     ap.add_argument("--manifest", default=DEFAULT_MANIFEST)
     ap.add_argument("--drive", default=None, help="Drive name under /media/ken/")
-    ap.add_argument("--run", dest="run", action="store_true",
-                    help="Actually perform the backup (default is --dry-run).")
-    ap.add_argument("--log-file", default=DEFAULT_LOG_FILE,
-                    help=f"Log file path (default: {DEFAULT_LOG_FILE}). Pass 'none' to disable file logging.")
+    ap.add_argument(
+        "--run",
+        dest="run",
+        action="store_true",
+        help="Actually perform the backup (default is --dry-run).",
+    )
+    ap.add_argument(
+        "--log-file",
+        default=DEFAULT_LOG_FILE,
+        help=f"Log file path (default: {DEFAULT_LOG_FILE}). Pass 'none' to disable file logging.",
+    )
     args = ap.parse_args()
     dry_run = not args.run
     log_file = None if args.log_file == "none" else args.log_file
@@ -184,8 +203,10 @@ def main():
     drive = discover_drive(args.drive)
     if not drive:
         audit("no_drive", log_file=log_file, media_root=MEDIA_ROOT)
-        print(f"ERROR: no backup drive found under {MEDIA_ROOT}. Mount one or pass --drive.",
-              file=sys.stderr)
+        print(
+            f"ERROR: no backup drive found under {MEDIA_ROOT}. Mount one or pass --drive.",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     drive_path = os.path.join(MEDIA_ROOT, drive)
@@ -196,12 +217,18 @@ def main():
         os.makedirs(dest_dir, exist_ok=True)
 
     with tempfile.TemporaryDirectory() as staging:
-        archive = build_archive(sources, staging, dry_run, gpg_recipient, excludes, log_file=log_file)
+        archive = build_archive(
+            sources, staging, dry_run, gpg_recipient, excludes, log_file=log_file
+        )
 
         if dry_run:
-            audit("dry_run_complete", log_file=log_file, drive=drive, sources=len(sources))
-            print("\nDRY-RUN complete. No files written. Re-run with --run to execute.",
-                  file=sys.stderr)
+            audit(
+                "dry_run_complete", log_file=log_file, drive=drive, sources=len(sources)
+            )
+            print(
+                "\nDRY-RUN complete. No files written. Re-run with --run to execute.",
+                file=sys.stderr,
+            )
             return
 
         # Need space check + rotation
@@ -222,8 +249,14 @@ def main():
         shutil.copy2(os.path.abspath(__file__), dest_dir)
         shutil.copy2(args.manifest, dest_dir)
 
-        audit("backup_complete", log_file=log_file, drive=drive, dest=dest_archive,
-              bytes=need, sources=len(sources))
+        audit(
+            "backup_complete",
+            log_file=log_file,
+            drive=drive,
+            dest=dest_archive,
+            bytes=need,
+            sources=len(sources),
+        )
         print(f"OK: backed up to {dest_archive}", file=sys.stderr)
 
 

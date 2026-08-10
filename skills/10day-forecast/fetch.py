@@ -23,7 +23,7 @@ import json
 import re
 import sys
 import urllib.request
-from datetime import datetime, timezone, date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 # --- Default location: Pleasant Garden, NC ---
@@ -32,23 +32,73 @@ DEFAULT_URL = "https://www.wunderground.com/forecast/us/nc/pleasant-garden/27313
 # scripts/weather/ regardless of the current working directory.
 DEFAULT_OUT = str(Path(__file__).resolve().parent / "10-day-weather.json")
 
-UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
+UA = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+)
 HEADERS = {"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"}
 
 ICON = {
-    26: "⛅", 30: "☀️", 31: "🌙", 32: "☀️", 33: "🌤️", 34: "⛅", 35: "🌧️", 36: "🔥",
-    4: "⛈️", 5: "⛈️", 6: "🌧️", 7: "🌧️", 8: "🌦️", 9: "🌧️", 10: "🌧️", 11: "🌧️",
-    12: "🌧️", 13: "❄️", 14: "🌨️", 15: "❄️", 16: "❄️", 17: "🌨️", 18: "🌧️",
-    19: "🌨️", 20: "🌫️", 21: "🌁", 22: "🌫️", 23: "🌧️", 24: "🌧️", 25: "⛈️",
-    27: "🌧️", 28: "🌧️", 29: "🌧️", 37: "⛈️", 38: "⛈️", 39: "🌧️", 40: "🌧️",
-    41: "❄️", 42: "🌨️", 43: "❄️", 44: "⛅", 45: "🌧️", 46: "🌨️", 47: "⛈️",
+    26: "⛅",
+    30: "☀️",
+    31: "🌙",
+    32: "☀️",
+    33: "🌤️",
+    34: "⛅",
+    35: "🌧️",
+    36: "🔥",
+    4: "⛈️",
+    5: "⛈️",
+    6: "🌧️",
+    7: "🌧️",
+    8: "🌦️",
+    9: "🌧️",
+    10: "🌧️",
+    11: "🌧️",
+    12: "🌧️",
+    13: "❄️",
+    14: "🌨️",
+    15: "❄️",
+    16: "❄️",
+    17: "🌨️",
+    18: "🌧️",
+    19: "🌨️",
+    20: "🌫️",
+    21: "🌁",
+    22: "🌫️",
+    23: "🌧️",
+    24: "🌧️",
+    25: "⛈️",
+    27: "🌧️",
+    28: "🌧️",
+    29: "🌧️",
+    37: "⛈️",
+    38: "⛈️",
+    39: "🌧️",
+    40: "🌧️",
+    41: "❄️",
+    42: "🌨️",
+    43: "❄️",
+    44: "⛅",
+    45: "🌧️",
+    46: "🌨️",
+    47: "⛈️",
 }
 WORDS = [
-    ("thunder", "⛈️"), ("storm", "⛈️"), ("shower", "🌦️"), ("rain", "🌧️"),
-    ("drizzle", "🌦️"), ("snow", "❄️"), ("cloud", "☁️"), ("clear", "🌕"),
-    ("sun", "☀️"), ("mostly sunny", "🌤️"), ("partly", "⛅"),
-    ("mainly clear", "🌕"), ("few clouds", "🌤️"), ("fog", "🌫️"),
+    ("thunder", "⛈️"),
+    ("storm", "⛈️"),
+    ("shower", "🌦️"),
+    ("rain", "🌧️"),
+    ("drizzle", "🌦️"),
+    ("snow", "❄️"),
+    ("cloud", "☁️"),
+    ("clear", "🌕"),
+    ("sun", "☀️"),
+    ("mostly sunny", "🌤️"),
+    ("partly", "⛅"),
+    ("mainly clear", "🌕"),
+    ("few clouds", "🌤️"),
+    ("fog", "🌫️"),
     ("overcast", "☁️"),
 ]
 
@@ -87,8 +137,11 @@ def find_daily_block(state):
             tmax = obj.get("calendarDayTemperatureMax")
             if isinstance(dow, list) and isinstance(tmax, list) and 5 <= len(dow) <= 15:
                 score = sum(
-                    k in obj for k in [
-                        "iconCode", "narrative", "precipChance",
+                    k in obj
+                    for k in [
+                        "iconCode",
+                        "narrative",
+                        "precipChance",
                         "calendarDayTemperatureMin",
                     ]
                 )
@@ -123,19 +176,22 @@ def build_forecast(block):
     # Wunderground returns up to 11 days, but the website displays 10.
     # Truncate to 10 so the skill name "10-day forecast" stays accurate.
     for i in range(min(len(dow), 10)):
+
         def g(lst):
             return lst[i] if isinstance(lst, list) and i < len(lst) else None
 
         d = today + timedelta(days=i)
         emoji = emoji_for(g(icon), g(narr))
-        days.append({
-            "emoji": emoji,
-            "day": g(dow),
-            "date_us": d.strftime("%a %-m/%-d"),
-            "low_f": g(tmin),
-            "high_f": g(tmax),
-            "narrative": g(narr),
-        })
+        days.append(
+            {
+                "emoji": emoji,
+                "day": g(dow),
+                "date_us": d.strftime("%a %-m/%-d"),
+                "low_f": g(tmin),
+                "high_f": g(tmax),
+                "narrative": g(narr),
+            }
+        )
     return days
 
 
@@ -166,7 +222,7 @@ def main():
     cache = {
         "location": args.url,
         "source": "Wunderground (public page, app-root-state JSON)",
-        "fetched_at": datetime.now(timezone.utc).isoformat(),
+        "fetched_at": datetime.now(UTC).isoformat(),
         "days": days,
     }
 

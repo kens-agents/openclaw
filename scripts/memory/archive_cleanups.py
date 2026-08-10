@@ -16,13 +16,12 @@ Usage:
   python3 archive_cleanups.py --days 30        # custom cutoff
   python3 archive_cleanups.py --dry-run        # preview only
 """
+
 import argparse
 import json
 import os
 import re
-import shutil
-import sys
-from datetime import datetime, timezone, timedelta
+from datetime import UTC, datetime, timedelta
 
 WORKSPACE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LEARNINGS_DIR = os.path.join(WORKSPACE, ".learnings")
@@ -48,6 +47,8 @@ def ensure_learnings_files():
         if not os.path.exists(path):
             with open(path, "w", encoding="utf-8") as f:
                 f.write(default_content)
+
+
 ID_PATTERNS = {
     "LEARNINGS.md": re.compile(r"^##\s*\[(LRN-\d{8}-\d{3})\]"),
     "ERRORS.md": re.compile(r"^##\s*\[(ERR-\d{8}-\d{3})\]"),
@@ -58,7 +59,7 @@ ID_PATTERNS = {
 def log_event(event, **kw):
     """Append a JSONL log entry."""
     os.makedirs(LOGS_DIR, exist_ok=True)
-    record = {"ts": datetime.now(timezone.utc).isoformat(), "event": event}
+    record = {"ts": datetime.now(UTC).isoformat(), "event": event}
     record.update(kw)
     with open(ARCHIVE_LOG, "a", encoding="utf-8") as f:
         f.write(json.dumps(record) + "\n")
@@ -68,7 +69,7 @@ def parse_entries(filepath):
     """Split a learnings file into a list of entry dicts."""
     if not os.path.exists(filepath):
         return []
-    with open(filepath, "r", encoding="utf-8") as f:
+    with open(filepath, encoding="utf-8") as f:
         content = f.read()
 
     entries = []
@@ -94,14 +95,18 @@ def parse_entries(filepath):
         logged_match = re.search(r"\*\*Logged\*\*:\s*([\d\-T:.Z]+)", part)
         if logged_match:
             try:
-                logged = datetime.fromisoformat(logged_match.group(1).replace("Z", "+00:00"))
+                logged = datetime.fromisoformat(
+                    logged_match.group(1).replace("Z", "+00:00")
+                )
                 # If the datetime is naive (no timezone info), assume UTC
                 if logged.tzinfo is None:
-                    logged = logged.replace(tzinfo=timezone.utc)
+                    logged = logged.replace(tzinfo=UTC)
             except ValueError:
                 pass
 
-        entries.append({"id": entry_id, "status": status, "logged": logged, "raw": part})
+        entries.append(
+            {"id": entry_id, "status": status, "logged": logged, "raw": part}
+        )
 
     return entries
 
@@ -120,7 +125,7 @@ def archive_entries(content, entries, source_file, archive_dir, dry_run=False):
     os.makedirs(archive_dir, exist_ok=True)
     archive_file = os.path.join(
         archive_dir,
-        f"{source_file.replace('.md', '')}-archive-{datetime.now().strftime('%Y-%m-%d')}.md"
+        f"{source_file.replace('.md', '')}-archive-{datetime.now().strftime('%Y-%m-%d')}.md",
     )
 
     archived_raw = []
@@ -145,7 +150,9 @@ def archive_entries(content, entries, source_file, archive_dir, dry_run=False):
 
     if archived_raw:
         # Append to archive file (create if needed)
-        archive_header = f"# Archive for {source_file} — {datetime.now().strftime('%Y-%m-%d')}\n\n"
+        archive_header = (
+            f"# Archive for {source_file} — {datetime.now().strftime('%Y-%m-%d')}\n\n"
+        )
         if not os.path.exists(archive_file):
             with open(archive_file, "w", encoding="utf-8") as f:
                 f.write(archive_header)
@@ -159,13 +166,24 @@ def archive_entries(content, entries, source_file, archive_dir, dry_run=False):
 def main():
     ensure_learnings_files()
 
-    parser = argparse.ArgumentParser(description="Archive resolved/old .learnings entries")
-    parser.add_argument("--days", type=int, default=90, help="Cutoff in days for pending entries")
-    parser.add_argument("--dry-run", action="store_true", help="Preview only, no writes")
+    parser = argparse.ArgumentParser(
+        description="Archive resolved/old .learnings entries"
+    )
+    parser.add_argument(
+        "--days", type=int, default=90, help="Cutoff in days for pending entries"
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Preview only, no writes"
+    )
     args = parser.parse_args()
 
-    cutoff_date = datetime.now(timezone.utc) - timedelta(days=args.days)
-    log_event("archive_start", dry_run=args.dry_run, days=args.days, cutoff=cutoff_date.isoformat())
+    cutoff_date = datetime.now(UTC) - timedelta(days=args.days)
+    log_event(
+        "archive_start",
+        dry_run=args.dry_run,
+        days=args.days,
+        cutoff=cutoff_date.isoformat(),
+    )
 
     total_archived = 0
 
@@ -174,7 +192,7 @@ def main():
         if not os.path.exists(filepath):
             continue
 
-        with open(filepath, "r", encoding="utf-8") as f:
+        with open(filepath, encoding="utf-8") as f:
             content = f.read()
 
         entries = parse_entries(filepath)
@@ -185,7 +203,9 @@ def main():
 
         print(f"{filename}: {len(to_archive)} entry(ies) to archive")
 
-        remaining, archived_raw = archive_entries(content, to_archive, filename, ARCHIVES_DIR, dry_run=args.dry_run)
+        remaining, archived_raw = archive_entries(
+            content, to_archive, filename, ARCHIVES_DIR, dry_run=args.dry_run
+        )
 
         if args.dry_run:
             print(f"[dry-run] Would archive {len(to_archive)} entries from {filename}")
@@ -203,7 +223,9 @@ def main():
         )
 
     if args.dry_run:
-        print(f"[dry-run] Would archive {sum(len(parse_entries(os.path.join(LEARNINGS_DIR, f))) for f in FILES)} total entries")
+        print(
+            f"[dry-run] Would archive {sum(len(parse_entries(os.path.join(LEARNINGS_DIR, f))) for f in FILES)} total entries"
+        )
         log_event("dry_run_complete")
     else:
         print(f"Archived {total_archived} entry(ies) total.")

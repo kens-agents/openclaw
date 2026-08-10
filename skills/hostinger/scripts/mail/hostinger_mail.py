@@ -30,9 +30,12 @@ import time
 # Use the venv's site-packages
 VENV_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".venv")
 if os.path.isdir(VENV_DIR):
-    site_pkg = os.path.join(VENV_DIR, "lib",
-                            f"python{sys.version_info.major}.{sys.version_info.minor}",
-                            "site-packages")
+    site_pkg = os.path.join(
+        VENV_DIR,
+        "lib",
+        f"python{sys.version_info.major}.{sys.version_info.minor}",
+        "site-packages",
+    )
     if os.path.isdir(site_pkg):
         sys.path.insert(0, site_pkg)
 
@@ -41,16 +44,19 @@ from hostinger_mail_api.rest import ApiException
 
 PASS_TOKEN_ENTRY = "hostinger-api-token-email"
 MAILBOX_RESOURCE_ID = "AC4ff97111c6451fcbe67f2be5d228"
-SEND_LOG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".send_log.json")
-SEND_COOLDOWN_SECONDS = 900  # 15 minutes — no duplicate send to same recipient within this window
+SEND_LOG_FILE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), ".send_log.json"
+)
+SEND_COOLDOWN_SECONDS = (
+    900  # 15 minutes — no duplicate send to same recipient within this window
+)
 MAX_SEND_RETRIES = 3
 
 
 def get_token():
     """Read API token from pass."""
     result = subprocess.run(
-        ["pass", "show", PASS_TOKEN_ENTRY],
-        capture_output=True, text=True
+        ["pass", "show", PASS_TOKEN_ENTRY], capture_output=True, text=True
     )
     token = result.stdout.strip()
     if not token:
@@ -71,9 +77,9 @@ def load_send_log():
     if not os.path.isfile(SEND_LOG_FILE):
         return []
     try:
-        with open(SEND_LOG_FILE, "r") as f:
+        with open(SEND_LOG_FILE) as f:
             return json.load(f)
-    except (json.JSONDecodeError, IOError):
+    except (OSError, json.JSONDecodeError):
         return []
 
 
@@ -97,19 +103,19 @@ def check_duplicate_send(recipients, subject):
 def record_send(recipients, subject, status, retries=0):
     """Record a send event in the log."""
     log = load_send_log()
-    log.append({
-        "to": sorted(recipients),
-        "subject": subject,
-        "timestamp": time.time(),
-        "status": status,
-        "retries": retries,
-    })
+    log.append(
+        {
+            "to": sorted(recipients),
+            "subject": subject,
+            "timestamp": time.time(),
+            "status": status,
+            "retries": retries,
+        }
+    )
     # Prune records older than cooldown window to keep file small
     cutoff = time.time() - SEND_COOLDOWN_SECONDS
     log = [r for r in log if r.get("timestamp", 0) > cutoff]
     save_send_log(log)
-
-
 
 
 def cmd_account(args):
@@ -123,7 +129,7 @@ def cmd_account(args):
                 "mailboxes": [
                     {"resource_id": mb.resource_id, "address": mb.address}
                     for mb in me.data.mailboxes
-                ]
+                ],
             }
             print(json.dumps({"data": out}, indent=2))
         except ApiException as e:
@@ -137,7 +143,9 @@ def cmd_folders_list(args):
         api = hostinger_mail_api.FoldersApi(api_client)
         mailbox_id = args.mailbox_id or MAILBOX_RESOURCE_ID
         try:
-            folders = api.list_folders(mailbox_id, page=args.page, per_page=args.per_page)
+            folders = api.list_folders(
+                mailbox_id, page=args.page, per_page=args.per_page
+            )
             out = [
                 {
                     "path": f.path,
@@ -152,8 +160,10 @@ def cmd_folders_list(args):
             result = {"data": out}
             if pag:
                 result["pagination"] = {
-                    "page": pag.page, "per_page": pag.per_page,
-                    "total": pag.total, "total_pages": pag.total_pages
+                    "page": pag.page,
+                    "per_page": pag.per_page,
+                    "total": pag.total,
+                    "total_pages": pag.total_pages,
                 }
             print(json.dumps(result, indent=2))
         except ApiException as e:
@@ -168,17 +178,34 @@ def cmd_messages_list(args):
         mailbox_id = args.mailbox_id or MAILBOX_RESOURCE_ID
         try:
             messages = api.list_messages(
-                mailbox_id, args.folder,
-                page=args.page, per_page=args.per_page, sort=args.sort
+                mailbox_id,
+                args.folder,
+                page=args.page,
+                per_page=args.per_page,
+                sort=args.sort,
             )
             out = []
             for m in messages.data:
                 d = {"uid": m.uid}
-                for attr in ["subject", "from", "to", "date", "flags", "unseen", "size", "has_attachments"]:
+                for attr in [
+                    "subject",
+                    "from",
+                    "to",
+                    "date",
+                    "flags",
+                    "unseen",
+                    "size",
+                    "has_attachments",
+                ]:
                     try:
                         val = getattr(m, attr)
                     except AttributeError:
-                        alt = {"from": "var_from", "date": "var_date", "to": "to_", "flags": "flags_"}
+                        alt = {
+                            "from": "var_from",
+                            "date": "var_date",
+                            "to": "to_",
+                            "flags": "flags_",
+                        }
                         try:
                             val = getattr(m, alt.get(attr, attr))
                         except AttributeError:
@@ -188,7 +215,13 @@ def cmd_messages_list(args):
                     elif isinstance(val, list) and val and hasattr(val[0], "to_dict"):
                         d[attr] = [v.to_dict() for v in val]
                     elif isinstance(val, list) and val and hasattr(val[0], "address"):
-                        d[attr] = [{"address": getattr(v, "address", str(v)), "name": getattr(v, "name", None)} for v in val]
+                        d[attr] = [
+                            {
+                                "address": getattr(v, "address", str(v)),
+                                "name": getattr(v, "name", None),
+                            }
+                            for v in val
+                        ]
                     else:
                         if hasattr(val, "isoformat"):  # datetime
                             val = val.isoformat()
@@ -198,8 +231,10 @@ def cmd_messages_list(args):
             pag = messages.pagination if hasattr(messages, "pagination") else None
             if pag:
                 result["pagination"] = {
-                    "page": pag.page, "per_page": pag.per_page,
-                    "total": pag.total, "total_pages": pag.total_pages
+                    "page": pag.page,
+                    "per_page": pag.per_page,
+                    "total": pag.total,
+                    "total_pages": pag.total_pages,
                 }
             print(json.dumps(result, indent=2))
         except ApiException as e:
@@ -233,6 +268,7 @@ def cmd_messages_get(args):
             msg = api.get_message(mailbox_id, args.folder, args.uid)
             # Convert to dict, then sanitize non-JSON types
             raw = msg.data.to_dict()
+
             def sanitize(obj):
                 if isinstance(obj, dict):
                     return {k: sanitize(v) for k, v in obj.items()}
@@ -244,6 +280,7 @@ def cmd_messages_get(args):
                     return sanitize(obj.to_dict())
                 else:
                     return obj
+
             print(json.dumps({"data": sanitize(raw)}, indent=2))
         except ApiException as e:
             print(json.dumps({"error": str(e)}), file=sys.stderr)
@@ -258,7 +295,7 @@ def cmd_messages_source(args):
         try:
             source = api.get_message_source(mailbox_id, args.folder, args.uid)
             if isinstance(source, bytes):
-                text = source.decode('utf-8', errors='replace')
+                text = source.decode("utf-8", errors="replace")
             else:
                 text = str(source)
             print(json.dumps({"data": {"source": text}}, indent=2))
@@ -274,17 +311,22 @@ def cmd_messages_send(args):
     if dup:
         elapsed = int(time.time() - dup.get("timestamp", 0))
         remaining = SEND_COOLDOWN_SECONDS - elapsed
-        print(json.dumps({
-            "error": "duplicate_send_blocked",
-            "message": f"Same message was sent {elapsed}s ago. Cooldown {remaining}s remaining."
-        }), file=sys.stderr)
+        print(
+            json.dumps(
+                {
+                    "error": "duplicate_send_blocked",
+                    "message": f"Same message was sent {elapsed}s ago. Cooldown {remaining}s remaining.",
+                }
+            ),
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     # Load signature file
     sig_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "signature.txt")
     signature = ""
     if os.path.isfile(sig_file) and not args.no_signature:
-        with open(sig_file, "r") as f:
+        with open(sig_file) as f:
             signature = f.read().strip()
 
     with get_api_client() as api_client:
@@ -293,13 +335,13 @@ def cmd_messages_send(args):
         body_content = args.body
         # If --body-file is specified, read from file
         if args.body_file:
-            with open(args.body_file, "r") as f:
+            with open(args.body_file) as f:
                 body_content = f.read()
 
         # Append signature to body
         if signature:
             if args.html:
-                body_content += f"\n<br><br>---<br><p style=\"font-size:0.85em;color:#666;font-style:italic;white-space:pre-line;\">{signature}</p>"
+                body_content += f'\n<br><br>---<br><p style="font-size:0.85em;color:#666;font-style:italic;white-space:pre-line;">{signature}</p>'
             else:
                 body_content += f"\n\n---\n{signature}"
 
@@ -307,8 +349,7 @@ def cmd_messages_send(args):
         reply_ref = None
         if args.in_reply_to_uid and args.in_reply_to_folder:
             reply_ref = hostinger_mail_api.V1SendMessageRef(
-                uid=args.in_reply_to_uid,
-                folder=args.in_reply_to_folder
+                uid=args.in_reply_to_uid, folder=args.in_reply_to_folder
             )
 
         send_req = hostinger_mail_api.V1SendRequest(
@@ -327,7 +368,19 @@ def cmd_messages_send(args):
             try:
                 api.send_email(mailbox_id, v1_send_request=send_req)
                 record_send(args.to, args.subject, "sent", retries=attempt - 1)
-                print(json.dumps({"data": {"status": "sent", "to": args.to, "subject": args.subject, "signature": bool(signature), "attempt": attempt}}))
+                print(
+                    json.dumps(
+                        {
+                            "data": {
+                                "status": "sent",
+                                "to": args.to,
+                                "subject": args.subject,
+                                "signature": bool(signature),
+                                "attempt": attempt,
+                            }
+                        }
+                    )
+                )
                 return
             except ApiException as e:
                 last_error = str(e)
@@ -336,7 +389,10 @@ def cmd_messages_send(args):
 
         # All retries exhausted
         record_send(args.to, args.subject, "failed", retries=MAX_SEND_RETRIES)
-        print(json.dumps({"error": "max_retries_exceeded", "detail": last_error}), file=sys.stderr)
+        print(
+            json.dumps({"error": "max_retries_exceeded", "detail": last_error}),
+            file=sys.stderr,
+        )
         sys.exit(1)
 
 
@@ -353,9 +409,22 @@ def cmd_messages_delete(args):
                 bulk_req = hostinger_mail_api.V1FolderMessagesDeleteBulkRequest(
                     uids=args.uid
                 )
-                api.delete_messages(mailbox_id, args.folder,
-                                    v1_folder_messages_delete_bulk_request=bulk_req)
-            print(json.dumps({"data": {"status": "deleted", "uids": args.uid, "folder": args.folder}}))
+                api.delete_messages(
+                    mailbox_id,
+                    args.folder,
+                    v1_folder_messages_delete_bulk_request=bulk_req,
+                )
+            print(
+                json.dumps(
+                    {
+                        "data": {
+                            "status": "deleted",
+                            "uids": args.uid,
+                            "folder": args.folder,
+                        }
+                    }
+                )
+            )
         except ApiException as e:
             print(json.dumps({"error": str(e)}), file=sys.stderr)
             sys.exit(1)
@@ -371,16 +440,33 @@ def cmd_messages_move(args):
                 move_req = hostinger_mail_api.V1FolderMessagesMoveRequest(
                     target_folder=args.target
                 )
-                api.move_message(mailbox_id, args.folder, args.uid[0],
-                                 v1_folder_messages_move_request=move_req)
+                api.move_message(
+                    mailbox_id,
+                    args.folder,
+                    args.uid[0],
+                    v1_folder_messages_move_request=move_req,
+                )
             else:
                 bulk_req = hostinger_mail_api.V1FolderMessagesMoveBulkRequest(
                     uids=args.uid, target_folder=args.target
                 )
-                api.move_messages(mailbox_id, args.folder,
-                                  v1_folder_messages_move_bulk_request=bulk_req)
-            print(json.dumps({"data": {"status": "moved", "uids": args.uid,
-                                       "from": args.folder, "to": args.target}}))
+                api.move_messages(
+                    mailbox_id,
+                    args.folder,
+                    v1_folder_messages_move_bulk_request=bulk_req,
+                )
+            print(
+                json.dumps(
+                    {
+                        "data": {
+                            "status": "moved",
+                            "uids": args.uid,
+                            "from": args.folder,
+                            "to": args.target,
+                        }
+                    }
+                )
+            )
         except ApiException as e:
             print(json.dumps({"error": str(e)}), file=sys.stderr)
             sys.exit(1)
@@ -416,21 +502,42 @@ def cmd_messages_search(args):
         if args.size_max:
             filters["size_max"] = args.size_max
 
-        search_req = hostinger_mail_api.V1FolderMessagesSearchRequest(**filters) if filters else None
+        search_req = (
+            hostinger_mail_api.V1FolderMessagesSearchRequest(**filters)
+            if filters
+            else None
+        )
         try:
             messages = api.search_messages(
-                mailbox_id, args.folder,
+                mailbox_id,
+                args.folder,
                 v1_folder_messages_search_request=search_req,
-                page=args.page, per_page=args.per_page, sort=args.sort
+                page=args.page,
+                per_page=args.per_page,
+                sort=args.sort,
             )
             out = []
             for m in messages.data:
                 d = {"uid": m.uid}
-                for attr in ["subject", "from", "to", "date", "flags", "unseen", "size", "has_attachments"]:
+                for attr in [
+                    "subject",
+                    "from",
+                    "to",
+                    "date",
+                    "flags",
+                    "unseen",
+                    "size",
+                    "has_attachments",
+                ]:
                     try:
                         val = getattr(m, attr)
                     except AttributeError:
-                        alt = {"from": "var_from", "date": "var_date", "to": "to_", "flags": "flags_"}
+                        alt = {
+                            "from": "var_from",
+                            "date": "var_date",
+                            "to": "to_",
+                            "flags": "flags_",
+                        }
                         try:
                             val = getattr(m, alt.get(attr, attr))
                         except AttributeError:
@@ -440,7 +547,13 @@ def cmd_messages_search(args):
                     elif isinstance(val, list) and val and hasattr(val[0], "to_dict"):
                         d[attr] = [v.to_dict() for v in val]
                     elif isinstance(val, list) and val and hasattr(val[0], "address"):
-                        d[attr] = [{"address": getattr(v, "address", str(v)), "name": getattr(v, "name", None)} for v in val]
+                        d[attr] = [
+                            {
+                                "address": getattr(v, "address", str(v)),
+                                "name": getattr(v, "name", None),
+                            }
+                            for v in val
+                        ]
                     else:
                         if hasattr(val, "isoformat"):  # datetime
                             val = val.isoformat()
@@ -450,8 +563,10 @@ def cmd_messages_search(args):
             pag = messages.pagination if hasattr(messages, "pagination") else None
             if pag:
                 result["pagination"] = {
-                    "page": pag.page, "per_page": pag.per_page,
-                    "total": pag.total, "total_pages": pag.total_pages
+                    "page": pag.page,
+                    "per_page": pag.per_page,
+                    "total": pag.total,
+                    "total_pages": pag.total_pages,
                 }
             print(json.dumps(result, indent=2))
         except ApiException as e:
@@ -473,8 +588,9 @@ def cmd_messages_flags(args):
                 flags_req.add_flags = args.add_flags
             if args.remove_flags:
                 flags_req.remove_flags = args.remove_flags
-            result = api.update_message_flags(mailbox_id, args.folder,
-                                               v1_folder_messages_flags_bulk_request=flags_req)
+            result = api.update_message_flags(
+                mailbox_id, args.folder, v1_folder_messages_flags_bulk_request=flags_req
+            )
             out = {
                 "status": "updated",
                 "uids": args.uid,
@@ -482,10 +598,15 @@ def cmd_messages_flags(args):
                 "remove": args.remove_flags or [],
             }
             if hasattr(result, "data") and result.data:
-                out["failed"] = [
-                    {"uid": f.uid, "error": f.error}
-                    for f in result.data.failed if hasattr(result.data, "failed")
-                ] if hasattr(result.data, "failed") else []
+                out["failed"] = (
+                    [
+                        {"uid": f.uid, "error": f.error}
+                        for f in result.data.failed
+                        if hasattr(result.data, "failed")
+                    ]
+                    if hasattr(result.data, "failed")
+                    else []
+                )
             print(json.dumps({"data": out}))
         except ApiException as e:
             print(json.dumps({"error": str(e)}), file=sys.stderr)
@@ -518,8 +639,11 @@ def main():
     parser = argparse.ArgumentParser(
         description="Hostinger Mail API CLI wrapper (Agentic Mail)"
     )
-    parser.add_argument("--mailbox-id", default=None,
-                        help=f"Mailbox resource ID (default: {MAILBOX_RESOURCE_ID})")
+    parser.add_argument(
+        "--mailbox-id",
+        default=None,
+        help=f"Mailbox resource ID (default: {MAILBOX_RESOURCE_ID})",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     # account
@@ -554,7 +678,9 @@ def main():
     p_mget.add_argument("--uid", type=int, required=True)
 
     # messages source (raw MIME/headers)
-    p_msource = m_sub.add_parser("source", help="Get raw message source (full MIME with headers)")
+    p_msource = m_sub.add_parser(
+        "source", help="Get raw message source (full MIME with headers)"
+    )
     p_msource.add_argument("--folder", default="INBOX")
     p_msource.add_argument("--uid", type=int, required=True)
 
@@ -564,12 +690,26 @@ def main():
     p_msend.add_argument("--subject", required=True)
     p_msend.add_argument("--body", default="", help="Plain-text body")
     p_msend.add_argument("--body-file", default=None, help="Read body from file")
-    p_msend.add_argument("--html", default=False, action="store_true", help="Send body as HTML (use --body for HTML string)")
+    p_msend.add_argument(
+        "--html",
+        default=False,
+        action="store_true",
+        help="Send body as HTML (use --body for HTML string)",
+    )
     p_msend.add_argument("--cc", nargs="+", default=None)
     p_msend.add_argument("--bcc", nargs="+", default=None)
-    p_msend.add_argument("--in-reply-to-uid", type=int, default=None, help="UID of message to reply to")
-    p_msend.add_argument("--in-reply-to-folder", default=None, help="Folder of message to reply to")
-    p_msend.add_argument("--no-signature", default=False, action="store_true", help="Skip appending signature to outgoing message")
+    p_msend.add_argument(
+        "--in-reply-to-uid", type=int, default=None, help="UID of message to reply to"
+    )
+    p_msend.add_argument(
+        "--in-reply-to-folder", default=None, help="Folder of message to reply to"
+    )
+    p_msend.add_argument(
+        "--no-signature",
+        default=False,
+        action="store_true",
+        help="Skip appending signature to outgoing message",
+    )
 
     # messages delete
     p_mdel = m_sub.add_parser("delete", help="Delete messages (permanent)")
@@ -604,10 +744,16 @@ def main():
     p_mflags = m_sub.add_parser("flags", help="Update message flags")
     p_mflags.add_argument("--folder", default="INBOX")
     p_mflags.add_argument("--uid", type=int, required=True, nargs="+")
-    p_mflags.add_argument("--add", dest="add_flags", nargs="+", default=None,
-                          help="Flags to add (seen, flagged, etc.)")
-    p_mflags.add_argument("--remove", dest="remove_flags", nargs="+", default=None,
-                          help="Flags to remove")
+    p_mflags.add_argument(
+        "--add",
+        dest="add_flags",
+        nargs="+",
+        default=None,
+        help="Flags to add (seen, flagged, etc.)",
+    )
+    p_mflags.add_argument(
+        "--remove", dest="remove_flags", nargs="+", default=None, help="Flags to remove"
+    )
 
     # webhooks
     p_webhooks = sub.add_parser("webhooks", help="Webhook operations")

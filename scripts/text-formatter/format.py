@@ -49,9 +49,7 @@ def _strip_common_indent(text: str) -> str:
         return text
 
     leading_counts = [
-        len(line) - len(line.lstrip(" "))
-        for line in lines
-        if line.strip()
+        len(line) - len(line.lstrip(" ")) for line in lines if line.strip()
     ]
     if not leading_counts:
         return text

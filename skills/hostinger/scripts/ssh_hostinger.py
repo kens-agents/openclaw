@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run a command on the Hostinger shared server via pexpect SSH."""
+
 import subprocess
 import sys
 
@@ -23,11 +24,17 @@ def get_password():
             sys.exit(1)
         return token
     except FileNotFoundError:
-        print("ERROR: 'pass' is not installed. Install pass + GPG keyring (see TOOLS.md).", file=sys.stderr)
+        print(
+            "ERROR: 'pass' is not installed. Install pass + GPG keyring (see TOOLS.md).",
+            file=sys.stderr,
+        )
         sys.exit(1)
     except subprocess.CalledProcessError:
         print("ERROR: Could not read 'hostinger-ssh-pass' from pass.", file=sys.stderr)
-        print("       GPG keyring may be locked. Run: pass show hostinger-ssh-pass", file=sys.stderr)
+        print(
+            "       GPG keyring may be locked. Run: pass show hostinger-ssh-pass",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
 
@@ -43,10 +50,14 @@ def run(cmd):
     child = pexpect.spawn(
         "ssh",
         [
-            "-p", str(PORT),
-            "-o", "StrictHostKeyChecking=no",
-            "-o", "UserKnownHostsFile=/dev/null",
-            "-o", "LogLevel=ERROR",
+            "-p",
+            str(PORT),
+            "-o",
+            "StrictHostKeyChecking=no",
+            "-o",
+            "UserKnownHostsFile=/dev/null",
+            "-o",
+            "LogLevel=ERROR",
             f"{USER}@{HOST}",
             cmd,
         ],
@@ -64,7 +75,7 @@ def run(cmd):
         child.close()
         sys.exit(1)
     except pexpect.EOF:
-        print(f"ERROR: SSH connection closed unexpectedly", file=sys.stderr)
+        print("ERROR: SSH connection closed unexpectedly", file=sys.stderr)
         child.close()
         sys.exit(1)
     child.close()
@@ -73,6 +84,9 @@ def run(cmd):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("Usage: ssh_hostinger.py <command>", file=sys.stderr)
-        print("       Requires: pass (GPG keyring), pexpect, --site <known-domain>", file=sys.stderr)
+        print(
+            "       Requires: pass (GPG keyring), pexpect, --site <known-domain>",
+            file=sys.stderr,
+        )
         sys.exit(1)
     run(sys.argv[1])

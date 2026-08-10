@@ -669,3 +669,51 @@ The Hostinger MCP server (`hostinger-api__*`) provides access to domains, websit
 **Decision:** For the Hostinger email skill, external/unauthenticated senders are currently configured to **escalate to Ken** with full email content for review, rather than being auto-ignored. Rationale: we're still in testing phase and don't know spam volume.
 **Next step:** After observing real-world volume for ~1 week, evaluate whether to switch rule 3c from "escalate entire email" to "ignore + summarize daily" for non-authorized domains. Key metrics to track: average daily external emails, spam ratio, false-positive risk.
 **Pattern:** escalate-first-then-optimize (same pattern used for other agentic inbox workflows)
+
+---
+
+## [LRN-20260809-002] best_practice
+
+**Logged**: 2026-08-09T19:26:00Z
+**Priority**: high
+**Status**: active
+**Area**: tooling, python, formatting, skills
+
+### Summary
+Installed workspace-wide Python formatting toolchain (`black` + `ruff` + `libcst`) to eliminate `apply_patch` failures caused by inconsistent indentation and reduce token usage from full-file rewrites. The tooling is now globally available via `uv tool install` and configured via a shared `pyproject.toml`.
+
+### Details
+**Problem:** `apply_patch` frequently failed on Python files due to:
+- Exact whitespace/indentation matching requirements (target files had inconsistent 4/8/12-space indentation)
+- Multiple identical code blocks (ambiguous which to patch)
+- Cumulative context drift in multi-edit patches
+- Special character handling in patches
+
+**Fallback pattern:** Full file rewrites worked but burned tokens (200+ lines rewritten for a 3-line change).
+
+**Solution implemented:**
+1. **`uv`** installed via official installer (`curl -LsSf https://astral.sh/uv/install.sh | sh`)
+2. **`black`** and **`ruff`** installed globally: `uv tool install black ruff`
+3. **`~/.openclaw/workspace/pyproject.toml`** created with shared config:
+   - `black`: line-length=88, Python 3.13 target
+   - `ruff`: line-length=88, select=["E","F","I","UP","B","C4","SIM","PTH"], auto-fix enabled
+4. **One-time normalization**: `black --check` → 13 files; `ruff check --fix` → 44 auto-fixed; `black` → all 13 reformatted
+5. All 13 files syntax-verified; committed as `82fe736`
+
+**Future tool:** `libcst` (LibCST) for semantic edits — `uv tool install libcst` when needed. Unlike Python's built-in `ast` (drops comments/formatting on round-trip), `libcst` preserves everything (whitespace, comments, trailing commas). Closest equivalent to `jscodeshift`/`babel` for Python.
+
+**Pattern established:** Workspace-level `pyproject.toml` + global CLIs via `uv tool`/`pipx` — NOT per-skill venvs. Skills that publish to ClawHub get their own `pyproject.toml` copy; workspace config drives daily editing.
+
+### Suggested Action
+- For future patch failures: run `black` on target file first to normalize indentation, then retry `apply_patch`
+- For surgical edits (add to list, rename function): use `libcst` script instead of `apply_patch` or full rewrite
+- For new skills: copy relevant `[tool.black]` / `[tool.ruff]` sections from workspace `pyproject.toml`
+- Document this pattern in `TOOLS.md` and `AGENTS.md`
+
+### Metadata
+- Source: incident + workflow established
+- Related Files: `~/.openclaw/workspace/pyproject.toml`, `TOOLS.md`, `AGENTS.md`, `memory/2026-08-09.md`
+- Pattern-Key: tooling.python-formatting-toolchain
+- Recurrence-Count: 1
+- First-Seen: 2026-08-09
+- Last-Seen: 2026-08-09

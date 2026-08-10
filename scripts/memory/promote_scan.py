@@ -30,10 +30,11 @@ Usage:
   python3 scripts/memory/promote_scan.py            # report to stdout
   python3 scripts/memory/promote_scan.py --json      # machine-readable
 """
+
+import json
 import os
 import re
 import sys
-import json
 from datetime import datetime, timedelta
 
 WORKSPACE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -60,9 +61,11 @@ def ensure_learnings_files():
             with open(path, "w", encoding="utf-8") as f:
                 f.write(default_content)
 
+
 # Only scan daily logs from the last N days. Older logs were already folded
 # into MEMORY.md during their own sessions; re-scanning them forever is noise.
 LOOKBACK_DAYS = 7
+
 
 def parse_date_from_filename(fn: str):
     """Accept either YYYY-MM-DD.md or YYYY-MM-DD-HHMM.md / YYYY-MM-DD-HHMM-N.md."""
@@ -74,15 +77,28 @@ def parse_date_from_filename(fn: str):
     except ValueError:
         return None
 
+
 # (label, regex) — a fact is a "durable candidate" if it matches any of these
 # AND is not already present in MEMORY.md (by a stable key).
 DURABLE_PATTERNS = [
     ("verified_fact", re.compile(r"\b(VERIFIED|confirmed|verified)\b", re.I)),
-    ("rule", re.compile(r"\b(NEVER|always|canonical|standard|must|do NOT|don't|discipline)\b", re.I)),
-    ("config_change", re.compile(r"\b(changed|set to|enabled|disabled|added|removed|switched|updated to)\b", re.I)),
+    (
+        "rule",
+        re.compile(
+            r"\b(NEVER|always|canonical|standard|must|do NOT|don't|discipline)\b", re.I
+        ),
+    ),
+    (
+        "config_change",
+        re.compile(
+            r"\b(changed|set to|enabled|disabled|added|removed|switched|updated to)\b",
+            re.I,
+        ),
+    ),
     ("gotcha", re.compile(r"\b(gotcha|ERR-\d|LEARNINGS|LRN-|trap|pitfall)\b", re.I)),
     ("decision", re.compile(r"\b(decided|decision|we agreed|rule:)\b", re.I)),
 ]
+
 
 # Stable keys: a short normalized phrase from the line, used to check if the
 # fact is ALREADY in MEMORY.md (so we don't re-report it).
@@ -92,6 +108,7 @@ def stable_key(line: str) -> str:
     s = re.sub(r"\s+", " ", s).strip()
     return s
 
+
 def already_in_memory(key: str, memory_text: str) -> bool:
     # crude but effective: if a meaningful 4-word substring of the key exists
     # in MEMORY.md, treat as already captured.
@@ -99,18 +116,35 @@ def already_in_memory(key: str, memory_text: str) -> bool:
     if len(words) < 4:
         return key in memory_text.lower()
     for i in range(len(words) - 3):
-        phrase = " ".join(words[i:i + 4])
+        phrase = " ".join(words[i : i + 4])
         if phrase in memory_text.lower():
             return True
     return False
 
+
 # Strong "identity" nouns: if a candidate shares one of these with MEMORY.md,
 # it is very likely ALREADY captured (different phrasing, same fact).
 IDENTITY_NOUNS = [
-    "himalaya", "kens-agents", "github", "nextcloud", "hook", "openclaw",
-    "branch", "protection", "fork", "deck", "hostinger", "gpg", "memory",
-    "model", "tools.profile", "imap", "smtp", "token",
+    "himalaya",
+    "kens-agents",
+    "github",
+    "nextcloud",
+    "hook",
+    "openclaw",
+    "branch",
+    "protection",
+    "fork",
+    "deck",
+    "hostinger",
+    "gpg",
+    "memory",
+    "model",
+    "tools.profile",
+    "imap",
+    "smtp",
+    "token",
 ]
+
 
 def likely_captured(line: str, memory_text: str) -> bool:
     low = line.lower()
@@ -119,10 +153,13 @@ def likely_captured(line: str, memory_text: str) -> bool:
             return True
     return False
 
+
 # Lines that are NOT durable notes (skip to cut false positives):
 SKIP_PATTERNS = [
     re.compile(r"pre-compaction memory flush", re.I),
-    re.compile(r"^\s*(user|assistant|agent|system|human):", re.I),  # chat transcript roles
+    re.compile(
+        r"^\s*(user|assistant|agent|system|human):", re.I
+    ),  # chat transcript roles
     re.compile(r"continue from the current state", re.I),
     re.compile(r"the previous attempt did not produce", re.I),
 ]
@@ -132,6 +169,7 @@ SKIP_PATTERNS = [
 # 'key: value' style fact. Free prose (chat) is excluded.
 DOC_STYLE = re.compile(r"^\s*([-*#>]|\d+[.)]|\*\*|[A-Z][A-Za-z ]+:)")
 
+
 def is_doc_style(line: str) -> bool:
     s = line.strip()
     if DOC_STYLE.match(s):
@@ -140,6 +178,7 @@ def is_doc_style(line: str) -> bool:
     if re.match(r"^[A-Z][A-Za-z0-9 ]{2,40}:\s", s):
         return True
     return False
+
 
 def write_scan_log(count, likely, error=None):
     """Append one JSON line to scan-log.jsonl (lightweight run trail)."""
@@ -158,6 +197,7 @@ def write_scan_log(count, likely, error=None):
     except Exception:
         pass  # logging must never break the scan
 
+
 def main():
     ensure_learnings_files()
 
@@ -167,7 +207,7 @@ def main():
         print(msg, file=sys.stderr)
         write_scan_log(0, 0, error=msg)
         sys.exit(1)
-    memory_text = open(MEMORY_MD, "r", encoding="utf-8").read()
+    memory_text = open(MEMORY_MD, encoding="utf-8").read()
 
     candidates = []
     cutoff = datetime.now() - timedelta(days=LOOKBACK_DAYS)
@@ -179,7 +219,7 @@ def main():
             if fdate is None or fdate < cutoff:
                 continue  # skip old logs (already folded into MEMORY.md in their session)
             path = os.path.join(MEMORY_DIR, fn)
-            with open(path, "r", encoding="utf-8") as f:
+            with open(path, encoding="utf-8") as f:
                 for lineno, raw in enumerate(f, 1):
                     line = raw.rstrip("\n")
                     if not line.strip():
@@ -191,7 +231,9 @@ def main():
                     # only consider documentation-style lines, not chat prose
                     if not is_doc_style(line):
                         continue
-                    matched_labels = [lbl for lbl, pat in DURABLE_PATTERNS if pat.search(line)]
+                    matched_labels = [
+                        lbl for lbl, pat in DURABLE_PATTERNS if pat.search(line)
+                    ]
                     if not matched_labels:
                         continue
                     key = stable_key(line)
@@ -208,12 +250,18 @@ def main():
                     candidates.append(cand)
 
     if as_json:
-        print(json.dumps({"candidates": candidates, "count": len(candidates)}, indent=2))
-        write_scan_log(len(candidates), sum(1 for c in candidates if c.get("likely_captured")))
+        print(
+            json.dumps({"candidates": candidates, "count": len(candidates)}, indent=2)
+        )
+        write_scan_log(
+            len(candidates), sum(1 for c in candidates if c.get("likely_captured"))
+        )
         return
 
     if not candidates:
-        print("No promotion candidates found. MEMORY.md appears up to date with daily logs.")
+        print(
+            "No promotion candidates found. MEMORY.md appears up to date with daily logs."
+        )
         write_scan_log(0, 0)
         return
     print(f"=== Memory promotion scan: {len(candidates)} candidate(s) ===\n")
@@ -224,9 +272,14 @@ def main():
         print(f"[{c['file']}:{c['line']}] ({', '.join(c['labels'])}){tag}")
         print(f"   {c['text']}")
         print()
-    print("Review above. To promote, fold the fact into MEMORY.md, then add '[promoted]'")
+    print(
+        "Review above. To promote, fold the fact into MEMORY.md, then add '[promoted]'"
+    )
     print("to the daily-log line so it won't be re-reported.")
-    write_scan_log(len(candidates), sum(1 for c in candidates if c.get("likely_captured")))
+    write_scan_log(
+        len(candidates), sum(1 for c in candidates if c.get("likely_captured"))
+    )
+
 
 if __name__ == "__main__":
     main()

@@ -26,13 +26,14 @@ Usage:
   python3 promote_to_memory.py --auto          # promote all eligible without asking
   python3 promote_to_memory.py --dry-run       # preview only, no writes
 """
+
 import argparse
 import fcntl
 import json
 import os
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 WORKSPACE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LEARNINGS_FILE = os.path.join(WORKSPACE, ".learnings", "LEARNINGS.md")
@@ -65,7 +66,7 @@ def ensure_learnings_files():
 def log_event(event, **kw):
     """Append a JSONL log entry."""
     os.makedirs(LOGS_DIR, exist_ok=True)
-    record = {"ts": datetime.now(timezone.utc).isoformat(), "event": event}
+    record = {"ts": datetime.now(UTC).isoformat(), "event": event}
     record.update(kw)
     with open(PROMOTION_LOG, "a", encoding="utf-8") as f:
         f.write(json.dumps(record) + "\n")
@@ -75,7 +76,7 @@ def read_memory():
     """Read MEMORY.md, returning content and whether the file exists."""
     if not os.path.isfile(MEMORY_FILE):
         return None, False
-    with open(MEMORY_FILE, "r", encoding="utf-8") as f:
+    with open(MEMORY_FILE, encoding="utf-8") as f:
         return f.read(), True
 
 
@@ -123,7 +124,7 @@ def parse_learnings(path):
         sys.exit(1)
 
     entries = []
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         content = f.read()
 
     # Split on entry headers (escape literal brackets for regex)
@@ -168,16 +169,18 @@ def parse_learnings(path):
         if d_match:
             details = d_match.group(1).strip()
 
-        entries.append({
-            "id": entry_id,
-            "category": category,
-            "status": status,
-            "priority": priority,
-            "area": area,
-            "summary": summary,
-            "details": details,
-            "raw": part,
-        })
+        entries.append(
+            {
+                "id": entry_id,
+                "category": category,
+                "status": status,
+                "priority": priority,
+                "area": area,
+                "summary": summary,
+                "details": details,
+                "raw": part,
+            }
+        )
 
     return content, entries
 
@@ -187,7 +190,11 @@ def distill_entry(entry):
     lines = ["- " + entry["summary"]]
     if entry.get("details"):
         # Keep first sentence or first 200 chars of details
-        detail_text = entry["details"].split(".")[0] + "." if "." in entry["details"] else entry["details"][:200]
+        detail_text = (
+            entry["details"].split(".")[0] + "."
+            if "." in entry["details"]
+            else entry["details"][:200]
+        )
         lines.append("  " + detail_text)
     return "\n".join(lines)
 
@@ -226,7 +233,9 @@ def append_to_memory(memory_text, fact, section="General Safety"):
 
     section_content = match.group(1).rstrip()
     updated_section = section_content + "\n" + fact + "\n"
-    memory_text = memory_text[:match.start()] + updated_section + memory_text[match.end():]
+    memory_text = (
+        memory_text[: match.start()] + updated_section + memory_text[match.end() :]
+    )
     return memory_text
 
 
@@ -248,7 +257,7 @@ def update_learnings(content, entry_id, section_name="MEMORY.md"):
     if "**Promoted**:" not in entry_text:
         entry_text = re.sub(
             r"(###\s*Metadata)",
-            f"### Promotion\n- **Promoted**: {section_name}\n- **Promoted At**: {datetime.now(timezone.utc).isoformat()}\n\n\\1",
+            f"### Promotion\n- **Promoted**: {section_name}\n- **Promoted At**: {datetime.now(UTC).isoformat()}\n\n\\1",
             entry_text,
         )
 
@@ -259,12 +268,20 @@ def main():
     ensure_learnings_files()
 
     parser = argparse.ArgumentParser(description="Promote .learnings to MEMORY.md")
-    parser.add_argument("--all", action="store_true", help="Include medium priority entries")
-    parser.add_argument("--auto", action="store_true", help="Promote eligible entries without asking")
-    parser.add_argument("--dry-run", action="store_true", help="Preview only, no writes")
+    parser.add_argument(
+        "--all", action="store_true", help="Include medium priority entries"
+    )
+    parser.add_argument(
+        "--auto", action="store_true", help="Promote eligible entries without asking"
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Preview only, no writes"
+    )
     args = parser.parse_args()
 
-    log_event("promotion_start", dry_run=args.dry_run, auto=args.auto, all_priority=args.all)
+    log_event(
+        "promotion_start", dry_run=args.dry_run, auto=args.auto, all_priority=args.all
+    )
 
     # Load LEARNINGS_FILE content
     content, entries = parse_learnings(LEARNINGS_FILE)
@@ -273,7 +290,11 @@ def main():
     if args.all:
         eligible_priorities.add("medium")
 
-    candidates = [e for e in entries if e["status"] == "pending" and e["priority"] in eligible_priorities]
+    candidates = [
+        e
+        for e in entries
+        if e["status"] == "pending" and e["priority"] in eligible_priorities
+    ]
 
     if not candidates:
         print("No pending high/critical learning entries to promote.")
@@ -325,7 +346,10 @@ def main():
     # Write with file lock — re-reads MEMORY.md under lock to avoid
     # overwriting changes made by dreaming or another process.
     if not write_memory_locked(updated_memory, dry_run=False):
-        print("ERROR: Failed to write MEMORY.md (lock conflict or file missing)", file=sys.stderr)
+        print(
+            "ERROR: Failed to write MEMORY.md (lock conflict or file missing)",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     # Update LEARNINGS.md (no lock needed — dreaming doesn't write here)
