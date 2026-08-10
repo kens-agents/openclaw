@@ -17,6 +17,10 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
+---
+
+---
+
 ## [IDEA-027] Build webhook email notification pipeline for Hostinger Mail
 
 
@@ -32,8 +36,6 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-026] Migrate ruff config to [tool.ruff.lint]
 
 
@@ -41,8 +43,6 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 - **Why:** Newer ruff versions require `[tool.ruff.lint]` for these keys; the top-level form still works but warns. Keeping config current avoids future breakage and the noisy warning.
 - **Status:** suggested / future. Harmless for now — left as-is per "don't change config without explicit check." Do when tidying `pyproject.toml`.
 - **Source:** surfaced during check_email.py ruff cleanup (commit `05bd31c`).
-
----
 
 ---
 
@@ -66,8 +66,6 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-024] Organize Hostinger scripts under workspace/scripts/hostinger/ — RESOLVED
 
 
@@ -82,8 +80,6 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-023] Clarify internet-time skill script location in SKILL.md — RESOLVED
 
 
@@ -91,8 +87,6 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 - **Why:** The SKILL.md should make it clear that `scripts/` is relative to the skill's directory, not the workspace root. Since this is a public ClawHub skill, the fix should keep paths relative and add clarifying instructions (e.g. "run from the skill directory" or "the script is at `<skill-dir>/scripts/get_swatch_time.py`") rather than adding an absolute path that would be wrong on other machines.
 - **Resolution (2026-08-06):** Fixed in v1.0.6 upload. Added a "Usage Notes" section that explicitly explains `scripts/` is relative to the skill directory, with examples for running from skill root vs. workspace root. Also fixed unicode corruption (garbled replacement chars before emoji), added Quick Reference table, Error Handling section, and Security Disclaimers. Changes committed and pushed to `github.com/kens-agents/internet-time` (master, commit `4d5d565`).
 - **Status:** resolved (2026-08-06).
-
----
 
 ---
 
@@ -119,16 +113,12 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-021] Seamless Node version upgrades
 
 
 - **What:** Make Node version upgrades friction-free so that switching to a newer NVM-managed Node (e.g. `nvm use 24.x.x`) automatically updates all files and dependencies that currently hardcode the version. Today the workspace is pinned to v24.18.0 in three places: the service `ExecStart`/`PATH`, `openclaw.json`'s `tools.exec.pathPrepend`, and the NVM global packages (`clawhub`, `mermaid`, `@mermaid-js/mermaid-cli`). A future solution might use a single source of truth (e.g. a `NODE_VERSION` file and an install script that rewrites all dependent config files, or a wrapper that resolves `node` dynamically).
 - **Why:** Upgrading Node currently requires coordinated edits across multiple files and reinstalling globals. That's brittle and easy to forget.
 - **Status:** suggested by Ken (2026-08-04). Stick with v24.18.0 for now; revisit when we're ready to upgrade.
-
----
 
 ---
 
@@ -158,8 +148,6 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-019] Voice capability for OpenClaw (STT/TTS)
 
 
@@ -180,16 +168,12 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-018] Manual IDEAS archive for pruning completed items
 
 
 - **What:** Create `memory/archives/IDEAS-archive-YYYY-MM-DD.md` for offloading resolved/deprecated ideas from `IDEAS.md`. No automation needed — just a manual copy when the list gets long. Move completed items to the archive file and remove them from the active file.
 - **Why:** IDEAS.md will grow over time. Resolved items clutter the active file and slow down lookups. Archiving keeps the active list focused on open ideas while preserving history.
 - **Status:** suggested (2026-07-31). Do when IDEAS.md gets unwieldy.
-
----
 
 ---
 
@@ -211,8 +195,6 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-016] Re-evaluate name and keywords for internet-time skill — RESOLVED
 
 
@@ -220,8 +202,6 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 - **Why:** ClawHub search is vector-based — better keywords and a more specific name could help users find it. "Internet time" is generic; "swatch beats" is more distinctive.
 - **Resolution:** Added `--topics "swatch,beats,time,clock,internet-time"` on publish (v1.0.2). The skill now categorizes under "swatch" on the publisher profile page. Name stays as "internet-time" for now — it's clear and the topics handle discoverability.
 - **Status:** resolved (2026-07-31).
-
----
 
 ---
 
@@ -246,8 +226,6 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-014] Tooling for Deployment — ESCALATED TO PROJECT
 
 
@@ -255,8 +233,6 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 - **Spec:** `~/Agents/pmdocs/Tooling-For-Deployment.md`
 - **Deck card:** Pushupman board, Backlog (id 76)
 - **Status:** Escalated from idea to project (2026-07-31). Spec written, no code yet.
-
----
 
 ---
 
@@ -282,8 +258,6 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-012] Offload old memory files to private GitHub repo
 
 
@@ -292,8 +266,6 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 - **Why:** Daily notes grow indefinitely. Old ones are rarely needed in real-time but shouldn't be deleted — they're the raw source for `memory_search` and historical reference. A private repo gives durability + searchability without local clutter. Year/month grouping makes browsing and offloading intuitive.
 - **Impact:** `promote_scan.py` and `archive_cleanups.py` would need their file-discovery glob updated to walk subdirectories. `memory_search` indexing should still work (OpenClaw indexes `memory/` recursively).
 - **Status:** suggested by Ken (2026-07-30). Not built. Revisit when memory files start accumulating noticeably.
-
----
 
 ---
 
@@ -314,16 +286,12 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-010] Branding / styling pass
 
 
 - **What:** integrate existing logos into the pushupman app and pmserve backend; define color palette, typography, and component style direction for both projects.
 - **Why:** currently both projects use default Bootstrap / Laravel starter styling; a consistent brand identity makes the app feel finished and professional.
 - **Status:** partially actioned. Card created on Pushupman board (Backlog stack). Still waiting on logo assets before any code work.
-
----
 
 ---
 
@@ -348,8 +316,6 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-008] Extend git auto-deploy to other Hostinger sites
 
 
@@ -363,16 +329,12 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-007] Publish the meta-tool as a "docs-to-skill" generator skill
 
 
 - **What:** Publish the meta-tool for creating skills from documentation sources as a reusable skill on ClawHub
 - **Why:** So other users can generate documentation skills from their own documentation sources
 - **Status:** pending
-
----
 
 ---
 
@@ -395,8 +357,6 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-006] Nextcloud Tasks skill
 
 
@@ -410,16 +370,12 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-005] SOLACE Network (long-term north-star)
 
 
 - **What:** Ken's long-term vision — build his own OS + networking protocol under the SOLACE Network umbrella. Already a card on the Deck `Projects` board (Long Term stack).
 - **Why:** stated aspiration; not a task yet.
 - **Status:** dream/aspiration only. Do NOT scaffold until Ken explicitly starts it.
-
----
 
 ---
 
@@ -441,16 +397,12 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-003] Memory promote-scan: auto-promote clear-cut facts
 
 
 - **What:** currently report-only. Could allow auto-promotion of unambiguous durable facts (e.g. "branch protection verified on 7 repos") into MEMORY.md without manual approval.
 - **Why:** reduces friction; some facts are obviously durable.
 - **Status:** not recommended yet — auto-editing standing rules is risky. Keep human-in-loop until trust is earned.
-
----
 
 ---
 
@@ -471,16 +423,12 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
----
-
 ## [IDEA-001] Rotate / archive scan-log.jsonl
 
 
 - **What:** `scripts/memory/scan-log.jsonl` is append-only (one line per cron run, ~90/month). Add rotation: when it exceeds N lines (or monthly), move current to `scan-log-YYYY-MM.jsonl` and start fresh.
 - **Why:** prevents unbounded growth; keeps the run trail readable + greppable.
 - **Status:** pending. Not urgent — file is tiny. Revisit when it gets noisy or we want monthly history.
-
----
 
 ---
 
