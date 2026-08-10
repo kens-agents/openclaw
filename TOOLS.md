@@ -11,6 +11,17 @@ Environment-specific how-tos, gotchas, and configuration. No speculation — onl
 - **Usage:** always wrap in double quotes: `--description "$(format /tmp/desc.md)"`
 - **Full docs:** `docs/format-tool.md`
 
+## Shell Utilities — `jq`
+
+- **Purpose:** Process JSON inputs, apply a filter, produce JSON output on stdout.
+- **Availability:** Installed system-wide (`jq`).
+- **Usage:** Use for JSON inspection/transformation instead of Python one-liners:
+  ```bash
+  jq '.key' file.json
+  echo '{"fallbacks":["a","b"]}' | jq '.fallbacks | .[]'
+  ```
+- Prefer `jq` over ad-hoc `python3 -c` for simple JSON parsing — avoids heredoc pipe garbling issues (see below).
+
 ## OpenClaw Memory Search
 
 Uses local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`); no external API key needed. See `docs/memory/memory-search.md` for rebuild/promotion commands and `docs/memory/promotion-workflow.md` for the dreaming/promotion pipeline.
