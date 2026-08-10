@@ -337,3 +337,69 @@ Triage this entry: if the error was real and non-obvious, keep it and fill in th
 - Pattern-Key: runtime.error
 
 ---
+
+## [ERR-20260810-3MD] openclaw_session_sweep
+
+**Logged**: 2026-08-10T02:48:18.017Z
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+Session-end sweep detected 5 possible errors in the previous OpenClaw session.
+
+### Error
+```
+"summary": "⚠️ 🛠️ Exec failed: `python3 ~/.openclaw/workspace/scripts/check_email.py`",
+"message": "⚠️ 🛠️ Exec failed: `python3 ~/.openclaw/workspace/scripts/check_email.py`"
+I have the run history. Let me pull the actual transcript from the failed run's session to see exactly what went wrong.
+The failed run's session transcript is empty — the agent errored out before recording anything. The diagnostics only show the generic "Agent couldn't generate a response." Let me check the Ollama side…
+Interesting — `gemma4:cloud` shows up as the model used by the run, but `ollama list` is empty locally (Ollama auto-unloads idle models). The prior run even mentioned "initial timeout." Let me dig int…
+```
+
+### Context
+- Detected by the self-improvement hook on `/new` (OpenClaw has no per-tool-call hook, so errors are swept from the session transcript at session end)
+- Session key: agent:main:telegram:direct:8563113206
+- Session transcript: /home/ken/.openclaw/agents/main/sessions/d2e9c3c6-d900-4895-9822-27594a735e3b.jsonl
+- Excerpts are truncated and redacted; check the transcript for full context
+
+### Suggested Fix
+Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+
+### Metadata
+- Source: openclaw-error-sweep
+- Reproducible: unknown
+- Pattern-Key: runtime.failure
+
+---
+
+## [ERR-20260810-5A1] openclaw_session_sweep
+
+**Logged**: 2026-08-10T02:48:57.753Z
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+Session-end sweep detected 1 possible error in the previous OpenClaw session.
+
+### Error
+```
+"description": "Lists active and recently completed asynchronous processes for an Agency Plan website.\n\nEach process has a unique ID (for tracking), a type, and a status (running, completed, failed)…
+```
+
+### Context
+- Detected by the self-improvement hook on `/reset` (OpenClaw has no per-tool-call hook, so errors are swept from the session transcript at session end)
+- Session key: agent:main:main
+- Session transcript: /home/ken/.openclaw/agents/main/sessions/03a830c4-0599-4003-93b9-e9c93c9f6672.jsonl
+- Excerpts are truncated and redacted; check the transcript for full context
+
+### Suggested Fix
+Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+
+### Metadata
+- Source: openclaw-error-sweep
+- Reproducible: unknown
+- Pattern-Key: runtime.failure
+
+---

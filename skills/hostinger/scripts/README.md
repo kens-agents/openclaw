@@ -7,7 +7,7 @@ Helper scripts for the hostinger skill, organized by subsystem:
 | File | Purpose |
 |------|---------|
 | `mail/hostinger_mail.py` | Agentic Mail CLI wrapper for mailbox operations |
-| `mail/hostinger-mail-api.json` | Mail API OpenAPI spec |
+| `docs/hostinger-mail-api.json` | Mail API OpenAPI spec |
 | `mail/requirements.txt` | Python dependencies |
 | `mail/.venv/` | Virtual environment (auto-created by `setup.py`) |
 | `ssh_hostinger.py` | Controlled SSH access to Hostinger server |

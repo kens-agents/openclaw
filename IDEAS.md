@@ -212,6 +212,14 @@ Format: `## [IDEA-<n>] Title` → what it is, why, status.
 - **Status:** suggested
 - **Defer:** Just capturing the idea now — no work until we have more GitHub scripts to justify the reorganization, and a tools manual is planned.
 
+## [IDEA-027] Build webhook email notification pipeline for Hostinger Mail
+
+- **What:** Real-time webhook delivery pipeline (Hostinger Mail API → Cloudflare Tunnel → OpenClaw Gateway's native `@openclaw/webhooks` plugin → existing `check_email.py` processing) as an **advanced-user alternative** to the current 2-hour cron-based email polling. Instead of the agent polling the Hostinger Mail API on a schedule, Hostinger POSTs new email notifications directly to an HTTPS endpoint exposed via a Cloudflare Tunnel.
+- **Why:** Cut notification latency from up to 2 hours down to seconds; reduce API calls and resource usage when no mail is arriving; provide a manual cron fallback if the tunnel is down. Same processing fidelity as the cron system.
+- **Goal:** Get a basic working **proof of concept** running **independently from the cron system** — the webhook path should be a parallel/optional channel, not a replacement. Cron stays the default/zero-config path; webhook is offered as an advanced option requiring technical setup (Cloudflare account + Tunnel + DNS CNAME).
+- **Plan:** Full implementation plan written in `~/Agents/hostinger/Hostinger-Mail-Webhook-Plan.md` (5-phase strategy: foundation setup → webhook secret config → email/DNS config → Cloudflare tunnel → local receiver config). Includes a workflow diagram and success criteria. Updated to note the OpenClaw Gateway's native webhook plugin eliminates the need for a standalone receiver daemon (only `cloudflared` is the additional process).
+- **Status:** planned / POC (2026-08-09). Direction confirmed; implementation pending explicit go-ahead. First step when proceeding: Phase 1 (foundation setup) — verify Hostinger account + Cloudflare account/token.
+
 ## [IDEA-026] Migrate ruff config to [tool.ruff.lint]
 
 - **What:** `ruff` emits a deprecation warning: top-level `[tool.ruff]` settings (`select`, `ignore`, `fixable`, `unfixable`) should move under `[tool.ruff.lint]` (e.g. `[tool.ruff.lint] select = [...]`).

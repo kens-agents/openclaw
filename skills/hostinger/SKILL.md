@@ -98,7 +98,7 @@ The Hostinger Mail API requires a **per-domain API token** created in hPanel bef
 - Includes `scripts/ssh_hostinger.py` and `scripts/scp_hostinger.py` for file access (controlled)
 - All operations require valid Hostinger tokens (`hostinger-api-token` and `hostinger-api-token-email`)
 - **Machine-readable API spec:** `docs/hostinger-openapi-1.8.0.json` (Hostinger General API, 173 endpoints) — use for programmatic endpoint discovery
-- **Mail API spec:** `scripts/mail/hostinger-mail-api.json` (18 endpoints)
+- **Mail API spec:** `docs/hostinger-mail-api.json` (18 endpoints)
 - **Runtime cache:** State files stored in platform-appropriate location (XDG_CACHE_HOME on Linux, ~/Library/Caches on macOS, %LOCALAPPDATA% on Windows)
 
 ## Requirements
@@ -178,7 +178,7 @@ hostinger-mail-api>=1.15.0
 | `docs/hostinger-openapi-1.8.0.json` | Full OpenAPI spec (General API) |
 | `scripts/mail/hostinger_mail.py` | Agentic Mail CLI wrapper |
 | `scripts/mail/check_email.py` | Email inbox checker (cron-compatible) |
-| `scripts/mail/hostinger-mail-api.json` | Mail API OpenAPI spec |
+| `docs/hostinger-mail-api.json` | Mail API OpenAPI spec |
 | `scripts/mail/README.md` | Mail CLI documentation |
 | `scripts/mail/requirements.txt` | Python dependencies for mail CLI |
 | `scripts/ssh_hostinger.py` | SSH access script (controlled) |

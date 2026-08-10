@@ -286,7 +286,7 @@ openclaw gateway restart
 | File | Description |
 |------|-------------|
 | `docs/hostinger-openapi-1.8.0.json` | Full OpenAPI spec (General API) |
-| `scripts/mail/hostinger-mail-api.json` | Full OpenAPI spec (Mail API) |
+| `docs/hostinger-mail-api.json` | Full OpenAPI spec (Mail API) |
 
 ### Agentic Mail Token Setup
 The Hostinger Mail API requires a **per-domain API token** to be configured in the Hostinger hPanel before an agent can access any mailbox inbox. The token for `kendawson.cloud` is already set up (`hostinger-api-token-email` in 1Password/passwords). Other domains (e.g., `kendawson.online`, `jesusprayer.net`) will fail API calls until their own Mail API tokens are created in hPanel.

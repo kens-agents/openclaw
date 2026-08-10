@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env
+*.log
+
+# State files (runtime only, never committed)
+hostinger_email_state.json
+
+# OS files
+.DS_Store
+Thumbs.db
+Hostinger-Mail-Webhook-Plan.md
