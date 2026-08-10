@@ -299,3 +299,41 @@ Triage this entry: if the error was real and non-obvious, keep it and fill in th
 - Pattern-Key: runtime.failure
 
 ---
+
+## [ERR-20260810-6N1] openclaw_session_sweep
+
+**Logged**: 2026-08-10T00:29:14.157Z
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+Session-end sweep detected 5 possible errors in the previous OpenClaw session.
+
+### Error
+```
+- **`trigger.script` is CODE-evaluated, NOT a shell command.** No `&&`, pipes, or `cd` in it — throws `SyntaxError`. Use `trigger: null` + `payload.message` instead. See `.learnings/ERRORS.md` ERR-202…
+But first — let me confirm the correct way to list tools. Since `openclaw mcp hostinger-api list` failed earlier, let’s try the more robust approach: use the `hostinger-api` tool namespace discovery v…
+/bin/bash: line 1: hostinger: command not found
+[assistant turn failed before producing content]
+hostinger_mail.py: error: unrecognized arguments: --limit 5
+```
+
+### Context
+- Detected by the self-improvement hook on `/reset` (OpenClaw has no per-tool-call hook, so errors are swept from the session transcript at session end)
+- Session key: agent:main:main
+- Session transcript: /home/ken/.openclaw/agents/main/sessions/c4bc78bb-7242-4e68-8e83-540f9b479342.jsonl
+- Excerpts are truncated and redacted; check the transcript for full context
+
+### Suggested Fix
+Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+
+### Metadata
+- Source: openclaw-error-sweep
+- Reproducible: unknown
+- Pattern-Key: runtime.syntax-error
+- Pattern-Key: runtime.failure
+- Pattern-Key: shell.command-not-found
+- Pattern-Key: runtime.error
+
+---
