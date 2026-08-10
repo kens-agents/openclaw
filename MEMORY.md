@@ -36,3 +36,10 @@ Use the local `deck-date-sync` skill when Ken asks to update Deck dates. Read it
 ## Pushup Manager
 For Pushup Manager changes: build/test locally, develop in `~/Agents/`, deploy to `pm.kendawson.cloud`, fix tooling before the app if deploy fails, then document.
 
+
+## Promoted From Short-Term Memory (2026-08-10)
+
+<!-- openclaw-memory-promotion:memory:memory/2026-08-04.md:8:11 -->
+- Cloudflare Access Rule: Added to `AGENTS.md` Red Lines and `MEMORY.md`:; Cloudflare MCP servers are available for docs lookups and read-only queries.; Do **not** implement or modify Cloudflare resources without explicit instruction from Ken.; Treat this like the Hostinger SSH boundary: read freely, change only when asked. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-04.md:8-11]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-04.md:4:5 -->
+- Cloudflare MCP Tool Discovery: Fresh session resolved the issue: `cloudflare__execute`, `cloudflare__docs`, and `cloudflare__search` are now available.; Verified by listing zones: `swatchtime.online` is active under the Ken Dawson account. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-04.md:4-5]
