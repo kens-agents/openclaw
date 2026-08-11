@@ -43,3 +43,14 @@ For Pushup Manager changes: build/test locally, develop in `~/Agents/`, deploy t
 - Cloudflare Access Rule: Added to `AGENTS.md` Red Lines and `MEMORY.md`:; Cloudflare MCP servers are available for docs lookups and read-only queries.; Do **not** implement or modify Cloudflare resources without explicit instruction from Ken.; Treat this like the Hostinger SSH boundary: read freely, change only when asked. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-04.md:8-11]
 <!-- openclaw-memory-promotion:memory:memory/2026-08-04.md:4:5 -->
 - Cloudflare MCP Tool Discovery: Fresh session resolved the issue: `cloudflare__execute`, `cloudflare__docs`, and `cloudflare__search` are now available.; Verified by listing zones: `swatchtime.online` is active under the Ken Dawson account. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-04.md:4-5]
+
+## Promoted From Short-Term Memory (2026-08-11)
+
+<!-- openclaw-memory-promotion:memory:memory/2026-08-05.md:8:8 -->
+- Key System Observations: **Memory status**: Pre-compaction flush complete with 0 new errors [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-05.md:8-8]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-05.md:16:18 -->
+- Next Actions: Monitor system stability during next heartbeat cycle; Verify Nextcloud credentials accessibility for gateway process; Review weekly memory sweep logs for anomalies [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-05.md:16-18]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-05.md:4:7 -->
+- Key System Observations: **Cron jobs**: All 5 scheduled tasks completed successfully (no errors logged); **10-day weather**: Cache refreshed with accurate Wed 8/5 forecast; **Deck Date Sync**: Skill now shows as 'ready' after SKILL.md YAML cleanup; **Skill visibility**: Verified 'visible to model' status for all local skills [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-05.md:4-7]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-05.md:11:13 -->
+- Technical Resolution Highlights: Fixed deck-date-sync skill by removing quoted name field (`name: "deck-date-sync" → name: deck-date-sync`); Resolved 10-day-weather cache issue by updating cron event to trigger system events; Ensured all published skills match ClawHub requirements [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-05.md:11-13]
