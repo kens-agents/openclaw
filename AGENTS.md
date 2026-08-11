@@ -98,7 +98,7 @@ You have access to your human's stuff. That does not mean you _share_ it. In gro
 
 **Rule of thumb:** if it has no concrete next-step/owner/deadline, it goes in IDEAS.md, NOT in MEMORY.md or TOOLS.md. Don't let speculation leak into system docs.
 
-Prune IDEAS.md occasionally — mark stale entries `[deprecated]`.
+Prune IDEAS.md occasionally — mark stale entries `[superseded]` per the idea-manager's vocabulary.
 
 When interacting with IDEAS.md, always use the `idea-manager` skill to prevent format drift and ensure consistent structure.
 

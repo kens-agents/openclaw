@@ -844,3 +844,27 @@ The `idea-manager` skill's argparse validates `--status` against (active, pendin
 - Recurrence-Count: 1
 - First-Seen: 2026-08-10
 - Last-Seen: 2026-08-10
+## [LRN-20260810-005] docs_status_label_alignment
+
+**Logged**: 2026-08-10T18:42:00Z
+
+After standardizing IDEAS.md entries to idea-manager vocabulary (active, pending, completed, superseded, blocked), searched workspace docs for references to old IDEAS.md status labels (suggested, deferred, planned, resolved, deprecated).
+
+**Found and fixed:**
+- AGENTS.md:101 — `mark stale entries [deprecated]` → `mark stale entries [superseded] per the idea-manager's vocabulary.`
+
+**False positives (no action needed):**
+- docs/email-setup.md, docs/memory/promotion-workflow.md — matched "resolved" as part of "promote_scan" script name, not status label
+- MEMORY.md — matched "resolved" in Cloudflare MCP tool context, unrelated to IDEAS.md
+
+**Verified clean:**
+- skills/idea-manager/SKILL.md — correctly documents new vocabulary
+- TOOLS.py, SOUL.md, USER.md, IDENTITY.md, HEARTBEAT.md — no references to old IDEAS.md status labels
+
+### Metadata
+- Source: post-status-review doc audit (#2099)
+- Related Files: AGENTS.md, skills/idea-manager/SKILL.md, IDEAS.md
+- Pattern-Key: idea-manager.status-vocabulary.docs
+- Recurrence-Count: 1
+- First-Seen: 2026-08-10
+- Last-Seen: 2026-08-10
