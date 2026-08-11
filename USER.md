@@ -25,6 +25,7 @@
 - **Favorite color:** red
 - **Default task calendar:** "To Do List" (Nextcloud CalDAV)
 - **Agent can use FTP and SSH** without a specialized skill.
+- **Preferred temperature units:** Fahrenheit (Imperial) when in USA
 
 ## Anecdotes / Values
 
