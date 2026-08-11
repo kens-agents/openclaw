@@ -345,3 +345,38 @@ Agent violated the internet-time skill's Agent Instruction in two ways: (1) at #
 - Recurrence-Count: 1
 - First-Seen: 2026-08-10
 - Last-Seen: 2026-08-10
+
+## [ERR-20260811-3C2] openclaw_session_sweep
+
+**Logged**: 2026-08-11T00:45:44.248Z
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+Session-end sweep detected 4 possible errors in the previous OpenClaw session.
+
+### Error
+```
+- **Why:** The current 409 conflict banner is functional but the overall flow has not been reviewed end-to-end. Users need to understand when their signup is pending, when it failed because the accoun…
+- **What:** The `internet-time` skill SKILL.md shows `scripts/get_swatch_time.py` as a relative path but doesn't clarify how to locate or run the script. Users trying to run it directly get a "No such…
+4. **Cron failure** — at 15:38 today, the `check-email-inbox` job failed: *"Agent couldn't generate a response. Note: some tool actions may have already been executed — please verify before retrying."…
+I see the `check-email-inbox` cron job failed at 15:38. Let me check its run history to understand what went wrong.
+```
+
+### Context
+- Detected by the self-improvement hook on `/reset` (OpenClaw has no per-tool-call hook, so errors are swept from the session transcript at session end)
+- Session key: agent:main:telegram:direct:8563113206
+- Session transcript: /home/ken/.openclaw/agents/main/sessions/63b363b5-e64d-4642-a0f7-d98b4315237a.jsonl
+- Excerpts are truncated and redacted; check the transcript for full context
+
+### Suggested Fix
+Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+
+### Metadata
+- Source: openclaw-error-sweep
+- Reproducible: unknown
+- Pattern-Key: runtime.failure
+- Pattern-Key: fs.no-such-file
+
+---

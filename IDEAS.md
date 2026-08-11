@@ -5,19 +5,18 @@ Persistent ideas, proposals, and speculative directions.
 Entries here are durable but not necessarily active.
 
 
-
-## [IDEA-036] Add archiving capability to idea-manager
+## [IDEA-001] Add delete capability to idea-manager
 
 **Logged**: 2026-08-10T14:53:00Z
 **Priority**: medium
 **Status**: pending
 **Area**: tooling,skills
 
-Add a --delete flag to the idea-manager skill script to allow removal of entries from IDEAS.md. This would provide a safe way to remove entries without manually editing the file, maintaining the skill's validation and atomic write guarantees.
+Add a --delete flag to the idea-manager skill script to allow surgical removal of individual entries from IDEAS.md. This would provide a safe way to remove entries without manually editing the file, maintaining the skill's validation and atomic write guarantees. This would be for ideas that we abandon or decide not to pursue.
 
 ---
 
-## [IDEA-027] Build webhook email notification pipeline for Hostinger Mail
+## [IDEA-002] Build webhook email notification pipeline for Hostinger Mail
 
 **Status**: pending
 
@@ -28,7 +27,7 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
-## [IDEA-026] Migrate ruff config to [tool.ruff.lint]
+## [IDEA-003] Migrate ruff config to [tool.ruff.lint]
 
 **Status**: pending
 
@@ -38,38 +37,18 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
-## [IDEA-025] Document PR monitoring script + reorganize GitHub scripts
+## [IDEA-004] Document PR monitoring script + reorganize GitHub scripts
 
 **Status**: pending
 
 - **What:** 
   1. Document the `check_pr_status.py` script (now fixed and made generic) in a Tools & Ops manual (e.g., `docs/tools-and-ops.md` or a section in `TOOLS.md`) — including usage examples for monitoring PRs in any repo.
-  2. Eventually, reorganize all GitHub-related scripts (`check_pr_status.py`, any future GitHub scripts) under `scripts/github/` for consistency. The Hostinger scripts reorganization (IDEA-024) provides a precedent for this kind of grouping.
+  2. Eventually, reorganize all GitHub-related scripts (`check_pr_status.py`, any future GitHub scripts) under `scripts/github/` for consistency. The Hostinger scripts reorganization (archived IDEA-024) provides a precedent for this kind of grouping.
 - **Why:** The PR monitoring script is now generic (CLI args for `--repo`, `--pr`, `--state-file`, `--debug`) but undocumented. As more GitHub automation scripts are added, having them in a logical grouping under `scripts/github/` will improve discoverability and maintenance.
 
 ---
 
-## [IDEA-024] Organize Hostinger scripts under workspace/scripts/hostinger/ — RESOLVED
-
-**Status**: completed
-
-- **What:** Reorganize Hostinger-related scripts (SSH, SCP, email API, etc.) into a dedicated subdirectory under workspace/scripts/hostinger/ to improve structure and discoverability. This would involve moving existing scripts and updating all documentation, tool references, and skill files that point to the old locations.
-- **Why:** Current Hostinger scripts are scattered across various locations (some in workspace/scripts/, others in workspace/scripts/hostinger/email-api/, etc.). A unified structure would make maintenance easier and reduce confusion.
-- **Note:** The .state directory usage for monitoring scripts is acceptable for now but should be reconsidered during this reorganization — perhaps moving state files to workspace/memory/ with descriptive names (email_state.json, pr_status.json, etc.) to keep them separate from OpenClaw's internal state.
-
----
-
-## [IDEA-023] Clarify internet-time skill script location in SKILL.md — RESOLVED
-
-**Status**: completed
-
-- **What:** The `internet-time` skill SKILL.md shows `scripts/get_swatch_time.py` as a relative path but doesn't clarify how to locate or run the script. Users trying to run it directly get a "No such file or directory" error because they don't know the script lives inside the skill's own directory tree.
-- **Why:** The SKILL.md should make it clear that `scripts/` is relative to the skill's directory, not the workspace root. Since this is a public ClawHub skill, the fix should keep paths relative and add clarifying instructions (e.g. "run from the skill directory" or "the script is at `<skill-dir>/scripts/get_swatch_time.py`") rather than adding an absolute path that would be wrong on other machines.
-- **Resolution (2026-08-06):** Fixed in v1.0.6 upload. Added a "Usage Notes" section that explicitly explains `scripts/` is relative to the skill directory, with examples for running from skill root vs. workspace root. Also fixed unicode corruption (garbled replacement chars before emoji), added Quick Reference table, Error Handling section, and Security Disclaimers. Changes committed and pushed to `github.com/kens-agents/internet-time` (master, commit `4d5d565`).
-
----
-
-## [IDEA-022] Audit the 10day-forecast skill for potential publishing
+## [IDEA-005] Audit the 10day-forecast skill for potential publishing
 
 **Status**: pending
 
@@ -84,7 +63,7 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
-## [IDEA-021] Seamless Node version upgrades
+## [IDEA-006] Seamless Node version upgrades
 
 **Status**: pending
 
@@ -93,25 +72,7 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
-## [IDEA-020] Workspace Context Audit — RESOLVED
-
-**Status**: completed
-
-- **What:** A reusable procedure (local skill, unpublished) for auditing workspace context files against official OpenClaw best practices. Ensures injected files stay lean and offloaded docs stay current.
-- **Procedure:**
-  1. Inventory the important workspace files (MEMORY.md, TOOLS.md, AGENTS.md, SOUL.md, USER.md, BOOT.md, HEARTBEAT.md, IDENTITY.md)
-  2. Read official OpenClaw docs for each file's purpose, budget, and best practices
-  3. Review existing offloaded docs in `workspace/docs/` for completeness and staleness
-  4. Review each system file for content that could be compressed or offloaded to `docs/`
-  5. Create or update offloaded documents as needed
-  6. Replace inlined content with links to offloaded docs
-  7. Review README.md (operations manual) for outdated info
-- **Why:** Workspace files are injected into every agent session. If they bloat, they waste token budget and may get truncated. The official docs have specific guidance (USER.md has a 4KB cap, directive format with observed dates; SOUL.md should be behavioral not encyclopedic; MEMORY.md should be curated not diary-style). A periodic audit keeps things tight.
-- **Ongoing concern:** Automated scripts (e.g. `promote_scan.py`, `promote_to_memory.py`) can grow MEMORY.md over time by promoting entries from daily notes and learnings. Without periodic pruning, the file will eventually exceed its bootstrap budget and get truncated. This skill should be run periodically (e.g. monthly or when MEMORY.md exceeds ~50% of budget) to keep it lean.
-
----
-
-## [IDEA-019] Voice capability for OpenClaw (STT/TTS)
+## [IDEA-007] Voice capability for OpenClaw (STT/TTS)
 
 **Status**: pending
 
@@ -127,16 +88,16 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
-## [IDEA-018] Manual IDEAS archive for pruning completed items
+## [IDEA-008] IDEAS archive for pruning completed items
 
 **Status**: pending
 
-- **What:** Create `memory/archives/IDEAS-archive-YYYY-MM-DD.md` for offloading resolved/deprecated ideas from `IDEAS.md`. No automation needed — just a manual copy when the list gets long. Move completed items to the archive file and remove them from the active file.
-- **Why:** IDEAS.md will grow over time. Resolved items clutter the active file and slow down lookups. Archiving keeps the active list focused on open ideas while preserving history.
+- **What:** Create `memory/archives/IDEAS-Archive-YYYY-MM-DD.md` for offloading resolved/deprecated ideas from `IDEAS.md`. No automation needed — just a manual copy when the list gets long. Move completed items to the archive file and remove them from the active file.
+- **Why:** IDEAS.md will grow over time. Resolved items clutter the active file and slow down lookups. Archiving keeps the active list focused on open ideas while preserving history. We could add this to our idea-manager skill (and script). We might have a new "archive" command which moves old items from the IDEAS.md file and re-indexes the numbers of the remaining items.
 
 ---
 
-## [IDEA-017] Add skill-card.md to internet-time skill
+## [IDEA-009] Add skill-card.md to internet-time skill
 
 **Status**: pending
 
@@ -146,17 +107,7 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
-## [IDEA-016] Re-evaluate name and keywords for internet-time skill — RESOLVED
-
-**Status**: completed
-
-- **What:** The current name "internet-time" is descriptive but may not be easily discoverable on ClawHub. Consider alternative names (e.g. "swatch-beats", "beat-time") and add more keywords/tags to improve searchability (e.g. "swatch", "beats", "clock", "time-zone-free", "global-time").
-- **Why:** ClawHub search is vector-based — better keywords and a more specific name could help users find it. "Internet time" is generic; "swatch beats" is more distinctive.
-- **Resolution:** Added `--topics "swatch,beats,time,clock,internet-time"` on publish (v1.0.2). The skill now categorizes under "swatch" on the publisher profile page. Name stays as "internet-time" for now — it's clear and the topics handle discoverability.
-
----
-
-## [IDEA-015] Review front-end offline registration UI/UX
+## [IDEA-010] Review front-end offline registration UI/UX
 
 **Status**: pending
 
@@ -168,7 +119,7 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
-## [IDEA-014] Tooling for Deployment — ESCALATED TO PROJECT
+## [IDEA-011] Tooling for Pushupman Deployment
 
 **Status**: pending
 
@@ -178,7 +129,7 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
-## [IDEA-013] Compare top ClawHub memory management skills
+## [IDEA-012] Compare top ClawHub memory management skills
 
 **Status**: pending
 
@@ -192,7 +143,7 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
-## [IDEA-012] Offload old memory files to private GitHub repo
+## [IDEA-013] Offload very old memory files to private GitHub repo
 
 **Status**: pending
 
@@ -203,7 +154,7 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
-## [IDEA-011] Ensure forecast emoji is consistent across all days
+## [IDEA-014] Ensure forecast emoji is consistent across all days
 
 **Status**: pending
 
@@ -212,7 +163,7 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
-## [IDEA-010] Branding / styling pass
+## [IDEA-015] Branding / styling pass for Pushupman
 
 **Status**: pending
 
@@ -221,7 +172,7 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
-## [IDEA-009] pushupman / pmserve dashboard, profile, and server-sync features
+## [IDEA-016] Pushupman / pmserve dashboard, profile, and server-sync features
 
 **Status**: pending
 
@@ -234,7 +185,7 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
-## [IDEA-008] Extend git auto-deploy to other Hostinger sites
+## [IDEA-017] Potentially extend git auto-deploy to other Hostinger sites
 
 **Status**: pending
 
@@ -243,25 +194,7 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
-## [IDEA-007] Publish the meta-tool as a "docs-to-skill" generator skill
-
-**Status**: completed
-
-- **What:** Publish the meta-tool for creating skills from documentation sources as a reusable skill on ClawHub
-- **Why:** So other users can generate documentation skills from their own documentation sources
-
----
-
-## [IDEA-006] Nextcloud Tasks skill
-
-**Status**: pending
-
-- **What:** a dedicated skill for interacting with Nextcloud **Tasks** (VTODO) — list/add/update tasks, beyond the existing calendar + files coverage in the openclaw-nextcloud skill.
-- **Why:** Ken asked (2026-07-15) whether a skill for Nextcloud tasks would make them easier to access "in the future." Currently the skill covers calendars + files, not tasks.
-
----
-
-## [IDEA-005] SOLACE Network (long-term north-star)
+## [IDEA-018] SOLACE Network (long-term north-star)
 
 **Status**: pending
 
@@ -270,35 +203,7 @@ Add a --delete flag to the idea-manager skill script to allow removal of entries
 
 ---
 
-## [IDEA-004] Hostinger official MCP server adoption — RESOLVED
-
-**Status**: completed
-
-- **What:** set up Hostinger's official **`hostinger-api-mcp`** (self-hosted Node, 139 tools / 8 binaries) to give agents access to Ken's Hostinger account — domains, hosting, VPS, DNS, websites. Use it INSTEAD of rolling our own per-function tools (our custom 3-tool read-only server is deprecated, done-for-now).
-- **Sequencing (Ken's takeaway 2026-07-18):** this is the FIRST Hostinger MCP step. Adopt `hostinger-api-mcp` before anything else Hostinger-MCP. It does NOT include Agentic Mail (separate server — see IDEA-007).
-- **Token discipline:** source `HOSTINGER_API_TOKEN` from `pass show hostinger-api-token`; never hardcode in openclaw.json.
-
----
-
-## [IDEA-003] Memory promote-scan: auto-promote clear-cut facts
-
-**Status**: completed
-
-- **What:** currently report-only. Could allow auto-promotion of unambiguous durable facts (e.g. "branch protection verified on 7 repos") into MEMORY.md without manual approval.
-- **Why:** reduces friction; some facts are obviously durable.
-
----
-
-## [IDEA-002] Memory promote-scan: multi-channel delivery
-
-**Status**: pending
-
-- **What:** cron `memory-promote-scan` currently announces only to Telegram. If Ken is on the web UI (different session/channel), he misses it. Could add a second delivery target or broadcast to all active sessions.
-- **Why:** Ken sometimes works from web UI, not just phone/Telegram.
-
----
-
-## [IDEA-001] Rotate / archive scan-log.jsonl
+## [IDEA-019] Rotate / archive scan-log.jsonl for memory management script
 
 **Status**: pending
 
