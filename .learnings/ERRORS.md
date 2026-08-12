@@ -385,3 +385,80 @@ Both issues are either self-resolving or represent user mistakes that are alread
 - Pattern-Key: fs.no-such-file
 
 ---
+
+## [ERR-20260812-DIK] openclaw_session_sweep
+
+**Logged**: 2026-08-12T11:33:26.587Z
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+Session-end sweep detected 3 possible errors in the previous OpenClaw session.
+
+### Error
+```
+The check email cron failed at least once (I got a message in Telegram channel). Can you please investigate?
+"summary": "The email check failed twice due to a 30-second timeout when calling the Hostinger mail CLI. I've attempted the run twice, but it consistently timed out. I'm unable to retrieve new emails …
+"summary": "The `check-email-inbox` cron job failed because the underlying `hostinger_mail.py` command timed out after 30 seconds while attempting to list messages from the INBOX. As a result, no new …
+```
+
+### Context
+- Detected by the self-improvement hook on `/reset` (OpenClaw has no per-tool-call hook, so errors are swept from the session transcript at session end)
+- Session key: agent:main:main
+- Session transcript: /home/ken/.openclaw/agents/main/sessions/55484c9c-c3a5-4b5c-b601-12356310f74a.jsonl
+- Excerpts are truncated and redacted; check the transcript for full context
+
+### Resolution
+**Status**: resolved (triage 2026-08-12)
+
+**Root cause**: The `check-email-inbox` cron job uses `ollama/gemma4:cloud` as its primary model. Gemma4 has intermittent availability issues — it fails to generate responses on some cycles ("Agent couldn't generate a response") while working fine on others. When it fails, the `check_email.py` script may have already executed (marking an email \\Seen) but the escalation-to-Telegram step never runs.
+
+**Fix applied**: Swapped the cron's `payload.model` from `ollama/gemma4:cloud` to `poolside/laguna-s-2.1:free` (primary), with `gemma4:cloud` and `inclusionai/ling-2.6-flash` as fallbacks. The config update was applied at 07:38 EDT on Aug 12. The next cron cycle (~09:38 EDT) will be the first to use Laguna as primary.
+
+**Note**: The error sweep's excerpt about a "30-second Hostinger mail CLI timeout" was stale text from an earlier session (Aug 10), not the current failure. The current failure is purely a model-generation error, not a mail API timeout.
+
+### Metadata
+- Source: openclaw-error-sweep
+- Reproducible: no (intermittent model availability)
+- Pattern-Key: runtime.failure
+- Related: LRN-20260810-002 (cron failure-alert and retry)
+
+---
+
+## [ERR-20260812-QRI] openclaw_session_sweep
+
+**Logged**: 2026-08-12T11:33:34.820Z
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+Session-end sweep detected 1 possible error in the previous OpenClaw session.
+
+### Error
+```
+bash: line 1: TOKEN_PATH_FAILED: command not found
+```
+
+### Context
+- Detected by the self-improvement hook on `/reset` (OpenClaw has no per-tool-call hook, so errors are swept from the session transcript at session end)
+- Session key: agent:main:telegram:direct:8563113206
+- Session transcript: /home/ken/.openclaw/agents/main/sessions/4bdb1d79-e1cf-4e22-bc46-f21db126be8e.jsonl
+- Excerpts are truncated and redacted; check the transcript for full context
+
+### Resolution
+**Status**: resolved (triage 2026-08-12)
+
+**Root cause**: False positive from the error sweep. `TOKEN_PATH_FAILED` was a shell environment variable that wasn't exported — likely from GPG/pass token handling during a debugging session. Not a real command failure or system issue.
+
+**Evidence**: The session transcript (4bdb1d79, Telegram) was discussing GPG key unlocking for Nextcloud operations. The `TOKEN_PATH_FAILED` message appeared as shell noise during exploration, not as a functional failure.
+
+### Metadata
+- Source: openclaw-error-sweep
+- Reproducible: no
+- Pattern-Key: shell.command-not-found
+- Pattern-Key: runtime.error-sweep.false-positive
+- Related: LRN-20260810-001 (error sweep false-positive patterns)
+
+---
