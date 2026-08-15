@@ -1,40 +1,37 @@
 # MEMORY.md — Long-Term Rules
-
-Durable non-profile facts and standing decisions. Not a diary — concise rules only. For how-tos, see `TOOLS.md`. For workflow and behavior, see `AGENTS.md`. For user preferences and profile, see `USER.md`.
+Durable facts & standing rules (not a diary). See `TOOLS.md` for how-tos, `AGENTS.md` for workflow, `USER.md` for preferences.
 
 ## Self-Improvement Hook — ACTIVE
-Installed at `/home/ken/.openclaw/hooks/self-improvement/` and wired in `openclaw.json` (fires on bootstrap and command reset). It is active; verify via the hook dir + config.
+Installed at `~/.openclaw/hooks/self-improvement/` and wired in `openclaw.json` (fires on bootstrap/reset). Active; verify via hook dir + config.
 
 ## Memory Search
-`memory_search` uses a local embedding model (no API key). Rebuild with `openclaw memory status --index --agent main`; full rebuild with `openclaw memory index --force`. See `docs/memory/memory-search.md`.
+Local embedding model (no API key). Rebuild index with `openclaw memory status --index --agent main` or `openclaw memory index --force`. See `docs/memory/memory-search.md`.
 
 ## Gateway Runtime — Never Restart
-Only a human should start/stop/restart the OpenClaw gateway. The agent may edit config; Ken validates and restarts. (Also in `AGENTS.md` Red Lines.)
+Only humans can start/stop/restart gateway. Agent edits config; Ken validates/restarts (see `AGENTS.md` Red Lines)
 
-## Hostinger Boundaries (SSH + Cloudflare + Hostinger)
-- **Never SSH to Hostinger or copy files to/from it without explicit permission from Ken.**
-- SSH access is locked down to Ken's user directory; no server/OS-level access.
-- **Only access the directory of the site we're working on** (e.g., `~/domains/pm.kendawson.cloud/public_html/`).
-- Do not probe the server, write to system locations, or go outside the user directory.
-- **Local (`~/Agents/`) vs Hostinger:** Local is for dev/testing (full access within `~/Agents/`); Hostinger is for production deployment only — always ask first.
-- Cloudflare + Hostinger: **read freely, change only when asked** — I may inspect and summarize, but must present a proposal and get explicit approval before modifying anything (DNS, Workers, R2, files, etc.).
-- On Hostinger, default `/usr/bin/php` may be PHP 8.3 while lock file requires PHP 8.4. Use explicit PHP 8.4 CLI for Composer and Artisan.
-- For Laravel + SPA deployments, route all unmatched GET requests to SPA's `index.html` while leaving Laravel API/auth routes intact. On Hostinger, web root is `public_html/` and Laravel's `public/` sits inside it.
+## Hostinger Boundaries
+- No SSH/file copy without Ken's permission.
+- Only access the site's working directory.
+- Local (`~/Agents/`): dev/test; Hostinger: prod only — ask first.
+- Cloudflare + Hostinger: read only; change when approved.
+- On Hostinger: use PHP 8.4 CLI for Composer/Artisan.
+- For Laravel + SPA: route unmatched GETs to SPA index.html.
 
 ## Deck Date Sync
-Use the local `deck-date-sync` skill when Ken asks to update Deck dates. Read its `SKILL.md` first; GitHub is source of truth; confirm before updating.
+Use `deck-date-sync` skill to update Deck dates (confirm GitHub is source of truth).
 
 ## Skill Development & ClawHub
-- Generated skills need `SKILL.md` + local `reference.json` (queryable by slug/category).
-- New ClawHub skills may take hours to appear at canonical URLs; "New" tab visibility confirms batch processing.
+- Skills need `SKILL.md` + `reference.json` (queryable by slug/category).
+- New ClawHub skills appear at canonical URLs; "New" tab shows batch processing.
 
 ## Documentation Search Precedence
-- When asked to "search the docs" or "read the documentation" without further specification, assume OpenClaw documentation (use the `clawddocs` skill or `cloudflare-docs__search_cloudflare_documentation` only if the query is explicitly about Cloudflare).
-- If the question is related to Cloudflare (e.g., Workers, Pages, KV, etc.), then use the Cloudflare MCP server (`cloudflare__docs`, `cloudflare__search`, or `cloudflare-docs__search_cloudflare_documentation`).
-- Default to OpenClaw documentation first.
+- General docs: `clawddocs` skill.
+- Cloudflare queries: Cloudflare MCP server.
+- Else: OpenClaw documentation.
 
 ## Pushup Manager
-For Pushup Manager changes: build/test locally, develop in `~/Agents/`, deploy to `pm.kendawson.cloud`, fix tooling before the app if deploy fails, then document.
+Build/test locally, deploy to `pm.kendawson.cloud`, fix tooling before app if deploy fails.
 
 
 ## Promoted From Short-Term Memory (2026-08-10)

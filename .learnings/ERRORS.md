@@ -462,3 +462,39 @@ bash: line 1: TOKEN_PATH_FAILED: command not found
 - Related: LRN-20260810-001 (error sweep false-positive patterns)
 
 ---
+
+## [ERR-20260815-A1F] openclaw_session_sweep
+
+**Logged**: 2026-08-15T14:47:28.824Z
+**Priority**: medium
+**Status**: pending
+**Area**: config
+
+### Summary
+Session-end sweep detected 4 possible errors in the previous OpenClaw session.
+
+### Error
+```
+**Problem:** `apply_patch` frequently failed on Python files due to:
+The self-improvement error sweep (`openclaw_session_sweep`) generates false-positive error entries from session transcripts. It keyword-matches on error-like terms ("failed", "No such file", "error", …
+- API/tool SCHEMA descriptions where "failed" is a valid enum value (e.g. process statuses: running, completed, failed)
+- **ERR-20260809-85X**: Flagged `openclaw.json: No such file or directory` in the Telegram delivery step of a cron first-run. The fetch script ran fine; the error was only in the announce step. The fi…
+```
+
+### Context
+- Detected by the self-improvement hook on `/reset` (OpenClaw has no per-tool-call hook, so errors are swept from the session transcript at session end)
+- Session key: agent:main:main
+- Session transcript: /home/ken/.openclaw/agents/main/sessions/b0a359ff-7f1c-49f6-b350-78208bd0ee53.jsonl
+- Excerpts are truncated and redacted; check the transcript for full context
+
+### Suggested Fix
+Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+
+### Metadata
+- Source: openclaw-error-sweep
+- Reproducible: unknown
+- Pattern-Key: runtime.failure
+- Pattern-Key: shell.command-not-found
+- Pattern-Key: fs.no-such-file
+
+---
