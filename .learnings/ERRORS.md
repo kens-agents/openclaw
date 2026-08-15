@@ -390,7 +390,7 @@ Both issues are either self-resolving or represent user mistakes that are alread
 
 **Logged**: 2026-08-12T11:33:26.587Z
 **Priority**: medium
-**Status**: pending
+**Status**: resolved
 **Area**: config
 
 ### Summary
@@ -414,15 +414,21 @@ The check email cron failed at least once (I got a message in Telegram channel).
 
 **Root cause**: The `check-email-inbox` cron job uses `ollama/gemma4:cloud` as its primary model. Gemma4 has intermittent availability issues — it fails to generate responses on some cycles ("Agent couldn't generate a response") while working fine on others. When it fails, the `check_email.py` script may have already executed (marking an email \\Seen) but the escalation-to-Telegram step never runs.
 
-**Fix applied**: Swapped the cron's `payload.model` from `ollama/gemma4:cloud` to `poolside/laguna-s-2.1:free` (primary), with `gemma4:cloud` and `inclusionai/ling-2.6-flash` as fallbacks. The config update was applied at 07:38 EDT on Aug 12. The next cron cycle (~09:38 EDT) will be the first to use Laguna as primary.
+**Root cause (corrected)**: The Aug 12 triage incorrectly diagnosed this as a gemma4 availability issue. The actual root cause: the cron job's `payload.model` was set to `poolside/laguna-s-2.1:free` — **missing the `openrouter/` provider prefix**. The scheduler could not resolve this bare model reference and silently fell back to `gemma4:cloud` (the first fallback), which has intermittent availability issues.
 
-**Note**: The error sweep's excerpt about a "30-second Hostinger mail CLI timeout" was stale text from an earlier session (Aug 10), not the current failure. The current failure is purely a model-generation error, not a mail API timeout.
+Run logs confirmed: all runs from 09:38–13:38 EDT on Aug 15 showed `Model: gemma4:cloud` despite `payload_model` in the DB being `poolside/laguna-s-2.1:free`.
+
+**Fix applied (actual)**: On Aug 15, updated `payload.model` → `openrouter/poolside/laguna-s-2.1:free` (with correct provider prefix) via `cron(action=update)`. Also corrected fallback `inclusionai/ling-2.6-flash` → `openrouter/inclusionai/ling-2.6-flash`. Verified via forced cron run: model = `poolside/laguna-s-2.1:free`, status = ok, duration = 186s. ✅
+
+**Note**: The error sweep's excerpt about a "30-second Hostinger mail CLI timeout" was stale text from an earlier session (Aug 10), not the current failure. The current failure was a model-resolution issue, not a mail API timeout.
 
 ### Metadata
 - Source: openclaw-error-sweep
-- Reproducible: no (intermittent model availability)
+- Reproducible: no (model-resolution failure, not intermittent availability)
 - Pattern-Key: runtime.failure
+- Pattern-Key: config.cron-model-provider-prefix
 - Related: LRN-20260810-002 (cron failure-alert and retry)
+- Related: LRN-20260815-001 (cron model IDs require provider prefix)
 
 ---
 
@@ -430,7 +436,7 @@ The check email cron failed at least once (I got a message in Telegram channel).
 
 **Logged**: 2026-08-12T11:33:34.820Z
 **Priority**: medium
-**Status**: pending
+**Status**: resolved
 **Area**: config
 
 ### Summary
@@ -467,7 +473,7 @@ bash: line 1: TOKEN_PATH_FAILED: command not found
 
 **Logged**: 2026-08-15T14:47:28.824Z
 **Priority**: medium
-**Status**: pending
+**Status**: resolved
 **Area**: config
 
 ### Summary
@@ -487,8 +493,17 @@ The self-improvement error sweep (`openclaw_session_sweep`) generates false-posi
 - Session transcript: /home/ken/.openclaw/agents/main/sessions/b0a359ff-7f1c-49f6-b350-78208bd0ee53.jsonl
 - Excerpts are truncated and redacted; check the transcript for full context
 
-### Suggested Fix
-Triage this entry: if the error was real and non-obvious, keep it and fill in the fix; otherwise mark it resolved or delete it. Before keeping it, grep for its Pattern-Key(s) and fold recurrences into the existing entry (bump Recurrence-Count) instead of duplicating.
+### Resolution
+**Status**: resolved (triage 2026-08-15)
+
+**Root cause**: The error sweep (`openclaw_session_sweep`) generates false-positive error entries by keyword-matching on error-like terms ("failed", "No such file", "error", …) in session transcripts.
+
+Common false-positive patterns:
+1. API/tool SCHEMA descriptions where "failed" is a valid enum value (e.g., process statuses: running, completed, failed)
+2. Cron `openclaw.json: No such file or directory` errors that only appear in the announce/delivery step, not the actual cron execution
+3. `apply_patch` failure messages in schema descriptions
+
+**Fix**: No code change needed — this is expected behavior of the error sweep heuristic. Entries are tagged with `Pattern-Key: runtime.error-sweep.false-positive` for filtering. Recurrences should be folded into existing entries (bump Recurrence-Count) rather than creating duplicates.
 
 ### Metadata
 - Source: openclaw-error-sweep

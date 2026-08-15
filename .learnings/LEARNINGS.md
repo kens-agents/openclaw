@@ -868,3 +868,25 @@ After standardizing IDEAS.md entries to idea-manager vocabulary (active, pending
 - Recurrence-Count: 1
 - First-Seen: 2026-08-10
 - Last-Seen: 2026-08-10
+
+---
+
+## [LRN-20260815-001] cron model IDs require provider prefix
+
+**Logged**: 2026-08-15T13:39:00Z
+
+Cron job `payload.model` must use the full provider-prefixed format (e.g., `openrouter/poolside/laguna-s-2.1:free`), not the bare model slug (e.g., `poolside/laguna-s-2.1:free`). When the model ID lacks a provider prefix, the cron scheduler cannot resolve it and silently falls back to the first fallback model.
+
+**Evidence**: The `check-email-inbox` cron job had `payload_model = "poolside/laguna-s-2.1:free"` in SQLite `cron_jobs` table (set Aug 12), but all actual runs on Aug 15 showed `Model: gemma4:cloud` in `cron_run_logs` — the scheduler never used the configured primary model and silently fell back to the first fallback.
+
+**Fix**: Updated `payload.model` to `openrouter/poolside/laguna-s-2.1:free` via `cron(action=update)`. Also corrected fallback `inclusionai/ling-2.6-flash` → `openrouter/inclusionai/ling-2.6-flash`. Verified via forced cron run: model = `poolside/laguna-s-2.1:free` (normalized), status = ok, duration = 186s.
+
+**Key takeaway**: Always use the full provider-prefixed format for model IDs in cron payloads, matching the format used in the gateway's model catalog (e.g., `openrouter/...`, `ollama/...`). Bare slugs like `poolside/laguna-s-2.1:free` or `inclusionai/ling-2.6-flash` will silently fail to resolve.
+
+### Metadata
+- Source: openclaw-session-investigation
+- Related Files: ERRORS.md → ERR-20260812-DIK, cron_jobs table
+- Pattern-Key: config.cron-model-provider-prefix
+- Recurrence-Count: 1
+- First-Seen: 2026-08-15
+- Last-Seen: 2026-08-15
