@@ -885,8 +885,26 @@ Cron job `payload.model` must use the full provider-prefixed format (e.g., `open
 
 ### Metadata
 - Source: openclaw-session-investigation
-- Related Files: ERRORS.md → ERR-20260812-DIK, cron_jobs table
+- Related Files: ERRORS.md → ERR-20260812-DIK, cron_jobs table, check_email.py
 - Pattern-Key: config.cron-model-provider-prefix
+- Recurrence-Count: 1
+- First-Seen: 2026-08-15
+- Last-Seen: 2026-08-15
+
+---
+
+## [LRN-20260815-002] email check script lacks last-run timestamp
+
+**Logged**: 2026-08-15T14:16:00Z
+
+The `check_email.py` state JSON (`hostinger_email_state.json`) only stores `seen_uids` and `unseen_count` — no `last_run` timestamp. Without a timestamp, there's no way to detect whether the script ran recently or is stale, which makes triaging cron failures harder.
+
+**Implemented**: Added `last_run` ISO-8601 UTC timestamp to the state dict in `save_current()`. Added staleness check in `load_previous()` — warns (to stderr) if older than 24h. Does NOT delete the state file (prevents duplicate notifications on next run after downtime).
+
+### Metadata
+- Source: openclaw-session-investigation
+- Related Files: skills/hostinger/scripts/mail/check_email.py
+- Pattern-Key: config.missing-last-run-timestamp
 - Recurrence-Count: 1
 - First-Seen: 2026-08-15
 - Last-Seen: 2026-08-15

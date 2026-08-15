@@ -1,5 +1,5 @@
 # MEMORY.md — Long-Term Rules
-Durable facts & standing rules (not a diary). See `TOOLS.md` for how-tos, `AGENTS.md` for workflow, `USER.md` for preferences.
+Durable facts & standing rules (not a diary). See `TOOLS.md`, `AGENTS.md`, `USER.md`.
 
 ## Self-Improvement Hook — ACTIVE
 Installed at `~/.openclaw/hooks/self-improvement/` and wired in `openclaw.json` (fires on bootstrap/reset). Active; verify via hook dir + config.
