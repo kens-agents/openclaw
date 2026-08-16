@@ -64,7 +64,7 @@ Run `python3 setup.py` from the skill directory to configure dependencies, crede
 ## Security Notes
 - **Two distinct tokens must never be confused** — see Credentials & Secrets Inventory below
 - **Token mismatch causes:** wrong token results in scope errors or security risk
-- **GPG keyring unlock required** for email and SSH operations
+- **GPG keyring unlock required** for email and SSH operations. `check_email.py` includes a pre-check: it runs `pass show test/secret` at startup to verify the keyring is unlocked. If locked (auto-locks after 24h), it exits early with `GPG keyring is locked. Email check couldn't proceed.` and exit code 1, rather than failing with a cryptic mail-CLI auth error.
 - **Shell injection prevention:** All subprocess calls use argument lists, not `shell=True` (see setup.py)
 
 ## Safety Gates

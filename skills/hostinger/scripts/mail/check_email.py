@@ -32,8 +32,8 @@ import os
 import platform
 import subprocess
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
-from datetime import datetime, timezone
 
 
 def get_cache_dir() -> Path:
@@ -109,6 +109,41 @@ def is_sender_authorized(msg):
     )
 
 
+def check_gpg_unlocked():
+    """Check whether the GPG keyring is currently unlocked by attempting
+    to read a test secret from pass(1).
+
+    The Hostinger Mail CLI reads API credentials via `pass`, which requires
+    the GPG keyring to be unlocked. In a cron context the keyring auto-locks
+    after 24 hours, causing every mail operation to fail with a cryptic auth
+    error. This pre-check catches that condition early and exits cleanly
+    with an actionable message.
+
+    Returns True if the keyring is unlocked, False otherwise.
+    """
+    try:
+        result = subprocess.run(
+            ["pass", "show", "test/secret"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        return result.returncode == 0
+    except FileNotFoundError:
+        print(
+            "[ERROR] `pass` binary not found — cannot check GPG keyring status.",
+            file=sys.stderr,
+        )
+        return False
+    except subprocess.TimeoutExpired:
+        print(
+            "[ERROR] GPG unlock check timed out.",
+            file=sys.stderr,
+        )
+        return False
+
+
 def fetch_recent_unseen():
     """Fetch list of unread messages with their metadata."""
     if not MAIL_SCRIPT_PATH.exists():
@@ -157,7 +192,7 @@ def fetch_recent_unseen():
     except FileNotFoundError as e:
         print(f"[ERROR] Python interpreter not found: {e}", file=sys.stderr)
         return None
-    except Exception as e:
+    except OSError as e:
         print(f"[ERROR] Failed to fetch messages: {e}", file=sys.stderr)
         return None
 
@@ -175,7 +210,7 @@ def load_previous():
     last_run = state.get("last_run")
     if last_run:
         try:
-            age = datetime.now(timezone.utc) - datetime.fromisoformat(last_run)
+            age = datetime.now(UTC) - datetime.fromisoformat(last_run)
             if age.total_seconds() > 86400:
                 print(
                     f"[WARNING] State file is {age.total_seconds()/3600:.1f}h old. "
@@ -290,6 +325,16 @@ def main():
     )
     args = parser.parse_args()
 
+    # Pre-check: GPG keyring must be unlocked before attempting mail access.
+    # If locked (auto-locks after 24h), the Mail CLI will fail with a cryptic
+    # auth error. Exit early with an actionable message instead.
+    if not check_gpg_unlocked():
+        print(
+            "GPG keyring is locked. Email check couldn't proceed.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     messages = fetch_recent_unseen()
     if messages is None:
         # Script error — likely venv/python issue or mail script missing
@@ -329,11 +374,13 @@ def main():
         )
 
     # Always save current state (all unseen UIDs) + timestamp for diagnostics
-    save_current({
-        "seen_uids": sorted(current_uids),
-        "unseen_count": len(messages),
-        "last_run": datetime.now(timezone.utc).isoformat(),
-    })
+    save_current(
+        {
+            "seen_uids": sorted(current_uids),
+            "unseen_count": len(messages),
+            "last_run": datetime.now(UTC).isoformat(),
+        }
+    )
 
 
 if __name__ == "__main__":

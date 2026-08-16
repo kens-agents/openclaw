@@ -11,6 +11,16 @@ python3 hostinger_mail.py --help
 ## Companion Scripts
 - `check_email.py` — Checks mailbox for unseen messages and reports new ones (cron-compatible)
 
+### GPG keyring unlock check
+
+`check_email.py` begins by testing whether the GPG keyring is unlocked via `pass show test/secret`. If the keyring is locked (it auto-locks after 24 hours of inactivity) the script exits immediately with:
+
+```
+GPG keyring is locked. Email check couldn't proceed.
+```
+
+and exit code 1. This prevents the cron job from producing a confusing auth-failure traceback from the Mail CLI when the only real problem is that GPG needs unlocking. After you unlock the keyring interactively (`pass show test/secret` prompts for the GPG passphrase), the next 2-hour cron cycle will succeed automatically.
+
 ### Subcommands
 - `account` — Get authenticated account info
 - `folders list` — List folders
