@@ -513,3 +513,48 @@ Common false-positive patterns:
 - Pattern-Key: fs.no-such-file
 
 ---
+
+## [ERR-20260816-UT5] openclaw_session_sweep
+
+**Logged**: 2026-08-16T19:44:11.275Z
+**Priority**: medium
+**Status**: resolved
+**Area**: config, cron, agent-stall
+
+### Summary
+Session-end sweep detected 1 possible error: the `check-email-inbox` cron job failed with "Agent couldn't generate a response."
+
+### Error
+```
+Crons: Gateway scheduler is enabled with 6 jobs. Most recent runs are successful, but the `check-email-inbox` job (runs every 2h) failed last time with:
+  ⚠️ Agent couldn't generate a response. Note: some tool actions may have already been executed — please verify before retrying.
+```
+
+### Context
+- Detected by the self-improvement hook on `/new`
+- Session key: agent:main:main
+- Session transcript: /home/ken/.openclaw/agents/main/sessions/1b33e12d-65df-4cb7-ba5d-f4812a41c75b.jsonl.reset.2026-08-16T19-44-30.817Z
+- The `check-email-inbox` cron job was created with `owner.sessionKey = agent:main:main` and delivers a `systemEvent` to that session when it fires.
+- The agent in that session got stuck on the `workspace-context-audit` task (started ~Aug 15 15:30 EDT) and stopped responding when Ken asked "Did you get stuck, Bert?" at 16:04. The agent did not process the cron's systemEvent, causing the "Agent couldn't generate a response" error.
+- User then switched to Telegram, had a separate agent session read the webchat session and complete the workspace-context-audit. Later, Ken restarted the gateway, giving the agent a fresh session.
+
+### Root Cause
+Not a code or configuration bug. The agent process stalled mid-task (workspace-context-audit) and could not process the cron job's systemEvent reminder. The `check-email-inbox` cron job itself is configured correctly — it just needed a responsive agent session to process the event.
+
+### Resolution
+**Resolved**: 2026-08-16
+- Gateway restarted by Ken, providing a fresh agent session (e5cb834b).
+- The workspace-context-audit task was completed via the Telegram channel.
+- The agent is now responsive; the cron job should self-recover on the next scheduled run (every 2h).
+- The user is now adding a GPG keyring unlock pre-check to `check_email.py` to prevent future cron failures from that failure mode.
+
+### Metadata
+- Source: openclaw-error-sweep
+- Reproducible: no (agent-stall specific to that session)
+- Pattern-Key: runtime.failure
+- Pattern-Key: runtime.agent-stall
+- Recurrence-Count: 1
+- First-Seen: 2026-08-16
+- Last-Seen: 2026-08-16
+
+---

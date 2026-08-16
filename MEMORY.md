@@ -1,6 +1,9 @@
 # MEMORY.md — Long-Term Rules
 Durable facts & standing rules (not a diary). See `TOOLS.md`, `AGENTS.md`, `USER.md`.
 
+## Primary Task — Ken's Active Topic Takes Priority
+When Ken is actively discussing or working on a topic with the agent, that topic is the **Primary task**. Heartbeat, error-triage, and background maintenance tasks are deferred until the current conversation with Ken has reached a natural conclusion. Do not interrupt an active discussion with autonomous checks or proactive proposals.
+
 ## Self-Improvement Hook — ACTIVE
 Installed at `~/.openclaw/hooks/self-improvement/` and wired in `openclaw.json` (fires on bootstrap/reset). Active; verify hook dir + config.
 
