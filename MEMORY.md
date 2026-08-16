@@ -2,13 +2,13 @@
 Durable facts & standing rules (not a diary). See `TOOLS.md`, `AGENTS.md`, `USER.md`.
 
 ## Self-Improvement Hook — ACTIVE
-Installed at `~/.openclaw/hooks/self-improvement/` and wired in `openclaw.json` (fires on bootstrap/reset). Active; verify via hook dir + config.
+Installed at `~/.openclaw/hooks/self-improvement/` and wired in `openclaw.json` (fires on bootstrap/reset). Active; verify hook dir + config.
 
 ## Memory Search
-Local embedding model (no API key). Rebuild index with `openclaw memory status --index --agent main` or `openclaw memory index --force`. See `docs/memory/memory-search.md`.
+Local embedding model (no API key). Rebuild with `openclaw memory status --index --agent main` or `openclaw memory index --force`. See `docs/memory/memory-search.md`.
 
 ## Gateway Runtime — Never Restart
-Only humans can start/stop/restart gateway. Agent edits config; Ken validates/restarts (see `AGENTS.md` Red Lines)
+Only humans can start/stop/restart gateway. Agent edits config; Ken validates/restarts (see AGENTS.md Red Lines)
 
 ## Hostinger Boundaries
 - No SSH/file copy without Ken's permission.
