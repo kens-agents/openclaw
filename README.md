@@ -169,6 +169,7 @@ secrets live off-GitHub. See `docs/credentials.md` for the full entry table.
 | `github` | GitHub CLI operations (issues, PRs, CI) |
 | `github-agent-workflow` | Fork+PR workflow for agent→Ken code contributions |
 | `hostinger` | Consolidated Hostinger skill — domains, WHOIS, mail CLI, DNS, SSH/SCP file ops. See §3. |
+| `idea-manager` | Structured CLI for managing IDEAS.md with validation and atomic writes |
 | `search-clawdocs` | Unified OpenClaw documentation retrieval (clawddocs discovery + web_fetch) |
 | `self-improving-agent` | Learnings, errors, and feature request capture |
 | `skills-creator` | Skill creation guidance and review |
@@ -322,10 +323,12 @@ breaks, there's always a local + GitHub copy.
 
 | Name | Schedule (ET) | What it does | Alert on |
 |------|---------------|--------------|----------|
-| `hourly-github-backup` | `5 * * * *` | Pushes workspace to GitHub. | failure only |
-| `10-day-weather-cache` | `30 6 * * *` | Refreshes forecast cache. | never (silent) |
-| `10-day-weather-cache-evening` | `30 18 * * *` | Refreshes forecast cache. | never (silent) |
-| `memory-promote-scan` | `0 10,15,21 * * *` | Scans memory for promotion candidates. | candidates found |
+| `check-email-inbox` | Every 2h | Checks Hostinger mailbox for new emails. | Telegram on failure |
+| `bi-hourly-github-backup` | `5 * * * *` | Pushes workspace to GitHub. | Telegram on failure |
+| `memory-promote-scan` | `0 10,15,21 * * *` | Scans memory for promotion candidates. | Telegram on failure |
+| `Memory Dreaming Promotion` | `0 3 * * *` | Automated memory consolidation sweep. | Telegram on failure |
+| `weather-cache-update-first-run` | `30 6 * * *` | Refreshes 10-day forecast cache. | Telegram on failure |
+| `weather-cache-update-second-run` | `30 18 * * *` | Refreshes 10-day forecast cache. | Telegram on failure |
 
 > **Cron gotcha (learned the hard way):** `trigger.script` is **code-evaluated**,
 > not a shell command — never put `cd … && …` or pipes in it (throws

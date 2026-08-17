@@ -13,14 +13,8 @@ Environment-specific how-tos, gotchas, and configuration. No speculation — onl
 
 ## Shell Utilities — `jq`
 
-- **Purpose:** Process JSON inputs, apply a filter, produce JSON output on stdout.
-- **Availability:** Installed system-wide (`jq`).
-- **Usage:** Use for JSON inspection/transformation instead of Python one-liners:
-  ```bash
-  jq '.key' file.json
-  echo '{"fallbacks":["a","b"]}' | jq '.fallbacks | .[]'
-  ```
-- Prefer `jq` over ad-hoc `python3 -c` for simple JSON parsing — avoids heredoc pipe garbling issues (see below).
+- Installed system-wide. Use for JSON inspection/transformation instead of `python3 -c`.
+- Prefer `jq` over ad-hoc Python for simple JSON parsing — avoids heredoc pipe garbling issues.
 
 ## OpenClaw Memory Search
 
@@ -113,14 +107,9 @@ See `docs/credentials.md` for the full pass entry table and GPG unlock notes.
 
 See `scripts/README.md` for the full index.
 
-## Python Formatting Toolchain (Added 2026-08-09)
+## Python Formatting Toolchain
 
-Global Python formatting/linting tools installed via `uv tool install`:
-- **`black`** — Opinionated formatter (like Prettier for Python). Zero-config, deterministic.
-- **`ruff`** — Fast linter (Rust-based, replaces flake8/isort/pyupgrade). Auto-fixes many issues.
-- **`libcst`** (future) — Concrete Syntax Tree editor for semantic edits that preserve formatting/comments. Install: `uv tool install libcst`.
-
-See `docs/python-formatting-toolchain.md` for full details including shared config, workflow, and history.
+Global tools via `uv tool install`: `black` (formatter), `ruff` (linter), `libcst` (future, semantic edits). See `docs/python-formatting-toolchain.md` for details.
 
 ## Related
 

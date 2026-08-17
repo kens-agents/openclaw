@@ -25,8 +25,13 @@ tasks:
 - if no action is needed on the tasks there's no need to post a message in chat. Only reply in chat if action is needed.
 
   
-# General heartbeat guidance
+# General guidance
 
-- If a task above surfaces something important, alert Ken concisely.
+- If a task surfaces something important, alert Ken concisely.
 - If all tasks show nothing needing attention, reply HEARTBEAT_OK.
 - Don't re-read files you already read this session unless they may have changed.
+
+# Priority
+
+- Heartbeat tasks defer to active work. If Ken is actively discussing/working on a topic, that is the Primary task — do not interrupt. Only run heartbeat tasks during natural pauses.
+- See MEMORY.md → "Primary Task — Ken's Active Topic Takes Priority".
