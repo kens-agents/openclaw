@@ -1,3 +1,4 @@
 [main/sessions/main/9b6cfd64-45cf-49d0-935b-89ee61633eaf.jsonl#L6] Assistant: I'll run the email check script with the --read flag to look for new messages.
 [main/sessions/main/9b6cfd64-45cf-49d0-935b-89ee61633eaf.jsonl#L8] Assistant: [assistant turn failed before producing content]
 [main/sessions/main/9b6cfd64-45cf-49d0-935b-89ee61633eaf.jsonl#L10] Assistant: No output - GPG keyring is locked, preventing email check from proceeding. No email content to forward to Ken.
+[main/sessions/main/8085aa29-07d1-4140-b8c3-dc91db55b1f5.jsonl#L8] Assistant: The memory promotion scan identified 20 candidates. Most are config changes or existing rules, but there is one behavioral rule worth noting: **Behavioral Rule candidate:** - `[2026-08-16.md:21]`: "Learning: agent must check in with Ken before re-engaging on tasks t
