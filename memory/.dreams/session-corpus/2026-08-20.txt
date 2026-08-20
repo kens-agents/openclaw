@@ -1,0 +1,3 @@
+[main/sessions/main/9b6cfd64-45cf-49d0-935b-89ee61633eaf.jsonl#L6] Assistant: I'll run the email check script with the --read flag to look for new messages.
+[main/sessions/main/9b6cfd64-45cf-49d0-935b-89ee61633eaf.jsonl#L8] Assistant: [assistant turn failed before producing content]
+[main/sessions/main/9b6cfd64-45cf-49d0-935b-89ee61633eaf.jsonl#L10] Assistant: No output - GPG keyring is locked, preventing email check from proceeding. No email content to forward to Ken.
