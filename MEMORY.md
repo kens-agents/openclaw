@@ -13,6 +13,9 @@ Local embedding model (no API key). Rebuild with `openclaw memory status --index
 ## Gateway Runtime — Never Restart
 Only humans can start/stop/restart gateway. Agent edits config; Ken validates/restarts (see AGENTS.md Red Lines)
 
+## Status Check Preference
+When Ken asks for status checks (cron, memory, weather, etc.), provide current/live data instead of citing historical figures from memory or previous sessions.
+
 ## Hostinger Boundaries
 - No SSH/file copy without Ken's permission.
 - Only access the site's working directory.
