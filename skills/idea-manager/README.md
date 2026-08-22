@@ -101,7 +101,7 @@ Removes the entry from `IDEAS.md` permanently. The `--decision` flag records why
 ### Archive Completed Items
 ```bash
 python3 scripts/idea_manager.py archive
-python3 scripts/idea_manager.py archive --status superseded
+python3 scripts/idea_manager.py archive  # archives completed items only; --status is restricted to 'completed'
 ```
 
 Moves matching entries to `memory/IDEAS-Archive-YYYY-MM-DD.md`, removes them from `IDEAS.md`, and reindexes the remaining entries sequentially (IDEA-001, IDEA-002, …). The `--decision` field is included in the archive record when present. Any `related_files` references are updated automatically.

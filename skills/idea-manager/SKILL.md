@@ -97,7 +97,7 @@ The `--decision` flag records why the idea was removed (recommended). The entry 
 idea-manager archive
 
 # Archive entries of a specific status
-idea-manager archive --status superseded
+idea-manager archive  # archives completed items only; --status is restricted to 'completed'
 ```
 
 Moves matching entries to `memory/IDEAS-Archive-YYYY-MM-DD.md`, removes them from `IDEAS.md`, and reindexes the remaining entries sequentially (IDEA-001, IDEA-002, …). The `--decision` field is included in the archive record when present.
