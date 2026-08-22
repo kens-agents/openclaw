@@ -18,10 +18,10 @@ Structured manager for IDEAS.md — prevents drift and enforces consistent conve
 | Search for keyword | `idea-manager read --search "keyword"` |
 | Filter by status | `idea-manager read --status active` |
 | Add new idea (CLI) | `idea-manager write --id IDEA-001 --title "..." --priority high` |
-| Add new idea (auto-ID) | `idea-manager write --auto-id --title "..." --priority high` (script calculates next ID) |
 | Add new idea (JSON) | `idea-manager write --json '{"id":"...","title":"..."}'` (must include id and title) |
 | Update idea status | `idea-manager edit --id IDEA-001 --status completed` |
 | Delete an idea | `idea-manager delete --id IDEA-001 --decision "Replaced by LRN-20260822-001"` |
+| Archive completed items | `idea-manager archive` (moves completed to memory/IDEAS-Archive-YYYY-MM-DD.md, reindexes) |
 | See summary stats | `idea-manager status` |
 | Export stats as JSON | `idea-manager status --json` |
 | Export as JSON | `idea-manager read --json` |
@@ -90,6 +90,18 @@ idea-manager delete --id IDEA-001 --decision "Replaced by LRN-20260822-001"
 
 The `--decision` flag records why the idea was removed (recommended). The entry is permanently removed from `IDEAS.md`.
 
+### Archive Completed Items
+
+```bash
+# Archive all completed entries, reindex remaining
+idea-manager archive
+
+# Archive entries of a specific status
+idea-manager archive --status superseded
+```
+
+Moves matching entries to `memory/IDEAS-Archive-YYYY-MM-DD.md`, removes them from `IDEAS.md`, and reindexes the remaining entries sequentially (IDEA-001, IDEA-002, …). The `--decision` field is included in the archive record when present.
+
 ### Review and Search
 
 ```bash
@@ -141,7 +153,9 @@ Output shows total count, distribution by status/priority/area.
 
 - **JSON output for scripting** — Use `--json` flag when piping to other tools or processing programmatically.
 
-- **Delete is permanent** — `idea-manager delete` removes the entry from `IDEAS.md` and rewrites the file. The content is recoverable from git history (`git show HEAD~1:IDEAS.md` or earlier commits).
+- **Delete is permanent** — `idea-manager delete` removes the entry from `IDEAS.md` and rewrites the file. The content is recoverable from git history.
+
+- **Archive reindexes** — `idea-manager archive` reassigns sequential IDs to remaining entries. Old IDs are recorded in the archive file and the ID mapping is printed. Any `related_files` references are updated automatically.
 
 - **Status meanings**:
   - `active`: Currently being worked on or relevant

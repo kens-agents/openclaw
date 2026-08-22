@@ -91,6 +91,21 @@ python3 scripts/idea_manager.py write --json @path/to/idea.json
 python3 scripts/idea_manager.py edit --id IDEA-001 --status completed
 ```
 
+### Delete an Idea
+```bash
+python3 scripts/idea_manager.py delete --id IDEA-001 --decision "Replaced by LRN-20260822-001"
+```
+
+Removes the entry from `IDEAS.md` permanently. The `--decision` flag records why it was removed (recommended). The content is recoverable from git history.
+
+### Archive Completed Items
+```bash
+python3 scripts/idea_manager.py archive
+python3 scripts/idea_manager.py archive --status superseded
+```
+
+Moves matching entries to `memory/IDEAS-Archive-YYYY-MM-DD.md`, removes them from `IDEAS.md`, and reindexes the remaining entries sequentially (IDEA-001, IDEA-002, …). The `--decision` field is included in the archive record when present. Any `related_files` references are updated automatically.
+
 ### See Summary Statistics
 ```bash
 python3 scripts/idea_manager.py status
@@ -142,6 +157,8 @@ Useful for scripting or processing with tools like `jq`.
 ## Tips
 
 - Use **JSON input** (`--json`) when calling from scripts or other tools — it's more reliable than long CLI flag lists.
+- Use `idea-manager delete` to remove ideas cleanly — no need to manually edit `IDEAS.md`.
+- Use `idea-manager archive` to prune completed items and reindex the list, keeping `IDEAS.md` tidy.
 - Use **`--search`** to quickly find ideas by keyword in titles or details.
 - Combine filters like `--search`, `--status`, and `--area` to narrow results.
 - The tool validates entries and prevents duplicate IDs automatically.

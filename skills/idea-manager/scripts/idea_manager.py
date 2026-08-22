@@ -301,6 +301,70 @@ class IdeaManager:
         print(msg)
         return 0
 
+    def action_archive(self, args) -> int:
+        """Archive completed (or filtered) entries, reindex remaining."""
+        entries = self.read_entries()
+
+        # Filter: default to completed, or use --status
+        target_status = args.status or 'completed'
+        to_archive = [e for e in entries if e.get('status', '').lower() == target_status.lower()]
+
+        if not to_archive:
+            print(f"No entries with status '{target_status}' to archive.", file=sys.stderr)
+            return 1
+
+        # Build archive file
+        archive_dir = self.ideas_path.parent.parent / 'memory'
+        archive_dir.mkdir(parents=True, exist_ok=True)
+        today = datetime.now().strftime('%Y-%m-%d')
+        archive_path = archive_dir / f'IDEAS-Archive-{today}.md'
+
+        # Append to existing archive or create new
+        existing = ''
+        if archive_path.exists():
+            existing = archive_path.read_text()
+
+        archive_content = existing
+        if archive_content and not archive_content.endswith('\n'):
+            archive_content += '\n'
+
+        for entry in to_archive:
+            archive_content += f"\n## [{entry['id']}] {entry.get('title', 'Untitled')}\n\n"
+            for field in ['logged', 'status', 'area', 'source', 'decision', 'details']:
+                if entry.get(field):
+                    label = field.replace('_', ' ').title()
+                    archive_content += f"**{label}**: {entry[field]}\n"
+            archive_content += "\n---\n"
+
+        archive_path.write_text(archive_content.lstrip('\n'))
+        print(f"Archived {len(to_archive)} entr{'ies' if len(to_archive) != 1 else 'y'} to {archive_path}")
+
+        # Remove archived entries
+        remaining = [e for e in entries if e not in to_archive]
+
+        # Reindex: assign new sequential IDs
+        id_map = {}
+        for i, e in enumerate(remaining, start=1):
+            old_id = e['id']
+            new_id = f'IDEA-{i:03d}'
+            id_map[old_id] = new_id
+            e['id'] = new_id
+
+        # Update any references to old IDs in related_files, etc.
+        for e in remaining:
+            if e.get('related_files'):
+                for old_id, new_id in id_map.items():
+                    e['related_files'] = e['related_files'].replace(old_id, new_id)
+
+        self.write_entries(remaining)
+
+        print(f"Reindexed {len(remaining)} remaining entr{'ies' if len(remaining) != 1 else 'y'}.")
+        if id_map:
+            print("ID mapping:")
+            for old_id, new_id in id_map.items():
+                print(f"  {old_id} -> {new_id}")
+        return 0
+
     def action_status(self, args) -> int:
         """Show status summary."""
         entries = self.read_entries()
@@ -376,6 +440,11 @@ def main():
     delete_parser.add_argument('--decision', help='Reason for deletion')
     delete_parser.set_defaults(func='delete')
 
+    # Archive command
+    archive_parser = subparsers.add_parser('archive', help='Archive completed entries, reindex remaining')
+    archive_parser.add_argument('--status', help='Filter by status (default: completed)')
+    archive_parser.set_defaults(func='archive')
+
     # Edit command
     edit_parser = subparsers.add_parser('edit', help='Edit existing entry')
     edit_parser.add_argument('--id', required=True, help='Entry ID to edit')
@@ -416,6 +485,7 @@ def main():
         'write': manager.action_write,
         'edit': manager.action_edit,
         'delete': manager.action_delete,
+        'archive': manager.action_archive,
         'status': manager.action_status,
     }
 
