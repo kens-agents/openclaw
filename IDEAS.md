@@ -10,10 +10,12 @@ Entries here are durable but not necessarily active.
 
 **Logged**: 2026-08-10T14:53:00Z
 **Priority**: medium
-**Status**: pending
+**Status**: completed
 **Area**: tooling,skills
 
 Add a --delete flag to the idea-manager skill script to allow surgical removal of individual entries from IDEAS.md. This would provide a safe way to remove entries without manually editing the file, maintaining the skill's validation and atomic write guarantees. This would be for ideas that we abandon or decide not to pursue.
+
+---
 
 ---
 
@@ -30,6 +32,8 @@ Add a --delete flag to the idea-manager skill script to allow surgical removal o
 
 ---
 
+---
+
 ## [IDEA-018] SOLACE Network (long-term north-star)
 
 **Status**: pending
@@ -41,12 +45,16 @@ Add a --delete flag to the idea-manager skill script to allow surgical removal o
 
 ---
 
+---
+
 ## [IDEA-017] Potentially extend git auto-deploy to other Hostinger sites
 
 **Status**: pending
 
 - **What:** the `jesusprayer.net` site already auto-deploys from its GitHub repo to Hostinger (git auto-deploy) — no manual FTP/SFTP. Ken noted he *could* wire his other Hostinger-hosted sites the same way but hasn't yet; finds it convenient.
 - **Why:** fits Ken's deploy philosophy (GitHub = source of truth, site = deploy target). Auto-deploy makes the flow auditable and removes the manual/out-of-band FTP step (which risks clobbering, per the jp exception logic).
+
+---
 
 ---
 
@@ -67,12 +75,16 @@ Add a --delete flag to the idea-manager skill script to allow surgical removal o
 
 ---
 
+---
+
 ## [IDEA-015] Branding / styling pass for Pushupman
 
 **Status**: pending
 
 - **What:** integrate existing logos into the pushupman app and pmserve backend; define color palette, typography, and component style direction for both projects.
 - **Why:** currently both projects use default Bootstrap / Laravel starter styling; a consistent brand identity makes the app feel finished and professional.
+
+---
 
 ---
 
@@ -89,6 +101,8 @@ Add a --delete flag to the idea-manager skill script to allow surgical removal o
 
 ---
 
+---
+
 ## [IDEA-013] Offload very old memory files to private GitHub repo
 
 **Status**: pending
@@ -97,6 +111,8 @@ Add a --delete flag to the idea-manager skill script to allow surgical removal o
 - **Prerequisite:** Reorganize `memory/` from flat files (`memory/2026-07-29.md`) to a year/month hierarchy (`memory/2026/07/2026-07-29.md`) — like blog archives. This keeps the directory tidy and makes it natural to offload entire year/month folders when the time comes.
 - **Why:** Daily notes grow indefinitely. Old ones are rarely needed in real-time but shouldn't be deleted — they're the raw source for `memory_search` and historical reference. A private repo gives durability + searchability without local clutter. Year/month grouping makes browsing and offloading intuitive.
 - **Impact:** `promote_scan.py` and `archive_cleanups.py` would need their file-discovery glob updated to walk subdirectories. `memory_search` indexing should still work (OpenClaw indexes `memory/` recursively).
+
+---
 
 ---
 
@@ -118,6 +134,8 @@ Add a --delete flag to the idea-manager skill script to allow surgical removal o
 
 ---
 
+---
+
 ## [IDEA-011] Tooling for Pushupman Deployment
 
 **Status**: pending
@@ -125,6 +143,8 @@ Add a --delete flag to the idea-manager skill script to allow surgical removal o
 - **What:** Build a deployment pipeline for pushing the Pushup Manager stack (pmserve + pushupman) to production at `pm.kendawson.cloud`. Phased approach: local build script (A) → frontend-only mode → git-based deploy (D).
 - **Spec:** `~/Agents/pmdocs/Tooling-For-Deployment.md`
 - **Deck card:** Pushupman board, Backlog (id 76)
+
+---
 
 ---
 
@@ -144,6 +164,8 @@ Add a --delete flag to the idea-manager skill script to allow surgical removal o
 
 ---
 
+---
+
 ## [IDEA-009] Add skill-card.md to internet-time skill
 
 **Status**: pending
@@ -156,12 +178,16 @@ Add a --delete flag to the idea-manager skill script to allow surgical removal o
 
 ---
 
+---
+
 ## [IDEA-008] IDEAS archive for pruning completed items
 
 **Status**: pending
 
 - **What:** Create `memory/archives/IDEAS-Archive-YYYY-MM-DD.md` for offloading resolved/deprecated ideas from `IDEAS.md`. No automation needed — just a manual copy when the list gets long. Move completed items to the archive file and remove them from the active file.
 - **Why:** IDEAS.md will grow over time. Resolved items clutter the active file and slow down lookups. Archiving keeps the active list focused on open ideas while preserving history. We could add this to our idea-manager skill (and script). We might have a new "archive" command which moves old items from the IDEAS.md file and re-indexes the numbers of the remaining items.
+
+---
 
 ---
 
@@ -185,12 +211,16 @@ Add a --delete flag to the idea-manager skill script to allow surgical removal o
 
 ---
 
+---
+
 ## [IDEA-006] Seamless Node version upgrades
 
 **Status**: pending
 
 - **What:** Make Node version upgrades friction-free so that switching to a newer NVM-managed Node (e.g. `nvm use 24.x.x`) automatically updates all files and dependencies that currently hardcode the version. Today the workspace is pinned to v24.18.0 in three places: the service `ExecStart`/`PATH`, `openclaw.json`'s `tools.exec.pathPrepend`, and the NVM global packages (`clawhub`, `mermaid`, `@mermaid-js/mermaid-cli`). A future solution might use a single source of truth (e.g. a `NODE_VERSION` file and an install script that rewrites all dependent config files, or a wrapper that resolves `node` dynamically).
 - **Why:** Upgrading Node currently requires coordinated edits across multiple files and reinstalling globals. That's brittle and easy to forget.
+
+---
 
 ---
 
@@ -213,6 +243,8 @@ Add a --delete flag to the idea-manager skill script to allow surgical removal o
 
 ---
 
+---
+
 ## [IDEA-004] Document PR monitoring script + reorganize GitHub scripts
 
 **Status**: pending
@@ -221,6 +253,8 @@ Add a --delete flag to the idea-manager skill script to allow surgical removal o
   1. Document the `check_pr_status.py` script (now fixed and made generic) in a Tools & Ops manual (e.g., `docs/tools-and-ops.md` or a section in `TOOLS.md`) — including usage examples for monitoring PRs in any repo.
   2. Eventually, reorganize all GitHub-related scripts (`check_pr_status.py`, any future GitHub scripts) under `scripts/github/` for consistency. The Hostinger scripts reorganization (archived IDEA-024) provides a precedent for this kind of grouping.
 - **Why:** The PR monitoring script is now generic (CLI args for `--repo`, `--pr`, `--state-file`, `--debug`) but undocumented. As more GitHub automation scripts are added, having them in a logical grouping under `scripts/github/` will improve discoverability and maintenance.
+
+---
 
 ---
 
@@ -238,6 +272,8 @@ Add a --delete flag to the idea-manager skill script to allow surgical removal o
 
 ---
 
+---
+
 ## [IDEA-002] Build webhook email notification pipeline for Hostinger Mail
 
 **Status**: completed
@@ -248,6 +284,8 @@ Add a --delete flag to the idea-manager skill script to allow surgical removal o
 - **Why:** Cut notification latency from up to 2 hours down to seconds; reduce API calls and resource usage when no mail is arriving; provide a manual cron fallback if the tunnel is down. Same processing fidelity as the cron system.
 - **Goal:** Get a basic working **proof of concept** running **independently from the cron system** — the webhook path should be a parallel/optional channel, not a replacement. Cron stays the default/zero-config path; webhook is offered as an advanced option requiring technical setup (Cloudflare account + Tunnel + DNS CNAME).
 - **Plan:** Full implementation plan written in `~/Agents/hostinger/Hostinger-Mail-Webhook-Plan.md` (5-phase strategy: foundation setup → webhook secret config → email/DNS config → Cloudflare tunnel → local receiver config). Includes a workflow diagram and success criteria. Updated to note the OpenClaw Gateway's native webhook plugin eliminates the need for a standalone receiver daemon (only `cloudflared` is the additional process).
+
+---
 
 ---
 
