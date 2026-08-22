@@ -314,7 +314,7 @@ class IdeaManager:
             return 1
 
         # Build archive file
-        archive_dir = self.ideas_path.parent.parent / 'memory'
+        archive_dir = self.ideas_path.parent / 'memory'
         archive_dir.mkdir(parents=True, exist_ok=True)
         today = datetime.now().strftime('%Y-%m-%d')
         archive_path = archive_dir / f'IDEAS-Archive-{today}.md'
