@@ -109,6 +109,7 @@ When interacting with IDEAS.md, always use the `idea-manager` skill to prevent f
   - Examples: "Weather dashboard", "Finance tracker"
 
 **Key distinction:** FEATURE_REQUESTS.md improves OpenClaw; IDEAS.md captures what we could build with it.
+- **Agent process corrections** → Log to `.learnings/` immediately (source: `user_feedback` / `self-correction`) instead of narrating "I won't do X again" in chat — chat output is ephemeral and not inherited by future sessions, so unlogged corrections are functionally invisible. Promote broadly-applicable rules to `AGENTS.md`/`TOOLS.md`/`SOUL.md` so they persist; see the `self-improving-agent` skill. `Pattern-Key: workflow.self-correction-logging`
 
 ## ClawHub
 

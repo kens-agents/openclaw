@@ -30,3 +30,30 @@ Many "check email" failures previously attributed to model failures (gemma4:clou
 - `memory/2026-08-16.md` — GPG check added
 - `memory/2026-08-18.md` — First real trigger (7:37 AM cron, exit code 1)
 - `memory/2026-08-19.md` — Root-cause insight logged today
+## [LRN-20260822-001] best_practice
+
+**Logged**: 2026-08-22T12:38:28Z
+**Priority**: medium
+**Status**: promoted
+**Area**: docs
+
+### Summary
+Narrating self-corrections in chat (e.g. "I won't do X again") is ephemeral and never re-read; corrections must be written to `.learnings/` to persist across sessions.
+
+### Details
+- Ken explicitly corrected this at 08:30 EDT Aug 22: chat output is transient and not inherited by future sessions, so "I won't narrate that next time" reads only as noise — zero retention value.
+- The only durable, cross-session records are entries in `.learnings/` and rules promoted to `AGENTS.md`/`TOOLS.md`/`SOUL.md`.
+- Ephemerally stated process corrections are functionally identical to never having stated them.
+
+### Suggested Action
+- After any user correction or self-correction, append an entry to the matching `.learnings/` file using the self-improving-agent skill logging format.
+- For broadly-applicable rules, also promote a concise version to `AGENTS.md`/`TOOLS.md`/`SOUL.md`.
+
+### Metadata
+- Source: user_feedback
+- Pattern-Key: workflow.self-correction-logging
+- First-Seen: 2026-08-22
+- Last-Seen: 2026-08-22
+- Promoted: AGENTS.md
+
+---
