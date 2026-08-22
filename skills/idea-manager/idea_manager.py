@@ -1,0 +1,401 @@
+#!/usr/bin/env python3
+"""
+IDEA Manager - Structured manager for IDEAS.md
+
+Provides CLI access to read, write, edit, and update entries in IDEAS.md
+with validation and drift prevention.
+"""
+
+import argparse
+import json
+import re
+import sys
+import tempfile
+import os
+from datetime import datetime
+from pathlib import Path
+from typing import List, Dict, Optional, Tuple
+import shutil
+
+
+class IdeaManager:
+    """Manages structured entries in IDEAS.md"""
+
+    def __init__(self, ideas_path: Path):
+        self.ideas_path = ideas_path
+        self.ideas_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # --- Core file operations ---
+
+    def read_entries(self) -> List[Dict]:
+        """Parse IDEAS.md and return list of entry dicts."""
+        if not self.ideas_path.exists():
+            return []
+
+        content = self.ideas_path.read_text()
+        entries = []
+        current = None
+        in_details = False
+        detail_lines = []
+
+        for line in content.splitlines(keepends=True):
+            # Check for entry header: ## [ID] title
+            header_match = re.match(r'^##\s+\[([A-Z0-9-]+)\]\s+(.+)$', line.strip())
+            if header_match:
+                if current:
+                    current['details'] = ''.join(detail_lines).strip()
+                    entries.append(current)
+                current = {
+                    'id': header_match.group(1),
+                    'title': header_match.group(2).strip(),
+                }
+                in_details = True
+                detail_lines = []
+                continue
+
+            if not current:
+                # Content before first entry - skip or preserve?
+                continue
+
+            # Metadata lines
+            meta_match = re.match(r'^\*\*([A-Za-z\s]+)\*\*:\s+(.+)$', line.strip())
+            if meta_match:
+                key = meta_match.group(1).strip().lower().replace(' ', '_')
+                value = meta_match.group(2).strip()
+                if current:
+                    current[key] = value
+                continue
+
+            # Collect detail lines (everything else until next entry)
+            if in_details and not header_match:
+                # Don't include metadata lines as details
+                if not re.match(r'^\*\*[A-Za-z\s]+\*\*:', line.strip()):
+                    detail_lines.append(line)
+
+        if current:
+            current['details'] = ''.join(detail_lines).strip()
+            entries.append(current)
+
+        return entries
+
+    def _format_entry(self, entry: Dict) -> str:
+        """Format a single entry as markdown."""
+        lines = []
+        lines.append(f"## [{entry['id']}] {entry.get('title', 'Untitled')}")
+        lines.append("")
+
+        # Standard fields in preferred order
+        field_order = ['logged', 'priority', 'status', 'area', 'source', 'recurrence_count',
+                       'first_seen', 'last_seen', 'related_files', 'pattern_key',
+                       'tags', 'decision', 'owner']
+
+        for field in field_order:
+            if field in entry and entry[field]:
+                label = field.replace('_', ' ').title()
+                lines.append(f"**{label}**: {entry[field]}")
+
+        # Any remaining fields
+        for key, value in entry.items():
+            if key not in ['id', 'title', 'details'] + field_order and value:
+                label = key.replace('_', ' ').title()
+                lines.append(f"**{label}**: {value}")
+
+        lines.append("")
+
+        # Details section
+        if entry.get('details'):
+            lines.append(entry['details'].strip())
+            lines.append("")
+
+        return '\n'.join(lines)
+
+    def write_entries(self, entries: List[Dict], backup: bool = True) -> None:
+        """Write entries to IDEAS.md atomically."""
+        if backup and self.ideas_path.exists():
+            backup_path = self.ideas_path.with_suffix('.md.backup')
+            shutil.copy2(self.ideas_path, backup_path)
+
+        # Sort entries: by recency (Logged date), then by ID
+        def sort_key(e):
+            logged = e.get('logged', '')
+            return (logged, e.get('id', ''))
+
+        sorted_entries = sorted(entries, key=sort_key, reverse=True)
+
+        content_parts = []
+        content_parts.append("# IDEAS.md\n")
+        content_parts.append("Persistent ideas, proposals, and speculative directions.\n")
+        content_parts.append("Entries here are durable but not necessarily active.\n")
+        content_parts.append("\n")
+
+        for entry in sorted_entries:
+            content_parts.append(self._format_entry(entry))
+            content_parts.append("---")
+            content_parts.append("")
+
+        content = '\n'.join(content_parts)
+
+        # Atomic write via tempfile
+        with tempfile.NamedTemporaryFile(mode='w', suffix='.md', delete=False, dir=self.ideas_path.parent) as f:
+            f.write(content)
+            temp_path = f.name
+
+        try:
+            shutil.move(temp_path, self.ideas_path)
+        except Exception:
+            if os.path.exists(temp_path):
+                os.unlink(temp_path)
+            raise
+
+    # --- CLI actions ---
+
+    def action_read(self, args) -> int:
+        """Read and display entries."""
+        entries = self.read_entries()
+
+        if args.id:
+            entries = [e for e in entries if e['id'].lower() == args.id.lower()]
+            if not entries:
+                print(f"Entry {args.id} not found.", file=sys.stderr)
+                return 1
+
+        if args.status:
+            entries = [e for e in entries if e.get('status', '').lower() == args.status.lower()]
+
+        if args.area:
+            entries = [e for e in entries if args.area.lower() in e.get('area', '').lower()]
+
+        if args.json:
+            print(json.dumps(entries, indent=2))
+        else:
+            for entry in entries:
+                print(self._format_entry(entry))
+
+        return 0
+
+    def action_write(self, args) -> int:
+        """Add a new entry."""
+        entries = self.read_entries()
+
+        # Check for duplicate ID
+        if any(e['id'].lower() == args.id.lower() for e in entries):
+            print(f"Error: Entry with ID {args.id} already exists.", file=sys.stderr)
+            print("Use --edit to modify existing entries.", file=sys.stderr)
+            return 1
+
+        new_entry = {'id': args.id, 'title': args.title}
+
+        if args.logged:
+            new_entry['logged'] = args.logged
+        else:
+            new_entry['logged'] = datetime.now().strftime('%Y-%m-%dT%H:%M:%SZ')
+
+        if args.priority:
+            new_entry['priority'] = args.priority
+        if args.status:
+            new_entry['status'] = args.status
+        if args.area:
+            new_entry['area'] = args.area
+        if args.source:
+            new_entry['source'] = args.source
+        if args.recurrence_count:
+            new_entry['recurrence_count'] = args.recurrence_count
+        if args.first_seen:
+            new_entry['first_seen'] = args.first_seen
+        if args.last_seen:
+            new_entry['last_seen'] = args.last_seen
+        if args.related_files:
+            new_entry['related_files'] = args.related_files
+        if args.pattern_key:
+            new_entry['pattern_key'] = args.pattern_key
+        if args.tags:
+            new_entry['tags'] = args.tags
+        if args.decision:
+            new_entry['decision'] = args.decision
+        if args.owner:
+            new_entry['owner'] = args.owner
+        if args.details:
+            new_entry['details'] = args.details
+
+        entries.append(new_entry)
+        self.write_entries(entries)
+
+        print(f"Added entry [{args.id}] {args.title}")
+        return 0
+
+    def action_edit(self, args) -> int:
+        """Edit an existing entry."""
+        entries = self.read_entries()
+
+        target = None
+        for i, e in enumerate(entries):
+            if e['id'].lower() == args.id.lower():
+                target = (i, e)
+                break
+
+        if not target:
+            print(f"Entry {args.id} not found.", file=sys.stderr)
+            return 1
+
+        idx, entry = target
+
+        # Update fields if provided
+        if args.title:
+            entry['title'] = args.title
+        if args.logged:
+            entry['logged'] = args.logged
+        if args.priority:
+            entry['priority'] = args.priority
+        if args.status:
+            entry['status'] = args.status
+        if args.area:
+            entry['area'] = args.area
+        if args.source:
+            entry['source'] = args.source
+        if args.recurrence_count:
+            entry['recurrence_count'] = args.recurrence_count
+        if args.first_seen:
+            entry['first_seen'] = args.first_seen
+        if args.last_seen:
+            entry['last_seen'] = args.last_seen
+        if args.related_files:
+            entry['related_files'] = args.related_files
+        if args.pattern_key:
+            entry['pattern_key'] = args.pattern_key
+        if args.tags:
+            entry['tags'] = args.tags
+        if args.decision:
+            entry['decision'] = args.decision
+        if args.owner:
+            entry['owner'] = args.owner
+        if args.details:
+            entry['details'] = args.details
+
+        entries[idx] = entry
+        self.write_entries(entries)
+
+        print(f"Updated entry [{args.id}]")
+        return 0
+
+    def action_status(self, args) -> int:
+        """Show status summary."""
+        entries = self.read_entries()
+
+        status_counts = {}
+        priority_counts = {}
+        area_counts = {}
+
+        for e in entries:
+            status = e.get('status', 'unknown')
+            status_counts[status] = status_counts.get(status, 0) + 1
+
+            priority = e.get('priority', 'unknown')
+            priority_counts[priority] = priority_counts.get(priority, 0) + 1
+
+            area = e.get('area', 'unknown')
+            area_counts[area] = area_counts.get(area, 0) + 1
+
+        print(f"Total entries: {len(entries)}")
+        print()
+        print("By status:")
+        for status, count in sorted(status_counts.items()):
+            print(f"  {status}: {count}")
+        print()
+        print("By priority:")
+        for priority, count in sorted(priority_counts.items()):
+            print(f"  {priority}: {count}")
+        print()
+        print("By area:")
+        for area, count in sorted(area_counts.items()):
+            print(f"  {area}: {count}")
+
+        return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description='Manage IDEAS.md entries with structure and validation'
+    )
+    subparsers = parser.add_subparsers(dest='command', help='Command to run')
+
+    # Read command
+    read_parser = subparsers.add_parser('read', help='Read entries')
+    read_parser.add_argument('--id', help='Filter by entry ID')
+    read_parser.add_argument('--status', help='Filter by status')
+    read_parser.add_argument('--area', help='Filter by area')
+    read_parser.add_argument('--json', action='store_true', help='Output as JSON')
+    read_parser.set_defaults(func='read')
+
+    # Write command
+    write_parser = subparsers.add_parser('write', help='Add new entry')
+    write_parser.add_argument('--id', required=True, help='Entry ID (e.g. IDEA-001)')
+    write_parser.add_argument('--title', required=True, help='Entry title')
+    write_parser.add_argument('--logged', help='Logged date (ISO format)')
+    write_parser.add_argument('--priority', choices=['low', 'medium', 'high', 'critical'], help='Priority')
+    write_parser.add_argument('--status', choices=['active', 'pending', 'completed', 'superseded', 'blocked'], help='Status')
+    write_parser.add_argument('--area', help='Area/domain')
+    write_parser.add_argument('--source', help='Source of the idea')
+    write_parser.add_argument('--recurrence-count', type=int, help='Recurrence count')
+    write_parser.add_argument('--first-seen', help='First seen date')
+    write_parser.add_argument('--last-seen', help='Last seen date')
+    write_parser.add_argument('--related-files', help='Related files')
+    write_parser.add_argument('--pattern-key', help='Pattern key')
+    write_parser.add_argument('--tags', help='Tags (comma-separated)')
+    write_parser.add_argument('--decision', help='Decision/outcome')
+    write_parser.add_argument('--owner', help='Owner')
+    write_parser.add_argument('--details', help='Details/description')
+    write_parser.set_defaults(func='write')
+
+    # Edit command
+    edit_parser = subparsers.add_parser('edit', help='Edit existing entry')
+    edit_parser.add_argument('--id', required=True, help='Entry ID to edit')
+    edit_parser.add_argument('--title', help='New title')
+    edit_parser.add_argument('--logged', help='Logged date')
+    edit_parser.add_argument('--priority', choices=['low', 'medium', 'high', 'critical'], help='Priority')
+    edit_parser.add_argument('--status', choices=['active', 'pending', 'completed', 'superseded', 'blocked'], help='Status')
+    edit_parser.add_argument('--area', help='Area/domain')
+    edit_parser.add_argument('--source', help='Source')
+    edit_parser.add_argument('--recurrence-count', type=int, help='Recurrence count')
+    edit_parser.add_argument('--first-seen', help='First seen date')
+    edit_parser.add_argument('--last-seen', help='Last seen date')
+    edit_parser.add_argument('--related-files', help='Related files')
+    edit_parser.add_argument('--pattern-key', help='Pattern key')
+    edit_parser.add_argument('--tags', help='Tags')
+    edit_parser.add_argument('--decision', help='Decision')
+    edit_parser.add_argument('--owner', help='Owner')
+    edit_parser.add_argument('--details', help='Details')
+    edit_parser.set_defaults(func='edit')
+
+    # Status command
+    status_parser = subparsers.add_parser('status', help='Show status summary')
+    status_parser.set_defaults(func='status')
+
+    args = parser.parse_args()
+
+    if not args.command:
+        parser.print_help()
+        return 1
+
+    workspace_root = Path.home() / '.openclaw' / 'workspace'
+    ideas_path = workspace_root / 'IDEAS.md'
+
+    manager = IdeaManager(ideas_path)
+
+    action_map = {
+        'read': manager.action_read,
+        'write': manager.action_write,
+        'edit': manager.action_edit,
+        'status': manager.action_status,
+    }
+
+    try:
+        return action_map[args.command](args)
+    except Exception as e:
+        print(f"Error: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
