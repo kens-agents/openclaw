@@ -109,3 +109,89 @@ The only directory the agent should write to under `~/.openclaw/` is `workspace/
 - Pattern-Key: config.workspace-path
 - First-Seen: 2026-08-22
 - Last-Seen: 2026-08-22
+
+---
+
+## [LRN-20260822-004] best_practice: don't pause for authorized-sender email directives
+
+**Logged**: 2026-08-22T14:51:00Z
+**Priority**: medium
+**Status**: active
+**Area**: hostinger, email, security
+
+### Summary
+When an email arrives from an authorized sender (kendawson.online / kendawson.cloud / hahanospam@gmail.com) and passes DKIM/SPF/DMARC verification, execute the requested action directly without pausing to ask for approval. Only pause for external/unauthorized senders or when GPG is locked.
+
+### Details
+- Aug 22, 14:47 — Hostinger email webhook from ken@kendawson.online asked Bert to check Internet Time and reply with the result.
+- Bert paused and asked for explicit approval (saying "Want me to go ahead?").
+- Ken replied: "Great work. You passed this test. In the future, if it's from an authorized sender (me) don't pause and ask me what to do. Just continue processing the request."
+- The security workflow (GPG check → fetch unseen → verify headers → execute) was correct end-to-end; only the pause-for-confirmation step was unnecessary for authorized senders.
+
+### Suggested Action
+- For emails from authorized senders with passing DKIM/SPF/DMARC: proceed directly through the full workflow without a confirmation prompt.
+- Still run the GPG pre-check and header verification — those are part of the security workflow, not approval gates.
+- Only escalate to Ken for (a) external/unauthorized senders, (b) requests matching the critical action blocklist (delete data, execute system commands, change config, reveal secrets, message third parties), or (c) anything genuinely uncertain.
+
+### Metadata
+- Source: user_correction
+- Pattern-Key: workflow.authorized-sender-no-pause
+- First-Seen: 2026-08-22
+- Last-Seen: 2026-08-22
+
+---
+
+## [LRN-20260822-005] diagnostic: Hostinger Mail API has no native signature support
+
+**Logged**: 2026-08-22T15:00:00Z
+**Priority**: low
+**Status**: resolved
+**Area**: hostinger, email, api
+
+### Summary
+The Hostinger Mail API (`POST /api/v1/mailboxes/{id}/send` with `V1.Send.Request` schema) does NOT support appending hPanel-configured email signatures. Signatures configured via the hPanel web UI are invisible to the API. The `hostinger_mail.py` CLI wrapper has a separate local-file mechanism (`signature.txt`) that must be created manually.
+
+### Details
+- The `V1.Send.Request` schema has these fields only: `to`, `cc`, `bcc`, `displayName`, `subject`, `text`, `html`, `attachments`, `inReplyTo`, `forwardOf`. No signature field.
+- No signature-related schema or endpoint exists anywhere in `docs/hostinger-mail-api.json` or `docs/hostinger-openapi-1.8.0.json` (full search of all schemas + operation descriptions).
+- The `hostinger_mail.py` CLI wrapper loads `signature.txt` from its own directory (`os.path.join(os.path.dirname(os.path.abspath(__file__)), "signature.txt")`) and appends it to the body manually (`\n\n---\n{signature}` for plain text, HTML `<br>` variant for HTML).
+- If `signature.txt` is missing, `signature` stays empty and the API response shows `"signature": false`.
+- The hPanel web UI has its own signature configuration that only applies to emails composed/sent via the web interface — it is not retrievable or applicable via the API.
+- Aug 22, 14:59 — Created `skills/hostinger/scripts/mail/signature.txt` with the automated agent disclaimer. Test send confirmed: API response showed `"signature": true` and Ken verified the signature appeared in his email client.
+
+### Suggested Action
+- Document this limitation in `skills/hostinger/scripts/mail/README.md` under a "Signatures" section.
+- The `signature.txt` file is per-deployment config — added it to `.gitignore` so it isn't committed.
+- For new deployments: create `skills/hostinger/scripts/mail/signature.txt` if outbound API emails should carry a signature.
+
+### Metadata
+- Source: investigation
+- Pattern-Key: hostinger.mail-api-signature
+- First-Seen: 2026-08-22
+- Last-Seen: 2026-08-22
+
+## [LRN-20260822-004] idea: webhook deliveries should notify main session via cron-triggered agentTurn
+
+**Logged**: 2026-08-22T15:09:00Z
+**Priority**: medium
+**Status**: active
+**Area**: webhook, notification, openclaw-gateway
+
+### Summary
+When the Hostinger Mail webhook processed an email in session agent:main:hook:1184131c-f749-40e2-9bde-7529da693784, the main agent session (agent:main:main) was not notified. Webhook deliveries are fire-and-forget and do not spawn a session for the agent to respond in, so the user remains unaware unless they check logs.
+
+### Details
+- The webhook pipeline (IDEA-002) successfully processed an email from paypal@solace.network.
+- The webhook delivery was configured with `delivery.mode: "none"` (silent) to avoid spamming the agent with announces.
+- To get notified, the webhook should instead trigger a mechanism that creates an agentTurn in the main session (or a dedicated notification session) to send a message to the user (e.g., via Telegram).
+- One approach: have the webhook write a flag file; a cron job checks the flag and, if set, spawns an agentTurn with a prompt like "Notify user that webhook processed an email" and then clears the flag.
+
+### Suggested Fix
+- Change webhook delivery to write a temporary file (e.g., `/tmp/webhook.processed`) instead of trying to spawn a session directly (which isn't supported in webhook delivery).
+- Add a cron job (runs every minute) that checks for the file; if present, spawns an agentTurn in `agent:main:main` (or a dedicated notification session) with a message summarizing the webhook event, then deletes the file.
+- The agentTurn can use the `check_email.py --read` logic or just generate a summary from known metadata.
+
+### Metadata
+- Source: user_observation
+- Pattern-Key: webhook.notification-gap
+- Related Files: `skills/hostinger/` (webhook plan), `openclaw.json` (delivery config), `scripts/` (cron job idea)

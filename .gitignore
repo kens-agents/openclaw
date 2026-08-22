@@ -28,3 +28,6 @@ scripts/hostinger/email-api/.send_log.json
 
 # Old MCP code (deprecated, kept for reference)
 scripts/old-mcp-code/node_modules/
+
+# Hostinger Mail CLI local signature (per-deployment config, not source code)
+skills/hostinger/scripts/mail/signature.txt
