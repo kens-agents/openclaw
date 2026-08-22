@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Shared utilities for Hostinger mail processing.
 
-Used by both check_email.py (cron/pull) and webhook_receiver.py (push).
+Used by check_email.py (cron/pull).
 """
 
 import json

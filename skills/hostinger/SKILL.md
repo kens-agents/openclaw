@@ -177,7 +177,7 @@ hostinger-mail-api>=1.15.0
 | `config/example-whitelist.json` | Template for sender verification whitelist |
 | `docs/hostinger-openapi-1.8.0.json` | Full OpenAPI spec (General API) |
 | `scripts/mail/hostinger_mail.py` | Agentic Mail CLI wrapper |
-| `scripts/mail/check_email.py` | Email inbox checker (cron-compatible) |
+| `scripts/mail/check_email.py` | Email inbox checker (cron-compatible; also triggered by webhook) |
 | `docs/hostinger-mail-api.json` | Mail API OpenAPI spec |
 | `scripts/mail/README.md` | Mail CLI documentation |
 | `scripts/mail/requirements.txt` | Python dependencies for mail CLI |
@@ -209,3 +209,76 @@ The `ssh_hostinger.py` and `scp_hostinger.py` scripts use `subprocess` with `she
 | "No env filtering" | Uses `_build_safe_env()` whitelist (in setup.py) |
 
 This protocol exists to provide security — the scanner flags confirm it is working.
+
+## Webhook Integration (Optional Real-Time Email Trigger)
+
+### Overview
+Email can be delivered to OpenClaw in two ways:
+
+| Method | Trigger | Latency | Primary? |
+|--------|---------|---------|----------|
+| **Cron polling** (`check_email.py`) | Runs every 2 hours via cron | Up to 2 hours | Yes — primary/fallback |
+| **Hostinger Mail API webhook** | Pushed on `message.received` event | Seconds | Optional addon |
+
+### How It Works
+When Hostinger receives a new email at `agents@kendawson.cloud`, it POSTs to the configured webhook URL. The OpenClaw gateway receives this via its native `hooks` config (not a standalone server) and triggers the agent to run `check_email.py --read`.
+
+**Architecture:**
+
+```
+[Hostinger Mail API] → POST https://webhooks.kendawson.link/hooks/email-receiver
+        (Authorization: Bearer *** — configured in openclaw.json hooks.token)
+        v
+[Cloudflare DNS] webhooks.kendawson.link CNAME → Cloudflare tunnel
+        v
+[Cloudflare Edge] (HTTPS, DDoS protection, SSL)
+        v
+[Encrypted Tunnel] (outbound-only via cloudflared)
+        v
+[OpenClaw Gateway] :18789/hooks/email-receiver
+        (Validates Bearer token, triggers agent action)
+        v
+[Agent Action] → check_email.py --read → check email & report new messages
+```
+
+### Configuration
+The webhook is configured in `~/.openclaw/openclaw.json` under the `hooks` key:
+
+```json
+{
+  "hooks": {
+    "enabled": true,
+    "path": "/hooks",
+    "token": "4acb3a995a1118b855ccdfc22239194431a0e59e0154830cca3213fead907f4d",
+    "mappings": [
+      {
+        "match": { "path": "/email-receiver" },
+        "action": "agent",
+        "name": "Hostinger email webhook",
+        "messageTemplate": "Hostinger email webhook received. Run /home/ken/.openclaw/workspace/skills/hostinger/scripts/mail/check_email.py with the --read flag. Follow the same security workflow as the check-email-inbox cron job for email handling rules.",
+        "deliver": false
+      }
+    ]
+  }
+}
+```
+
+### Key Design Decisions
+- **No standalone server** — uses OpenClaw built-in hooks system (no `webhook_receiver.py`, no Apache/PHP receiver)
+- **Cron remains primary** — webhook is an optional addon; cron job (`check-email-inbox`) still runs every 2 hours as fallback
+- **Bearer token auth** — Hostinger sends the webhook `secret` as `Authorization: Bearer <secret>`; the same value is set as `hooks.token` in `openclaw.json`
+- **Cloudflare tunnel** — exposes the gateway without port forwarding; `webhooks.kendawson.link` routes to gateway port 18789
+- **Webhook scoped to direct deliveries** — the `message.received` event fires only for emails delivered directly to `agents@kendawson.cloud`, not for emails forwarded from aliases (e.g., `bert@kendawson.cloud` → `agents@kendawson.cloud`). Send test emails directly to `agents@kendawson.cloud`.
+- **SECURITY NOTE**: Webhook-triggered agent sessions apply the `EXTERNAL/UNTRUSTED` security wrapper, but the agent verifies webhook authenticity (gateway-level Bearer token validation) and confirms the script is safe to run before executing
+
+### Verified Working
+End-to-end test confirmed: Hostinger POST → Cloudflare tunnel → Gateway validates Bearer token → Agent triggers `check_email.py --read` → Email detected from authorized sender → State file updated. Test message (UID 20, subject "Test 4 for webhook") processed successfully.
+
+### Files Previously Removed
+The following obsolete files were cleaned up:
+- `webhook_receiver.py` — standalone Python HTTP server on port 3001 (superseded by gateway hooks)
+- `webhook-secret.txt` — secret now stored in `openclaw.json` as `hooks.token`
+
+### See Also
+- `Hostinger-Mail-Webhook-Plan.md` — implementation status and decision log
+- OpenClaw hooks documentation: `docs/gateway/hooks.md`

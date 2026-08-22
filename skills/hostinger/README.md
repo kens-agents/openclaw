@@ -9,7 +9,7 @@ Two distinct systems work together:
 | Layer | Tool | Purpose | Transport |
 |-------|------|---------|-----------|
 | **General API** | `hostinger-api-mcp` (npm-global) | Domains, DNS, hosting, VPS, billing, mail provisioning, WordPress, ecommerce — 268 MCP tools | stdio (MCP) |
-| **Agentic Mail** | `scripts/mail/hostinger_mail.py` (Python CLI) | Day-to-day email for `agents@kendawson.cloud` | exec (shell) |
+| **Agentic Mail** | `scripts/mail/hostinger_mail.py` (Python CLI) | Day-to-day email for `agents@kendawson.cloud`; invoked by cron and webhook | exec (shell) |
 
 ## What's Included
 
@@ -165,6 +165,10 @@ The skill recognizes these user phrases for email operations:
 | "draft an email" / "compose email draft" | `hostinger_mail.py messages send` with `--no-send` (saves to drafts) |
 | "delete email" | `hostinger_mail.py messages delete` |
 | "mark as spam" / "mark as junk" | Moves message to Spam folder. If folder doesn't exist, creates it via `folders create` API |
+
+Note: The same `hostinger_mail.py messages list` command is also triggered in real-time via Hostinger Mail API webhook when configured, reducing latency from hours to seconds.
+
+**Webhook note:** The `message.received` event fires only for emails delivered directly to `agents@kendawson.cloud`, not for emails forwarded from aliases (e.g., `bert@` → `agents@`). Send test emails directly to `agents@kendawson.cloud` for real-time webhook delivery.
 
 ### Folder Auto-Creation
 
