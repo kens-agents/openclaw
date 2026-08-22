@@ -187,7 +187,9 @@ This format is automatically generated and parsed by `idea-manager`. Do not modi
 
 - `scripts/` — Contains the Python implementation (`idea_manager.py`)
 
-The tool is installed as `idea-manager` command and reads/writes to `~/.../workspace/IDEAS.md`.
+The tool is installed as `idea-manager` command. `IDEAS.md` is user data — it is auto-created on first run and lives in the workspace root. It is gitignored (not tracked in git), so each user gets their own fresh file.
+
+Use `--file /path/to/IDEAS.md` to point the tool at a different file.
 
 ## Further Reading
 

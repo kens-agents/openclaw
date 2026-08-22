@@ -13,7 +13,7 @@ A structured command-line tool for managing ideas, learnings, and proposals in `
 
 ## File Modified
 
-- **`~/.../workspace/IDEAS.md`**: The main ideas file where all entries are stored. Each entry uses a consistent markdown format with metadata fields (priority, status, area, etc.) followed by a details section.
+- **`IDEAS.md`**: The main ideas file where all entries are stored. It is auto-created on first run and lives in the workspace root. It is gitignored (not tracked in git), so each user gets their own fresh file. Each entry uses a consistent markdown format with metadata fields (priority, status, area, etc.) followed by a details section.
 
 ## Installation
 
