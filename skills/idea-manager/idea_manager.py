@@ -28,9 +28,42 @@ class IdeaManager:
     # --- Core file operations ---
 
     def read_entries(self) -> List[Dict]:
-        """Parse IDEAS.md and return list of entry dicts."""
+        """Parse IDEAS.md and return list of entry dicts.
+
+        Creates an empty IDEAS.md template if the file doesn't exist yet.
+        """
         if not self.ideas_path.exists():
+            self._create_default_file()
             return []
+
+    def _create_default_file(self) -> None:
+        """Create a fresh IDEAS.md with template structure."""
+        template = '''# Ideas
+
+Entries are managed with the idea-manager skill.
+
+## Format
+
+Each idea is a markdown section:
+
+```
+## [IDEA-001] Short title
+
+**Status**: pending
+**Area**: area,domain
+**Logged**: 2026-08-22
+
+Details about the idea...
+
+---
+```
+
+Use `idea-manager write` to add new entries, `idea-manager edit` to update them,
+`idea-manager delete` to remove them, and `idea-manager archive` to prune
+completed items.
+'''
+        self.ideas_path.write_text(template)
+        print(f"Created new {self.ideas_path}")
 
         content = self.ideas_path.read_text()
         entries = []
@@ -489,14 +522,23 @@ def main():
     status_parser = subparsers.add_parser('status', help='Show status summary')
     status_parser.set_defaults(func='status')
 
-    args = parser.parse_args()
+    # Global options
+    parser.add_argument('--file', help='Path to IDEAS.md file (default: auto-detect)')
 
     if not args.command:
         parser.print_help()
         return 1
 
-    workspace_root = Path.home() / '.openclaw' / 'workspace'
-    ideas_path = workspace_root / 'IDEAS.md'
+    # Use --file flag, CWD/IDEAS.md, or fallback to workspace root
+    if args.file:
+        ideas_path = Path(args.file)
+    elif (Path.cwd() / 'IDEAS.md').exists() or any(f.name == 'IDEAS.md' for f in Path.cwd().glob('*')):
+        ideas_path = Path.cwd() / 'IDEAS.md'
+    else:
+        ideas_path = Path.home() / '.openclaw' / 'workspace' / 'IDEAS.md'
+
+    # Ensure parent directory exists
+    ideas_path.parent.mkdir(parents=True, exist_ok=True)
 
     manager = IdeaManager(ideas_path)
 

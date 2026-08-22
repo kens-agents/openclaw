@@ -15,6 +15,9 @@ skills/10day-forecast/10-day-weather.json
 *.bak
 *.backup
 
+# User data - created on first run, not tracked in git
+IDEAS.md
+
 # Node build artifacts inside skills (if any)
 node_modules/
 *.log
