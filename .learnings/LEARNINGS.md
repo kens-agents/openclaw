@@ -83,3 +83,29 @@ When a file is reported to 'reappear' after deletion but was not actually regene
 - skills/idea-manager/ — root version creates *.backup (distinct suffix from *.bak)
 
 ---
+
+## [LRN-20260822-003] best_practice: workspace memory path is ~/.openclaw/workspace/memory/
+
+**Logged**: 2026-08-22T11:48:00Z
+**Priority**: high
+**Status**: active
+**Area**: config, fs
+
+### Summary
+The only directory the agent should write to under `~/.openclaw/` is `workspace/`. The `~/.openclaw/memory/` directory does not exist and should not be created. All memory files (daily notes, archives) live in `~/.openclaw/workspace/memory/`.
+
+### Details
+- During implementation of `idea-manager --delete --decision` persistence, the code used `self.ideas_path.parent.parent / 'memory'` which resolved to `~/.openclaw/memory/` (wrong).
+- Ken explicitly corrected: "Never write to /home/ken/.openclaw/memory. The only directory you should write to in ~/.openclaw/ is workspace/."
+- The fix changes both `action_delete` and `action_archive` to use `self.ideas_path.parent / 'memory'` (resolves to `~/.openclaw/workspace/memory/`).
+- The stray `~/.openclaw/memory/` directory was deleted by Ken.
+
+### Suggested Action
+- Any code that writes to `~/.openclaw/` subdirectories must use `~/.openclaw/workspace/` as the base.
+- Add a workspace-root constant or path helper to prevent `parent.parent` mistakes.
+
+### Metadata
+- Source: user_correction
+- Pattern-Key: config.workspace-path
+- First-Seen: 2026-08-22
+- Last-Seen: 2026-08-22

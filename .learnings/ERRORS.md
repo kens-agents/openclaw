@@ -558,3 +558,40 @@ Not a code or configuration bug. The agent process stalled mid-task (workspace-c
 - Last-Seen: 2026-08-16
 
 ---
+
+## [ERR-20260822-001] fs.wrong-path — wrote to ~/.openclaw/memory/ instead of workspace/memory/
+
+**Logged**: 2026-08-22T11:48:00Z
+**Priority**: high
+**Status**: active
+**Area**: config, fs
+
+### Summary
+The idea-manager `--delete` command's `--decision` persistence logic wrote to `/home/ken/.openclaw/memory/` (a path that does not exist and should not be used) instead of `/home/ken/.openclaw/workspace/memory/`. Ken deleted the `~/.openclaw/memory/` directory and explicitly stated: "The only directory you should write to in ~/.openclaw/ is workspace/."
+
+### Error
+```
+# Decision persisted to wrong path:
+/home/ken/.openclaw/memory/2026-08-22.md  (WRONG — deleted by Ken)
+# Should have been:
+/home/ken/.openclaw/workspace/memory/2026-08-22.md  (CORRECT)
+```
+
+### Context
+- The `action_delete` method in `idea_manager.py` used `self.ideas_path.parent.parent / 'memory'` which resolved to `~/.openclaw/memory/` (one level above workspace) instead of `~/.openclaw/workspace/memory/`.
+- The same `parent.parent` bug existed in `action_archive` for the archive path.
+- Both were fixed to use `self.ideas_path.parent / 'memory'` (resolves to `~/.openclaw/workspace/memory/`).
+- A stray file at `~/.openclaw/memory/2026-08-22.md` was created during testing and has been removed.
+
+### Suggested Fix
+- Always use `self.ideas_path.parent` (workspace root) as the base for any workspace-relative paths.
+- Never use `self.ideas_path.parent.parent` (goes above workspace) unless intentionally targeting a sibling of the workspace.
+- The `~/.openclaw/memory/` directory should not exist; all memory files live in `~/.openclaw/workspace/memory/`.
+
+### Metadata
+- Reproducible: yes
+- Related Files: `skills/idea-manager/scripts/idea_manager.py`
+- Pattern-Key: fs.wrong-path
+- Recurrence-Count: 1
+- First-Seen: 2026-08-22
+- Last-Seen: 2026-08-22
