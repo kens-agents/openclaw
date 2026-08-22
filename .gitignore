@@ -10,6 +10,11 @@ skills/10day-forecast/10-day-weather.json
 *.swp
 *.tmp
 
+# Workspace backup artifacts (never track these — hourly backup auto-commits untracked files)
+# Covers idea-manager's *.backup and any ad-hoc `*.bak` copies of IDEAS.md
+*.bak
+*.backup
+
 # Node build artifacts inside skills (if any)
 node_modules/
 *.log
