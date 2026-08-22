@@ -57,3 +57,29 @@ Narrating self-corrections in chat (e.g. "I won't do X again") is ephemeral and 
 - Promoted: AGENTS.md
 
 ---
+
+## [LRN-20260822-002] diagnostic: detecting false 'files keep reappearing' via mtime + git reflog
+
+**Logged**: 2026-08-22T11:05:00Z
+**Priority**: low
+**Status**: active
+**Area**: git, backup, forensics
+
+### Summary
+When a file is reported to 'reappear' after deletion but was not actually regenerated, the decisive signal is mtime (not btime/ctime): any write / cp (without -p) / touch / git checkout resets mtime to now, so mtime=Aug-10 rules out any later touch. btime alone is insufficient (cp into an existing path reuses the inode), but cp without -p always updates mtime.
+
+### Details
+- IDEAS.md.bak: stat showed mtime=ctime=btime=2026-08-10 17:20:56, exactly matching an agent's `cp IDEAS.md IDEAS.md.bak` at 17:20:56 EDT that day. No later touch on this inode.
+- git reflog for the path showed only 'Hourly workspace backup' commits — zero checkout/reset/pull/restore ops.
+- Live test: rm + bash hourly_github_backup.sh committed the deletion and pushed (17add7c); the file became permanently gone. The hourly backup does NOT restore.
+- Fix: removed the artifact (17add7c) and added *.bak/*.backup to .gitignore (59f8d52).
+
+### Suggested Action
+- For 'file keeps coming back' reports, check stat (mtime+ctime+btime) + git reflog -- <path> BEFORE assuming a regenerator exists.
+- Audit .gitignore for ad-hoc copy suffixes (*.bak, *.backup, *.tmp, *.orig) in any workspace that auto-commits untracked files (git add -A silently re-commits them every cycle).
+
+### Related
+- scripts/backup/github/hourly_github_backup.sh — auto-commit cron (add/commit/push only, no restore)
+- skills/idea-manager/ — root version creates *.backup (distinct suffix from *.bak)
+
+---
