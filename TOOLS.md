@@ -44,8 +44,12 @@ Uses local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`); no external AP
 
 ### openclaw-nextcloud Tasks
 - **Use `tasks complete --uid <uid>`**, NOT `tasks edit --status COMPLETED` (the `--status` option is silently ignored).
-- Completed tasks disappear from `tasks list` by design (CalDAV query filters them out).
-- ⚠️ `tasks list` hides web-app tasks lacking an explicit `STATUS` property (v0.18.1 omits it). Workaround: mark Complete then un-tick Complete to write `STATUS:NEEDS-ACTION`.
+- Completed tasks disappear from `tasks list` by design (CalDAV omits them).
+- ⚠️ `tasks list` hides web-app tasks lacking `STATUS` property (v0.18.1 omits it). Fix: mark Complete, then un-tick to write `STATUS:NEEDS-ACTION`.
+
+### Hostinger Mail (check_email.py)
+- **GPG keyring auto-locks after 24h** — `check_email.py` pre-checks with `pass show test/secret`, exits early (code 1) if locked. Cron runs every 2h, so failures after the lock window masquerade as model/cron/server issues. Unlock GPG, then re-run.
+- **Cron model fallbacks**: `check-email-inbox` uses `poolside/laguna-s-2.1:free` primary, `gemma4:cloud` + `inclusionai/ling-2.6-flash` fallbacks. Set in cron `payload.fallbacks`.
 
 ### ClawHub / Skill updates
 - Before `clawhub update`: check `SKILL_MODIFICATIONS.md` for local patches — `--force` overwrites them.

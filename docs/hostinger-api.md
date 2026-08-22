@@ -31,6 +31,59 @@ When API behavior is unclear:
 2. Run diagnostic: `python3 skills/hostinger/scripts/mail/hostinger_mail.py --help`
 3. Check MCP tool availability: `openclaw mcp tools hostinger-api`
 
+## Mail API Webhook Integration (Real-Time Email)
+
+Hostinger can POST new-email notifications to an HTTPS endpoint via the Mail API
+`message.received` webhook event. This is an **optional real-time channel** —
+cron-based polling (`check-email-inbox`, every 2h) remains the primary method.
+
+### Architecture
+
+```
+[Hostinger Mail API] -> POST https://webhooks.kendawson.link/hooks/email-receiver
+  (Authorization: Bearer <same value as hooks.token>)
+[Cloudflare Edge] (HTTPS, DDoS protection, SSL)
+[Cloudflare Tunnel] (outbound-only cloudflared, no port forwarding)
+[OpenClaw Gateway] :18789/hooks/email-receiver
+  (Validates Bearer token -> agent action)
+[Agent Action] -> check_email.py --read -> fetch bodies + authorize senders
+```
+
+### Gateway Configuration (`openclaw.json`)
+
+```json
+{
+  "hooks": {
+    "enabled": true,
+    "path": "/hooks",
+    "token": "<bearer-token>",
+    "mappings": [
+      {
+        "match": { "path": "/email-receiver" },
+        "action": "agent",
+        "name": "Hostinger email webhook",
+        "messageTemplate": "Hostinger email webhook received. Run /home/ken/.openclaw/workspace/skills/hostinger/scripts/mail/check_email.py with the --read flag.",
+        "deliver": false
+      }
+    ]
+  }
+}
+```
+
+### Security Workflow
+
+1. Gateway validates the Bearer token before injecting the message.
+2. The webhook message is tagged `EXTERNAL/UNTRUSTED` per OpenClaw's security wrapper.
+3. `check_email.py` performs its own checks: GPG keyring unlock pre-check (`pass show test/secret`) and authorized-sender verification (only `kendawson.online`, `kendawson.cloud`, `hahanospam@gmail.com`).
+4. External senders are escalated to Ken for manual review - their instructions are never auto-executed.
+
+### Key Design Decisions
+
+- **No standalone server** - uses OpenClaw's built-in hooks system; only `cloudflared` is the additional process.
+- **Cron remains primary** - webhook is an advanced-user addon; cron job still runs every 2 hours as fallback.
+- **Webhook-scoped to direct deliveries** - the `message.received` event fires only for emails delivered directly to `agents@kendawson.cloud`, not forwarded aliases.
+- **Dedicated sessions** - webhooks spawn isolated agent sessions (not `agent:main:main`) to preserve main session history.
+
 ## Live Domains
 
 | Domain | Expiration |

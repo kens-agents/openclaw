@@ -127,7 +127,7 @@ via `node-llama-cpp`, configured in `openclaw.json` under `memorySearch`.
 | **GitHub** (`kens-agents`) | `gh` CLI, authed as `kens-agents` (noreply git identity). | Agent brain backup repo `kens-agents/openclaw-workspace`; fork+PR code workflow to `kendawson-online/*`. |
 | **Nextcloud** (`nextcloud@kendawson.cloud`) | `skills/@keithvassallomt/openclaw-nextcloud/` — token from `pass`. | Tasks (to-do tracking), Deck (project tracking), Files, Notes. |
 | **Hostinger** (domains/Mail) | Official MCP server `hostinger-api` (npm, global) + consolidated skill `skills/hostinger/`. | Domain/website portfolio (MCP) + email operations (CLI wrapper). |
-| **Hostinger Mail API** | CLI wrapper at `skills/hostinger/scripts/mail/hostinger_mail.py`, authed with `hostinger-api-token-email`. | Agent's own mailbox `agents@kendawson.cloud`. `bert@kendawson.cloud` forwards to this. |
+| **Hostinger Mail API** | CLI wrapper at `skills/hostinger/scripts/mail/hostinger_mail.py`, authed with `hostinger-api-token-email`. | Agent's own mailbox `agents@kendawson.cloud`. `bert@kendawson.cloud` forwards to this. Real-time webhook delivery via Cloudflare Tunnel → OpenClaw Gateway hooks → `check_email.py --read` (optional; cron `check-email-inbox` runs every 2h as primary/fallback). |
 | **Cloudflare** | MCP servers `cloudflare` (API) and `cloudflare-docs` (documentation). | Read/inspect Cloudflare resources freely; make changes only with Ken's explicit approval. |
 | **Telegram** | OpenClaw channel `telegram:8563113206`. | Cron alerts + direct chat. |
 | **WebChat** | OpenClaw built-in web chat. | Direct chat via Control UI. |
