@@ -318,15 +318,19 @@ class IdeaManager:
         return 0
 
     def action_archive(self, args) -> int:
-        """Archive completed (or filtered) entries, reindex remaining."""
+        """Archive completed entries, reindex remaining."""
         entries = self.read_entries()
 
-        # Filter: default to completed, or use --status
+        # --status is restricted to 'completed' only; other values are rejected
         target_status = args.status or 'completed'
-        to_archive = [e for e in entries if e.get('status', '').lower() == target_status.lower()]
+        if target_status.lower() != 'completed':
+            print(f"Error: --status can only be 'completed' (got '{target_status}').", file=sys.stderr)
+            return 1
+
+        to_archive = [e for e in entries if e.get('status', '').lower() == 'completed']
 
         if not to_archive:
-            print(f"No entries with status '{target_status}' to archive.", file=sys.stderr)
+            print(f"No completed entries to archive.", file=sys.stderr)
             return 1
 
         # Build archive file
