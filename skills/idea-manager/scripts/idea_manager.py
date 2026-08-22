@@ -299,6 +299,22 @@ class IdeaManager:
         if args.decision:
             msg += f" — {args.decision}"
         print(msg)
+
+        # Persist decision to daily memory file
+        if args.decision:
+            from datetime import date
+            memory_dir = self.ideas_path.parent.parent / 'memory'
+            memory_dir.mkdir(parents=True, exist_ok=True)
+            today = date.today().isoformat()
+            memory_file = memory_dir / f'{today}.md'
+            line = f"- Idea {entry['id']} was removed from IDEAS.md. Reason: {args.decision}\n"
+            if memory_file.exists():
+                content = memory_file.read_text()
+                if line not in content:
+                    content = content.rstrip('\n') + '\n\n' + line
+                    memory_file.write_text(content)
+            else:
+                memory_file.write_text(line)
         return 0
 
     def action_archive(self, args) -> int:
@@ -314,7 +330,7 @@ class IdeaManager:
             return 1
 
         # Build archive file
-        archive_dir = self.ideas_path.parent / 'memory'
+        archive_dir = self.ideas_path.parent.parent / 'memory'
         archive_dir.mkdir(parents=True, exist_ok=True)
         today = datetime.now().strftime('%Y-%m-%d')
         archive_path = archive_dir / f'IDEAS-Archive-{today}.md'
