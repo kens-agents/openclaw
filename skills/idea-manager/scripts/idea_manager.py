@@ -303,7 +303,7 @@ class IdeaManager:
         # Persist decision to daily memory file
         if args.decision:
             from datetime import date
-            memory_dir = self.ideas_path.parent.parent / 'memory'
+            memory_dir = self.ideas_path.parent / 'memory'
             memory_dir.mkdir(parents=True, exist_ok=True)
             today = date.today().isoformat()
             memory_file = memory_dir / f'{today}.md'
