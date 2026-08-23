@@ -21,11 +21,20 @@ The canonical source for ClawHub skills is `~/Agents/<skill>/` (e.g. `~/Agents/i
 - Always `cd ~/Agents/<skill>/` before running any git commands.
 - Confirm the remote before committing/pushing: `git remote -v` should show `github.com/kens-agents/<skill>.git`.
 - When in doubt, check which git repo you are in with `git rev-parse --show-toplevel`.
+- Also applies to `clawhub publish`: use the absolute path to the skill folder (see [LRN-20260823-004]).
 
 ### Related
 - `~/.openclaw/workspace/skills/idea-manager/` — installed working copy
 - `~/Agents/idea-manager/` — upstream development repo
 - `memory/2026-08-23.md` — today's context
+- **See Also**: [LRN-20260823-004] clawhub publish requires absolute path
+
+### Metadata
+- Source: conversation
+- Pattern-Key: workflow.skills-working-copy
+- Recurrence-Count: 1
+- First-Seen: 2026-08-23
+- Last-Seen: 2026-08-23
 
 ---
 
@@ -56,7 +65,61 @@ When Ken asked "So, I'm assuming that ~/Agents/idea-manager is the source for th
 
 ---
 
-## [LRN-20260819-001] root-cause: GPG keyring lock masquerading as email-check failures
+## [LRN-20260823-003] correction: clawhub publish DOES support --dry-run
+
+**Logged**: 2026-08-23T13:25:00Z
+**Priority**: medium
+**Status**: active
+**Area**: skills, clawhub, publishing
+**Pattern-Key**: clawhub.dry-run-exists
+
+### Summary
+I incorrectly told Ken that `clawhub publish` has no `--dry-run` option, citing `clawhub-publish-conventions/SKILL.md`. The official OpenClaw docs and the `clawhub publish --help` output both confirm `--dry-run` exists and works.
+
+### Details
+- The `clawhub-publish-conventions/SKILL.md` file contains an outdated Common Pitfalls entry: "`--dry-run` doesn't exist | No preview mode, publish directly". This is wrong.
+- The official docs at `https://docs.openclaw.ai/clawhub` state: "Use `--dry-run` to build the exact publish plan without uploading, and `--json` for CI-friendly output."
+- `clawhub publish --help` lists `--dry-run Preview without publishing`.
+- Ken verified this himself and was rightfully frustrated by the bad answer.
+
+### Suggested Action
+- Trust the live CLI help (`clawhub <command> --help`) and official docs over static skill docs when they conflict.
+- Update `clawhub-publish-conventions/SKILL.md` to remove the false "no dry-run" pitfall and document the actual `--dry-run` behavior.
+
+### Metadata
+- Source: user_feedback
+- Related Files: `/home/ken/.openclaw/workspace/skills/clawhub-publish-conventions/SKILL.md`
+- Tags: clawhub, publishing, dry-run, correction
+
+---
+
+## [LRN-20260823-004] insight: clawhub publish requires absolute path
+
+**Logged**: 2026-08-23T13:25:00Z
+**Priority**: medium
+**Status**: active
+**Area**: skills, clawhub, publishing
+**Pattern-Key**: clawhub.publish-absolute-path
+
+### Summary
+When publishing the `idea-manager` skill, running `clawhub publish .` from inside `~/Agents/idea-manager/` failed with "Error: SKILL.md required". Using the absolute path `/home/ken/Agents/idea-manager` succeeded.
+
+### Details
+- This confirms and reinforces [LRN-20260823-001]: the ClawHub CLI expects an absolute path to the skill folder.
+- The dry run and actual publish both required `clawhub publish /home/ken/Agents/idea-manager ...`.
+
+### Suggested Action
+- Always use absolute paths with `clawhub publish`.
+- Update [LRN-20260823-001] recurrence tracking; consider promoting this to TOOLS.md once it recurs.
+
+### Metadata
+- Source: error
+- Related Files: `~/Agents/idea-manager/`
+- Tags: clawhub, publishing, paths
+- See Also: LRN-20260823-001
+- Recurrence-Count: 2
+- First-Seen: 2026-08-23
+- Last-Seen: 2026-08-23
 
 **Logged**: 2026-08-19T11:12:00Z
 **Priority**: medium
