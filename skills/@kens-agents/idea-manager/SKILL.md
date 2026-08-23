@@ -1,18 +1,18 @@
 ---
 name: idea-manager
-description: Manages structured entries in IDEAS.md with validation and drift prevention. Use when someone asks to "show idea list", "review ideas", "add new idea", "update idea status", "delete idea", or "archive completed ideas", or discusses idea tracking, knowledge management, or preventing SKILL.md corruption.
-version: 1.0.0
-required_commands:
-  - python3
-required_environment_variables: []
-required_privileges: non-root
+description: A structured command-line tool for managing your ideas, proposals, todos, and wishlist items with validation and drift prevention. Reads and writes IDEAS.md, creates archive files under memory/, and supports alternate target files via --file. Use when someone asks to "show idea list", "review ideas", "add new idea", "update idea status", "delete idea", or "archive completed ideas", or discusses idea tracking or knowledge management.
+version: 1.1.1
 metadata:
+  openclaw:
+    requires:
+      bins:
+        - python3
+      config:
+        - IDEAS.md
   hermes:
     emoji: "💡"
     category: "productivity"
     platform: "Linux, macOS, Windows"
-  required_binaries:
-    - python3
 ---
 
 ## Requirements
@@ -23,7 +23,17 @@ metadata:
 
 # IDEA Manager
 
-Structured manager for IDEAS.md — prevents drift and enforces consistent conventions for tracking ideas, learnings, and proposals.
+Idea Manager is a structured command-line tool for managing your ideas, proposals, todos, and wishlist items. The script saves your ideas to a file named `IDEAS.md` in the root of the `~/.openclaw/workspace` directory. Originally, I was having different agents write notes to this file. But, over time I noticed that the formatting and data started changing depending on which LLM was being used. So, to prevent format drift and enforce consistent conventions, I came up with this script and turned it into an OpenClaw skill. The script provides both CLI and JSON input options for flexible usage by agents or other scripts. You can use it by just telling the agent what you want to do. Example: "Add a new idea for....[describe your idea]". Later you can ask your agent to show you previously saved ideas. Try asking: "Show me the list of my ideas". You can also request ideas by status. Example: "Show me the blocked ideas on my list".
+
+
+## Scope and Side Effects
+
+`idea-manager` performs state-changing operations on files in the workspace. Before using it, understand what it does:
+
+- **Reads and writes `IDEAS.md`** — the primary ideas file. The tool rewrites this file atomically on every `write`, `edit`, `delete`, and `archive` operation.
+- **Creates files under `memory/`** — `archive` writes completed entries to `memory/IDEAS-Archive-YYYY-MM-DD.md`.
+- **Permanently deletes content** — `delete` removes entries from `IDEAS.md` without an undo mechanism. Deleted content may be recoverable from git history if the workspace is versioned.
+- **Reindexes IDs and rewrites references** — `archive` reassigns sequential IDs to remaining entries (IDEA-001, IDEA-002, …) and updates `related_files` references automatically.
 
 ## Intentions → Commands
 
@@ -52,7 +62,9 @@ Structured manager for IDEAS.md — prevents drift and enforces consistent conve
 | Add new idea (JSON) | `idea-manager write --json '{"id":"...","title":"..."}'` (must include id and title) |
 | Update idea status | `idea-manager edit --id IDEA-001 --status completed` |
 | Delete an idea | `idea-manager delete --id IDEA-001 --decision "Replaced by LRN-20260822-001"` |
-| Archive completed items | `idea-manager archive` (moves completed to memory/IDEAS-Archive-YYYY-MM-DD.md, reindexes) |
+| Archive completed items (metadata only) | `idea-manager archive` |
+| Archive completed items (with full details) | `idea-manager archive --archive-details` |
+| Archive without confirmation | `idea-manager archive --force` |
 | See summary stats | `idea-manager status` |
 | Export stats as JSON | `idea-manager status --json` |
 | Export as JSON | `idea-manager read --json` |
@@ -80,13 +92,13 @@ When the user says any of these, run `idea-manager report` to generate a markdow
 
 2. **ID format matters** — Use `DOMAIN-NNN` format (e.g., `IDEA-001`, `TOOL-003`, `SKL-010`). IDs must be unique.
 
-3. **Status lifecycle** — Follow: `active` → `pending`/`blocked` → `completed`/`superseded`. Never skip statuses.
+3. **Status lifecycle** — Typical flow: `active` → `pending`/`blocked` → `completed`/`superseded`.
 
 4. **Atomic updates only** — The tool uses tempfile + atomic move to prevent partial writes that can corrupt the file.
 
 5. **Document decisions** — When marking an idea `completed` or `superseded`, use `--decision` to record why and what replaced it.
 
-6. **JSON schema validation** — When using `--json` flag, input must be a JSON object containing both `id` and `title` fields. Well-formed JSON that doesn't match this schema (e.g., `openclaw.json`) will be rejected with a clear error message.
+6. **JSON schema validation** — When using `--json` flag, input must be a JSON object containing both `id` and `title` fields. Well-formed JSON that doesn't match this schema (e.g., `openclaw.json`) will be rejected with a clear error message. If using `@file.json` syntax, the file must be located in the same directory as `IDEAS.md`.
 
 ## Workflow Modes
 
@@ -103,7 +115,7 @@ idea-manager write \
   --details "Configure failureAlert on all cron jobs with Telegram notifications."
 ```
 
-Required: `--id`, `--title`  
+Required: `--id`, `--title`
 Recommended: `--priority`, `--status`, `--area`, `--details`
 
 #### Auto-Generate ID
@@ -136,19 +148,26 @@ idea-manager edit --id IDEA-001 \
 idea-manager delete --id IDEA-001 --decision "Replaced by LRN-20260822-001"
 ```
 
-The `--decision` flag records why the idea was removed (recommended). The entry is permanently removed from `IDEAS.md`.
+The `--decision` flag records why the idea was removed (recommended). The entry is **permanently removed** from `IDEAS.md` without an undo mechanism. Deleted content may be recoverable from git history if the workspace is versioned.
 
 ### Archive Completed Items
 
 ```bash
-# Archive all completed entries, reindex remaining
+# Archive all completed entries, reindex remaining (metadata only)
 idea-manager archive
 
-# Archive entries of a specific status
-idea-manager archive  # archives completed items only; --status is restricted to 'completed'
+# Include full entry details in the archive file
+idea-manager archive --archive-details
+
+# Skip confirmation prompt (for scripts/non-interactive use)
+idea-manager archive --force
 ```
 
-Moves matching entries to `memory/IDEAS-Archive-YYYY-MM-DD.md`, removes them from `IDEAS.md`, and reindexes the remaining entries sequentially (IDEA-001, IDEA-002, …). The `--decision` field is included in the archive record when present.
+Moves matching entries from `IDEAS.md` to `memory/IDEAS-Archive-YYYY-MM-DD.md`, removes them from `IDEAS.md`, and reindexes the remaining entries sequentially (IDEA-001, IDEA-002, …). Any `related_files` references are updated automatically to reflect the new IDs.
+
+By default, the archive file contains only entry metadata (logged date, status, area, decision). This avoids duplicating full details outside `IDEAS.md`. Use `--archive-details` to include source, tags, owner, related files, pattern keys, and the full `details` field.
+
+`archive` is a destructive, irreversible operation. By default it shows a warning and requires typing `yes` to proceed. In non-interactive environments (e.g., cron, piped input), it refuses unless `--force` is provided.
 
 ### Review and Search
 
@@ -197,8 +216,6 @@ Output shows total count, distribution by status/priority/area.
 
 - **ID collisions** — The tool checks for duplicate IDs and will refuse to create conflicting entries.
 
-- **Backup on write** — The tool creates `.backup` files before major changes. Keep them until you're confident in the new version.
-
 - **JSON output for scripting** — Use `--json` flag when piping to other tools or processing programmatically.
 
 - **Delete is permanent** — `idea-manager delete` removes the entry from `IDEAS.md` and rewrites the file. The content is recoverable from git history.
@@ -241,4 +258,6 @@ Use `--file /path/to/IDEAS.md` to point the tool at a different file.
 
 ## Further Reading
 
-- `IDEAS.md` in the workspace root for all current tracked ideas.
+- See `IDEAS.md` in the workspace root for all current tracked ideas.
+
+

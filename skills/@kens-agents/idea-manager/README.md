@@ -1,31 +1,42 @@
 # IDEA Manager
 
-A structured command-line tool for managing ideas, learnings, and proposals in `IDEAS.md`. It prevents format drift, enforces consistent conventions, and provides both CLI and JSON input options for flexible usage.
+Idea Manager is a structured command-line tool for managing your ideas, proposals, todos, and wishlist items. The script saves your ideas to a file named `IDEAS.md` in the root of the `~/.openclaw/workspace` directory. Originally, I was having different agents write notes to this file. But, over time I noticed that the formatting and data started changing depending on which LLM was being used. So, to prevent format drift and enforce consistent conventions, I came up with this script and turned it into an OpenClaw skill. The script provides both CLI and JSON input options for flexible usage by agents or other scripts. You can use it by just telling the agent what you want to do. Example: "Add a new idea for....[describe your idea]". Later you can ask your agent to show you previously saved ideas. Try asking: "Show me the list of my ideas". You can also request ideas by status. Example: "Show me the blocked ideas on my list".
 
 ## What It Does
 
-- **Manages `IDEAS.md`**: A persistent file in the OpenClaw workspace that tracks ideas, bugs, features, and learnings over time.
+- **Manages `IDEAS.md`**: A persistent file in the OpenClaw workspace that tracks ideas, feature requests, wishlist items, and to-do list tasks over time.
 - **Prevents format drift**: All entries are written through this tool, ensuring consistent structure and preventing manual edit errors.
 - **Atomic writes**: Uses tempfile + atomic move to prevent corruption if a write is interrupted.
 - **Duplicate prevention**: Checks for existing IDs before creating new entries.
 - **Flexible input**: Supports both CLI flags (for interactive use) and JSON input (for scripting and programmatic use).
 - **Schema validation**: When using JSON input, validates that both `id` and `title` fields are present; well-formed JSON that doesn't match this schema is rejected with a clear error message.
 
+## Scope and Side Effects
+
+`idea-manager` performs state-changing operations on files in the workspace. Before using it, understand what it does:
+
+- **Reads and writes `IDEAS.md`** — the primary ideas file. The tool rewrites this file atomically on every `write`, `edit`, `delete`, and `archive` operation.
+- **Creates files under `memory/`** — `archive` writes completed entries to `memory/IDEAS-Archive-YYYY-MM-DD.md`.
+- **Permanently deletes content** — `delete` removes entries from `IDEAS.md` without an undo mechanism. This is intended to remove old ideas that aren't being pursued. We recommend keeping regular backups of the `IDEAS.md` (or even your entire OpenClaw workspace directory).
+- **Reindexes IDs and rewrites references** — `archive` reassigns sequential IDs to remaining entries (IDEA-001, IDEA-002, …) and updates `related_files` references automatically. This is intended to reorganize your ideas after archiving completed items.
+
 ## File Modified
 
-- **`IDEAS.md`**: The main ideas file where all entries are stored. It is auto-created on first run and lives in the workspace root. It is gitignored (not tracked in git), so each user gets their own fresh file. Each entry uses a consistent markdown format with metadata fields (priority, status, area, etc.) followed by a details section.
+- **`IDEAS.md`**: The main ideas file where all entries are stored. It is auto-created on first run and lives in the workspace root. Each entry uses a consistent markdown format with metadata fields (priority, status, area, etc.) followed by a details section.
+
+- **`memory/IDEAS-Archive-YYYY-MM-DD.md`**: is generated when the `archive` command is used. It moves all ideas which have status `completed` to this archive file. It then reindexes and renumbers the remaining ideas in the `IDEAS.md` file.
 
 ## Installation
 
-No installation needed — the tool is already available as an OpenClaw skill. Simply run it with Python:
-
-## Global Options
-
-- `--file <path>`: Path to IDEAS.md file (default: auto-detects workspace root IDEAS.md)
+No installation needed — the tool is already available as an OpenClaw skill. If you have the source, run it with Python:
 
 ```bash
 python3 scripts/idea_manager.py <command> [options]
 ```
+
+## Global Options
+
+- `--file <path>`: Path to IDEAS.md file (default: auto-detects workspace root IDEAS.md)
 
 ## Usage
 
@@ -58,7 +69,7 @@ python3 scripts/idea_manager.py write \
   --source "User request" \
   --details "Configure failureAlert..."
 ```
-Required: `--id`, `--title`  
+Required: `--id`, `--title`
 Recommended: `--priority`, `--status`, `--area`, `--details`
 
 #### Using Auto-Generated ID
@@ -85,7 +96,7 @@ python3 scripts/idea_manager.py write --json '{
 }'
 ```
 Note: JSON must include both `id` and `title` fields.
-Or from a file:
+Or from a file (must be in the same directory as `IDEAS.md`):
 ```bash
 python3 scripts/idea_manager.py write --json @path/to/idea.json
 ```
@@ -100,15 +111,20 @@ python3 scripts/idea_manager.py edit --id IDEA-001 --status completed
 python3 scripts/idea_manager.py delete --id IDEA-001 --decision "Replaced by LRN-20260822-001"
 ```
 
-Removes the entry from `IDEAS.md` permanently. The `--decision` flag records why it was removed (recommended). The content is recoverable from git history.
+Removes the entry from `IDEAS.md` **permanently** without an undo mechanism. The `--decision` flag records why it was removed (recommended). The content is recoverable from git history if the workspace is versioned.
 
 ### Archive Completed Items
 ```bash
 python3 scripts/idea_manager.py archive
-python3 scripts/idea_manager.py archive  # archives completed items only; --status is restricted to 'completed'
+python3 scripts/idea_manager.py archive --archive-details
+python3 scripts/idea_manager.py archive --force  # skip confirmation
 ```
 
-Moves matching entries to `memory/IDEAS-Archive-YYYY-MM-DD.md`, removes them from `IDEAS.md`, and reindexes the remaining entries sequentially (IDEA-001, IDEA-002, …). The `--decision` field is included in the archive record when present. Any `related_files` references are updated automatically.
+Moves matching entries from `IDEAS.md` to `memory/IDEAS-Archive-YYYY-MM-DD.md`, removes them from `IDEAS.md`, and reindexes the remaining entries sequentially (IDEA-001, IDEA-002, …). Any `related_files` references are updated automatically to reflect the new IDs.
+
+By default, the archive file contains only entry metadata (logged date, status, area, decision). This avoids duplicating full details outside `IDEAS.md`. Use `--archive-details` to include source, tags, owner, related files, pattern keys, and the full `details` field.
+
+`archive` is a destructive, irreversible operation. By default it shows a warning and requires typing `yes` to proceed. In non-interactive environments (e.g., cron, piped input), it refuses unless `--force` is provided.
 
 ### See Summary Statistics
 ```bash
@@ -145,10 +161,10 @@ Filter by a specific status (including `completed`):
 python3 scripts/idea_manager.py report --status pending
 ```
 
-Sort the results (default: oldest first):
+Sort the results (default: lowest ID first):
 ```bash
-python3 scripts/idea_manager.py report --sort id-asc   # Oldest first (default)
-python3 scripts/idea_manager.py report --sort id-desc   # Newest first
+python3 scripts/idea_manager.py report --sort id-asc   # Lowest ID first (default)
+python3 scripts/idea_manager.py report --sort id-desc   # Highest ID first
 python3 scripts/idea_manager.py report --sort status    # Group by status
 ```
 
@@ -190,3 +206,5 @@ python3 scripts/idea_manager.py report --sort status    # Group by status
 - The tool validates entries and prevents duplicate IDs automatically.
 - All writes are atomic — if the process is interrupted, the file won't be corrupted.
 - Use `--json` output with `jq` to query and filter ideas programmatically.
+
+

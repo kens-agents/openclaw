@@ -144,11 +144,8 @@ completed items.
 
         return '\n'.join(lines)
 
-    def write_entries(self, entries: List[Dict], backup: bool = True) -> None:
+    def write_entries(self, entries: List[Dict]) -> None:
         """Write entries to IDEAS.md atomically."""
-        if backup and self.ideas_path.exists():
-            backup_path = self.ideas_path.with_suffix('.md.backup')
-            shutil.copy2(self.ideas_path, backup_path)
 
         # Sort entries: by recency (Logged date), then by ID
         def sort_key(e):
@@ -228,9 +225,19 @@ completed items.
             json_str = args.json
             if json_str.startswith('@'):
                 # Read from file
-                filepath = json_str[1:]
+                filepath = Path(json_str[1:])
                 try:
-                    with open(filepath, 'r') as f:
+                    # Resolve relative paths against the IDEAS.md directory,
+                    # then restrict to that directory
+                    allowed_dir = self.ideas_path.parent.resolve()
+                    if filepath.is_absolute():
+                        resolved = filepath.resolve()
+                    else:
+                        resolved = (allowed_dir / filepath).resolve()
+                    if allowed_dir not in resolved.parents:
+                        print(f"Error: File outside IDEAS.md directory: {filepath}", file=sys.stderr)
+                        return 1
+                    with open(resolved, 'r') as f:
                         json_str = f.read()
                 except FileNotFoundError:
                     print(f"Error: File not found: {filepath}", file=sys.stderr)
@@ -403,22 +410,6 @@ completed items.
         if args.decision:
             msg += f" — {args.decision}"
         print(msg)
-
-        # Persist decision to daily memory file
-        if args.decision:
-            from datetime import date
-            memory_dir = self.ideas_path.parent / 'memory'
-            memory_dir.mkdir(parents=True, exist_ok=True)
-            today = date.today().isoformat()
-            memory_file = memory_dir / f'{today}.md'
-            line = f"- Idea {entry['id']} was removed from IDEAS.md. Reason: {args.decision}\n"
-            if memory_file.exists():
-                content = memory_file.read_text()
-                if line not in content:
-                    content = content.rstrip('\n') + '\n\n' + line
-                    memory_file.write_text(content)
-            else:
-                memory_file.write_text(line)
         return 0
 
     def action_archive(self, args) -> int:
@@ -437,11 +428,30 @@ completed items.
             print(f"No completed entries to archive.", file=sys.stderr)
             return 1
 
-        # Build archive file
+        # Warning / confirmation
         archive_dir = self.ideas_path.parent / 'memory'
-        archive_dir.mkdir(parents=True, exist_ok=True)
         today = datetime.now().strftime('%Y-%m-%d')
         archive_path = archive_dir / f'IDEAS-Archive-{today}.md'
+        if not args.force:
+            print(f"WARNING: This will archive {len(to_archive)} completed entr{'ies' if len(to_archive) != 1 else 'y'} to:")
+            print(f"  {archive_path}")
+            print(f"It will remove them from {self.ideas_path} and reindex all remaining entry IDs.")
+            print("This operation is irreversible.")
+            # In non-interactive mode, require --force
+            if not sys.stdin.isatty():
+                print("\nError: Non-interactive mode requires --force to archive.", file=sys.stderr)
+                return 1
+            try:
+                response = input("\nType 'yes' to continue: ")
+            except (EOFError, KeyboardInterrupt):
+                print("\nArchive cancelled.", file=sys.stderr)
+                return 1
+            if response.strip().lower() != 'yes':
+                print("Archive cancelled.")
+                return 0
+
+        # Build archive file
+        archive_dir.mkdir(parents=True, exist_ok=True)
 
         # Append to existing archive or create new
         existing = ''
@@ -454,7 +464,14 @@ completed items.
 
         for entry in to_archive:
             archive_content += f"\n## [{entry['id']}] {entry.get('title', 'Untitled')}\n\n"
-            for field in ['logged', 'status', 'area', 'source', 'decision', 'details']:
+            # Default archive: metadata only to avoid unintended data duplication
+            archive_fields = ['logged', 'status', 'area', 'decision']
+            if args.archive_details:
+                archive_fields.extend([
+                    'source', 'recurrence_count', 'first_seen', 'last_seen',
+                    'related_files', 'pattern_key', 'tags', 'owner', 'details'
+                ])
+            for field in archive_fields:
                 if entry.get(field):
                     label = field.replace('_', ' ').title()
                     archive_content += f"**{label}**: {entry[field]}\n"
@@ -637,6 +654,8 @@ def main():
     # Archive command
     archive_parser = subparsers.add_parser('archive', help='Archive completed entries, reindex remaining')
     archive_parser.add_argument('--status', help='Filter by status (default: completed)')
+    archive_parser.add_argument('--archive-details', action='store_true', help='Include full entry details in the archive file (default: metadata only)')
+    archive_parser.add_argument('--force', '-f', action='store_true', help='Skip confirmation prompt')
     archive_parser.set_defaults(func='archive')
 
     # Edit command
