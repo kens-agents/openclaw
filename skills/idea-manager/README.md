@@ -18,7 +18,7 @@ A structured command-line tool for managing ideas, learnings, and proposals in `
 ## Installation
 
 No installation needed — the tool is already available as an OpenClaw skill. Simply run it with Python:
-n
+
 ## Global Options
 
 - `--file <path>`: Path to IDEAS.md file (default: auto-detects workspace root IDEAS.md)
@@ -129,6 +129,28 @@ python3 scripts/idea_manager.py read --json
 ```
 
 Useful for scripting or processing with tools like `jq`.
+
+### Generate a Report (Markdown Table)
+```bash
+python3 scripts/idea_manager.py report
+```
+
+Generates a markdown table of all non-completed items (status != completed), ready for pasting into chat or docs. Use `--json` for structured output:
+```bash
+python3 scripts/idea_manager.py report --json
+```
+
+Filter by a specific status (including `completed`):
+```bash
+python3 scripts/idea_manager.py report --status pending
+```
+
+Sort the results (default: oldest first):
+```bash
+python3 scripts/idea_manager.py report --sort id-asc   # Oldest first (default)
+python3 scripts/idea_manager.py report --sort id-desc   # Newest first
+python3 scripts/idea_manager.py report --sort status    # Group by status
+```
 
 ## Available Fields
 

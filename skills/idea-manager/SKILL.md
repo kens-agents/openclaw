@@ -1,13 +1,44 @@
 ---
 name: idea-manager
-description: Manages structured entries in IDEAS.md with validation and drift prevention. Use when discussing idea tracking, knowledge management, preventing SKILL.md corruption, or needing CLI access to structured idea storage.
+description: Manages structured entries in IDEAS.md with validation and drift prevention. Use when someone asks to "show idea list", "review ideas", "add new idea", "update idea status", "delete idea", or "archive completed ideas", or discusses idea tracking, knowledge management, or preventing SKILL.md corruption.
 version: 1.0.0
-metadata: {"clawdbot":{"emoji":"💡","requires":{"bins":["python3"],"env":[]}}}
+required_commands:
+  - python3
+required_environment_variables: []
+required_privileges: non-root
+metadata:
+  hermes:
+    emoji: "💡"
+    category: "productivity"
+    platform: "Linux, macOS, Windows"
+  required_binaries:
+    - python3
 ---
+
+## Requirements
+
+| Binary | Purpose |
+|--------|---------|
+| `python3` | Run the idea-manager script |
 
 # IDEA Manager
 
 Structured manager for IDEAS.md — prevents drift and enforces consistent conventions for tracking ideas, learnings, and proposals.
+
+## Intentions → Commands
+
+| User wants to... | Command |
+|---|---|
+| See the idea list (uncompleted) | `idea-manager report` |
+| Review all ideas | `idea-manager read` |
+| Filter by status | `idea-manager read --status active` |
+| Search by keyword | `idea-manager read --search cron` |
+| Add a new idea (auto ID) | `idea-manager write --auto-id --title ... --priority high` |
+| Add a new idea (JSON) | `idea-manager write --json {"id":"IDEA-NNN","title":"..."}` |
+| Update an idea status | `idea-manager edit --id IDEA-NNN --status completed` |
+| Delete an idea | `idea-manager delete --id IDEA-NNN --decision reason` |
+| Archive / reindex | `idea-manager archive` |
+| See summary statistics | `idea-manager status` |
 
 ## Quick Reference
 
@@ -25,6 +56,23 @@ Structured manager for IDEAS.md — prevents drift and enforces consistent conve
 | See summary stats | `idea-manager status` |
 | Export stats as JSON | `idea-manager status --json` |
 | Export as JSON | `idea-manager read --json` |
+| Generate report (markdown) | `idea-manager report` |
+| Export report as JSON | `idea-manager report --json` |
+| Report sorted by ID ascending | `idea-manager report --sort id-asc` |
+| Report sorted by status | `idea-manager report --sort status` |
+
+## Trigger Phrases
+
+When the user says any of these, run `idea-manager report` to generate a markdown table of non-completed items:
+
+- What's on the idea list?
+- Review idea list
+- Idea list
+- Review IDEAS.md
+- Unfinished ideas from IDEAS.md
+- Status of ideas
+- Idea list status
+- What ideas are not completed?
 
 ## Important Rules
 
@@ -193,5 +241,4 @@ Use `--file /path/to/IDEAS.md` to point the tool at a different file.
 
 ## Further Reading
 
-- See `references/` for detailed field specifications and examples.
-- For general idea management patterns, see `IDEAS.md` in the workspace root.
+- `IDEAS.md` in the workspace root for all current tracked ideas.

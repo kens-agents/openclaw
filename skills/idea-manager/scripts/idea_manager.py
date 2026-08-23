@@ -534,6 +534,62 @@ completed items.
 
         return 0
 
+    def action_report(self, args) -> int:
+        """Generate a report of non-completed items."""
+        entries = self.read_entries()
+
+        # Default: exclude completed items
+        if args.status:
+            report_entries = [
+                e for e in entries
+                if e.get('status', 'pending').lower() == args.status.lower()
+            ]
+        else:
+            report_entries = [
+                e for e in entries
+                if e.get('status', 'pending').lower() != 'completed'
+            ]
+
+        # Apply sorting
+        if args.sort == 'id-asc':
+            report_entries.sort(key=lambda e: e.get('id', ''))
+        elif args.sort == 'id-desc':
+            report_entries.sort(key=lambda e: e.get('id', ''), reverse=True)
+        elif args.sort == 'status':
+            report_entries.sort(key=lambda e: e.get('status', 'pending'))
+        elif args.sort == 'date-asc':
+            report_entries.sort(key=lambda e: e.get('logged', '9999-99-99'))
+        elif args.sort == 'date-desc':
+            report_entries.sort(key=lambda e: e.get('logged', '9999-99-99'), reverse=True)
+
+        if not report_entries:
+            if args.json:
+                print("[]")
+            else:
+                print("No entries found.")
+            return 0
+
+        if args.json:
+            print(json.dumps(report_entries, indent=2))
+        else:
+            # Markdown table
+            print("| ID | Status | Title |")
+            print("|---|---|---|")
+            for e in report_entries:
+                eid = e.get('id', '')
+                status = e.get('status', 'pending')
+                title = e.get('title', '')
+                print(f"| {eid} | {status} | {title} |")
+            print()
+            total = len(entries)
+            completed = len([
+                e for e in entries
+                if e.get('status', '').lower() == 'completed'
+            ])
+            print(f"\n**Total: {total} entries | Uncompleted: {len(report_entries)} | Completed: {completed}**")
+
+        return 0
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -608,6 +664,13 @@ def main():
     status_parser.add_argument('--json', action='store_true', help='Output as JSON')
     status_parser.set_defaults(func='status')
 
+    # Report command
+    report_parser = subparsers.add_parser('report', help='Generate a markdown table of non-completed items')
+    report_parser.add_argument('--status', help='Filter by specific status (default: non-completed)')
+    report_parser.add_argument('--sort', choices=['id-asc', 'id-desc', 'status', 'date-asc', 'date-desc'], default='id-asc', help='Sort order (default: id-asc)')
+    report_parser.add_argument('--json', action='store_true', help='Output as JSON instead of markdown table')
+    report_parser.set_defaults(func='report')
+
     # Global options
     parser.add_argument('--file', help='Path to IDEAS.md file (default: auto-detect)')
 
@@ -637,6 +700,7 @@ def main():
         'delete': manager.action_delete,
         'archive': manager.action_archive,
         'status': manager.action_status,
+        'report': manager.action_report,
     }
 
     try:
