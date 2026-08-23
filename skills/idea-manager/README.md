@@ -18,6 +18,10 @@ A structured command-line tool for managing ideas, learnings, and proposals in `
 ## Installation
 
 No installation needed — the tool is already available as an OpenClaw skill. Simply run it with Python:
+n
+## Global Options
+
+- `--file <path>`: Path to IDEAS.md file (default: auto-detects workspace root IDEAS.md)
 
 ```bash
 python3 scripts/idea_manager.py <command> [options]

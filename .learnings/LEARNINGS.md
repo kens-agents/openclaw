@@ -1,5 +1,61 @@
 ---
 
+## [LRN-20260823-001] best_practice: upstream development repo is source of truth
+
+**Logged**: 2026-08-23T09:34:00Z
+**Priority**: medium
+**Status**: promoted
+**Area**: skills, git, deployment
+**Pattern-Key**: workflow.skills-working-copy
+
+### Summary
+The canonical source for ClawHub skills is `~/Agents/<skill>/` (e.g. `~/Agents/idea-manager/`), which maps to `github.com/kens-agents/<skill>`. The `~/.openclaw/workspace/skills/<skill>/` directory is the *installed copy* used at runtime — changes must be **copied** (never symlinked) from the upstream repo to the installed location.
+
+### Details
+- **Two distinct repos:** The upstream repo at `~/Agents/idea-manager/` tracks `github.com/kens-agents/idea-manager.git`. The OpenClaw workspace git repo (rooted at `~/.openclaw/workspace/`) tracks `skills/idea-manager/` as a local working copy — it is NOT the GitHub source-of-truth.
+- **Git confusion risk:** Running `git` commands while in the workspace directory (not the `~/Agents/` subdirectory) accidentally operates on the workspace repo, not the upstream repo. This can cause pushes to go to the wrong place or commits to the wrong repo.
+- **Why copy, not symlink:** In the future, skill files in `~/Agents/` may be published to ClawHub.ai and the installed version in `skills/` may be installed from ClawHub instead of copied locally. Symlinks would break that flow — the installed skill should always be an independent copy that can diverge from its local upstream.
+- **Workflow:** Develop → commit in `~/Agents/<skill>/` → push to `kens-agents/<skill>` → copy changed files to `~/.openclaw/workspace/skills/<skill>/` → test.
+
+### Suggested Action
+- Always `cd ~/Agents/<skill>/` before running any git commands.
+- Confirm the remote before committing/pushing: `git remote -v` should show `github.com/kens-agents/<skill>.git`.
+- When in doubt, check which git repo you are in with `git rev-parse --show-toplevel`.
+
+### Related
+- `~/.openclaw/workspace/skills/idea-manager/` — installed working copy
+- `~/Agents/idea-manager/` — upstream development repo
+- `memory/2026-08-23.md` — today's context
+
+---
+
+## [LRN-20260823-002] self-correction: don't introduce unnecessary options in conversation
+
+**Logged**: 2026-08-23T09:41:00Z
+**Priority**: low
+**Status**: active
+**Area**: conversation, self-correction
+**Pattern-Key**: workflow.avoid-unprompted-alternatives
+
+### Summary
+When Ken asked "So, I'm assuming that ~/Agents/idea-manager is the source for the GitHub repo?", I responded by introducing a "symlink vs copy" choice that was never on the table. This unnecessarily expanded the conversation surface and invited a corrective "No, copy not symlink" response from Ken that could have been avoided.
+
+### Details
+- At 09:26 EDT, Ken asked for confirmation that ~/Agents/idea-manager is the source of truth for the GitHub repo.
+- Instead of answering yes and moving on, I offered a symlink option as an alternative and asked if he wanted it set up.
+- Ken's response was a clear, direct "No. Files should be copied, not symlinked" — which was correct, but the detour was avoidable.
+- The key mistake: reading a follow-up question ("do you want symlinks?") into a confirmation question ("is A the source, not B?").
+
+### Suggested Action
+- Answer the question asked. If the user asks for confirmation, provide confirmation. Don't pre-emptively invent follow-up choices.
+- When in doubt about what the user wants, ask one focused question rather than proposing multiple alternatives.
+
+### Metadata
+- Source: self-correction
+- Pattern-Key: conversational.precision
+
+---
+
 ## [LRN-20260819-001] root-cause: GPG keyring lock masquerading as email-check failures
 
 **Logged**: 2026-08-19T11:12:00Z

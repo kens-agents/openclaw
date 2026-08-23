@@ -28,8 +28,12 @@ class IdeaManager:
     # --- Core file operations ---
 
     def read_entries(self) -> List[Dict]:
-        """Parse IDEAS.md and return list of entry dicts."""
+        """Parse IDEAS.md and return list of entry dicts.
+
+        Creates an empty IDEAS.md template if the file doesn't exist yet.
+        """
         if not self.ideas_path.exists():
+            self._create_default_file()
             return []
 
         content = self.ideas_path.read_text()
@@ -68,8 +72,10 @@ class IdeaManager:
 
             # Collect detail lines (everything else until next entry)
             if in_details and not header_match:
-                # Don't include metadata lines as details
-                if not re.match(r'^\*\*[A-Za-z\s]+\*\*:', line.strip()):
+                stripped = line.strip()
+                if stripped == '---':
+                    continue
+                if not re.match(r'^\*\*[A-Za-z\s]+\*\*:', stripped):
                     detail_lines.append(line)
 
         if current:
@@ -77,6 +83,35 @@ class IdeaManager:
             entries.append(current)
 
         return entries
+
+    def _create_default_file(self) -> None:
+        """Create a fresh IDEAS.md with template structure."""
+        template = '''# Ideas
+
+Entries are managed with the idea-manager skill.
+
+## Format
+
+Each idea is a markdown section:
+
+```
+## [IDEA-001] Short title
+
+**Status**: pending
+**Area**: area,domain
+**Logged**: 2026-08-22
+
+Details about the idea...
+
+---
+```
+
+Use `idea-manager write` to add new entries, `idea-manager edit` to update them,
+`idea-manager delete` to remove them, and `idea-manager archive` to prune
+completed items.
+'''
+        self.ideas_path.write_text(template)
+        print(f"Created new {self.ideas_path}")
 
     def _format_entry(self, entry: Dict) -> str:
         """Format a single entry as markdown."""
@@ -165,11 +200,22 @@ class IdeaManager:
         if args.area:
             entries = [e for e in entries if args.area.lower() in e.get('area', '').lower()]
 
+        if args.search:
+            search_term = args.search.lower()
+            entries = [
+                e for e in entries
+                if search_term in e.get('title', '').lower()
+                or search_term in e.get('details', '').lower()
+            ]
+
         if args.json:
             print(json.dumps(entries, indent=2))
         else:
-            for entry in entries:
-                print(self._format_entry(entry))
+            if not entries:
+                print("No entries found.")
+            else:
+                for entry in entries:
+                    print(self._format_entry(entry))
 
         return 0
 
@@ -177,17 +223,63 @@ class IdeaManager:
         """Add a new entry."""
         entries = self.read_entries()
 
-        # Check for duplicate ID
-        if any(e['id'].lower() == args.id.lower() for e in entries):
-            print(f"Error: Entry with ID {args.id} already exists.", file=sys.stderr)
-            print("Use --edit to modify existing entries.", file=sys.stderr)
+        # Handle JSON input
+        if args.json:
+            json_str = args.json
+            if json_str.startswith('@'):
+                # Read from file
+                filepath = json_str[1:]
+                try:
+                    with open(filepath, 'r') as f:
+                        json_str = f.read()
+                except FileNotFoundError:
+                    print(f"Error: File not found: {filepath}", file=sys.stderr)
+                    return 1
+                except Exception as e:
+                    print(f"Error reading file: {e}", file=sys.stderr)
+                    return 1
+            if len(json_str) > 10 * 1024 * 1024:  # 10 MB
+                print("Error: JSON input too large (max 10 MB)", file=sys.stderr)
+                return 1
+            try:
+                new_entry = json.loads(json_str)
+            except json.JSONDecodeError as e:
+                print(f"Error: Invalid JSON - {e}", file=sys.stderr)
+                return 1
+            if not isinstance(new_entry, dict):
+                print("Error: JSON must be an object/dict", file=sys.stderr)
+                return 1
+        else:
+            # Build from CLI args
+            if not args.title:
+                print("Error: --title is required", file=sys.stderr)
+                return 1
+            if args.id:
+                new_entry = {'id': args.id, 'title': args.title}
+            elif args.auto_id:
+                new_entry = {'id': self.generate_next_id(entries), 'title': args.title}
+            else:
+                print("Error: Either --id or --auto-id is required", file=sys.stderr)
+                return 1
+
+        # Validate required fields
+        if 'id' not in new_entry or 'title' not in new_entry:
+            print("Error: JSON input must include both 'id' and 'title' fields", file=sys.stderr)
             return 1
 
-        new_entry = {'id': args.id, 'title': args.title}
+        # Check for duplicate ID
+        entry_id = new_entry.get('id')
+        if entry_id:
+            existing = [e for e in entries if e.get('id', '').lower() == entry_id.lower()]
+            if existing:
+                print(f"Error: Entry with ID {entry_id} already exists.", file=sys.stderr)
+                print("Use --edit to modify existing entries.", file=sys.stderr)
+                return 1
 
+        # Set logged date if not provided
         if args.logged:
             new_entry['logged'] = args.logged
-        else:
+        elif 'logged' not in new_entry:
             new_entry['logged'] = datetime.now().strftime('%Y-%m-%dT%H:%M:%SZ')
 
         if args.priority:
@@ -220,8 +312,20 @@ class IdeaManager:
         entries.append(new_entry)
         self.write_entries(entries)
 
-        print(f"Added entry [{args.id}] {args.title}")
+        print(f"Added entry [{new_entry.get('id')}] {new_entry.get('title')}")
         return 0
+
+    def generate_next_id(self, entries: List[Dict]) -> str:
+        """Generate the next IDEA-NNN ID based on existing entries."""
+        max_num = 0
+        pattern = re.compile(r'^IDEA-(\d+)$')
+        for entry in entries:
+            match = pattern.match(entry.get('id', ''))
+            if match:
+                num = int(match.group(1))
+                if num > max_num:
+                    max_num = num
+        return f'IDEA-{max_num + 1:03d}'
 
     def action_edit(self, args) -> int:
         """Edit an existing entry."""
@@ -318,15 +422,19 @@ class IdeaManager:
         return 0
 
     def action_archive(self, args) -> int:
-        """Archive completed (or filtered) entries, reindex remaining."""
+        """Archive completed entries, reindex remaining."""
         entries = self.read_entries()
 
-        # Filter: default to completed, or use --status
+        # --status is restricted to 'completed' only; other values are rejected
         target_status = args.status or 'completed'
-        to_archive = [e for e in entries if e.get('status', '').lower() == target_status.lower()]
+        if target_status.lower() != 'completed':
+            print(f"Error: --status can only be 'completed' (got '{target_status}').", file=sys.stderr)
+            return 1
+
+        to_archive = [e for e in entries if e.get('status', '').lower() == 'completed']
 
         if not to_archive:
-            print(f"No entries with status '{target_status}' to archive.", file=sys.stderr)
+            print(f"No completed entries to archive.", file=sys.stderr)
             return 1
 
         # Build archive file
@@ -399,19 +507,30 @@ class IdeaManager:
             area = e.get('area', 'unknown')
             area_counts[area] = area_counts.get(area, 0) + 1
 
-        print(f"Total entries: {len(entries)}")
-        print()
-        print("By status:")
-        for status, count in sorted(status_counts.items()):
-            print(f"  {status}: {count}")
-        print()
-        print("By priority:")
-        for priority, count in sorted(priority_counts.items()):
-            print(f"  {priority}: {count}")
-        print()
-        print("By area:")
-        for area, count in sorted(area_counts.items()):
-            print(f"  {area}: {count}")
+        if args.json:
+            # JSON output for programmatic use
+            result = {
+                'total': len(entries),
+                'by_status': dict(sorted(status_counts.items())),
+                'by_priority': dict(sorted(priority_counts.items())),
+                'by_area': dict(sorted(area_counts.items()))
+            }
+            print(json.dumps(result, indent=2))
+        else:
+            # Human-readable output
+            print(f"Total entries: {len(entries)}")
+            print()
+            print("By status:")
+            for status, count in sorted(status_counts.items()):
+                print(f"  {status}: {count}")
+            print()
+            print("By priority:")
+            for priority, count in sorted(priority_counts.items()):
+                print(f"  {priority}: {count}")
+            print()
+            print("By area:")
+            for area, count in sorted(area_counts.items()):
+                print(f"  {area}: {count}")
 
         return 0
 
@@ -427,13 +546,14 @@ def main():
     read_parser.add_argument('--id', help='Filter by entry ID')
     read_parser.add_argument('--status', help='Filter by status')
     read_parser.add_argument('--area', help='Filter by area')
+    read_parser.add_argument('--search', help='Search keyword/phrase in title and details (case-insensitive)')
     read_parser.add_argument('--json', action='store_true', help='Output as JSON')
     read_parser.set_defaults(func='read')
 
     # Write command
     write_parser = subparsers.add_parser('write', help='Add new entry')
-    write_parser.add_argument('--id', required=True, help='Entry ID (e.g. IDEA-001)')
-    write_parser.add_argument('--title', required=True, help='Entry title')
+    write_parser.add_argument('--id', help='Entry ID (e.g. IDEA-001)')
+    write_parser.add_argument('--title', help='Entry title')
     write_parser.add_argument('--logged', help='Logged date (ISO format)')
     write_parser.add_argument('--priority', choices=['low', 'medium', 'high', 'critical'], help='Priority')
     write_parser.add_argument('--status', choices=['active', 'pending', 'completed', 'superseded', 'blocked'], help='Status')
@@ -445,6 +565,8 @@ def main():
     write_parser.add_argument('--related-files', help='Related files')
     write_parser.add_argument('--pattern-key', help='Pattern key')
     write_parser.add_argument('--tags', help='Tags (comma-separated)')
+    write_parser.add_argument('--json', help='JSON string or @file.json containing entry data (overrides individual fields)')
+    write_parser.add_argument('--auto-id', action='store_true', help='Auto-generate next IDEA-NNN ID (alternative to --id)')
     write_parser.add_argument('--decision', help='Decision/outcome')
     write_parser.add_argument('--owner', help='Owner')
     write_parser.add_argument('--details', help='Details/description')
@@ -483,7 +605,11 @@ def main():
 
     # Status command
     status_parser = subparsers.add_parser('status', help='Show status summary')
+    status_parser.add_argument('--json', action='store_true', help='Output as JSON')
     status_parser.set_defaults(func='status')
+
+    # Global options
+    parser.add_argument('--file', help='Path to IDEAS.md file (default: auto-detect)')
 
     args = parser.parse_args()
 
@@ -491,8 +617,16 @@ def main():
         parser.print_help()
         return 1
 
-    workspace_root = Path.home() / '.openclaw' / 'workspace'
-    ideas_path = workspace_root / 'IDEAS.md'
+    # Use --file flag, CWD/IDEAS.md, or fallback to workspace root
+    if args.file:
+        ideas_path = Path(args.file)
+    elif (Path.cwd() / 'IDEAS.md').exists() or any(f.name == 'IDEAS.md' for f in Path.cwd().glob('*')):
+        ideas_path = Path.cwd() / 'IDEAS.md'
+    else:
+        ideas_path = Path.home() / '.openclaw' / 'workspace' / 'IDEAS.md'
+
+    # Ensure parent directory exists
+    ideas_path.parent.mkdir(parents=True, exist_ok=True)
 
     manager = IdeaManager(ideas_path)
 
