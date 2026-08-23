@@ -55,6 +55,7 @@ See `TOOLS.md` → Python Formatting Toolchain for details on the global Python 
 - Before changing config/schedulers (crontab, systemd, nginx, shell rc): inspect existing state first, preserve/merge.
 - Prefer `trash` over `rm` — recoverable beats gone forever.
 - When in doubt, ask.
+- Never attempt to publish skills to clawhub.ai on your own without explicit approval from Ken
 - **Gateway IS the agent's runtime — never kill or restart it.** Ken restarts manually from CLI so he can validate config first. If the agent botches openclaw.json and then restarts the gateway, it could fail to come back up — locking the agent out with no way to fix it. The agent edits config; Ken validates and restarts. Never cross that boundary.
 - **Never edit the systemd service file** (`~/.config/systemd/user/openclaw-gateway.service`). Editing it requires a gateway restart, which shuts the agent down — a chicken-and-egg trap. Ken handles all service file changes.
 - **Ejecting USB drives:** use `udisksctl` path, never `umount`/`eject` as root.
