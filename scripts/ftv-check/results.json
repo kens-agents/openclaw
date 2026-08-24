@@ -2267,6 +2267,114 @@
       "identifier": "notting.-hill.-1999.720p.-br-rip.x-264.-bokutox.-yify",
       "playlist": "ftv-movies.json",
       "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T14:07:29.528-04:00",
+      "identifier": "pride-and-prejudice-1995-miniseries",
+      "playlist": "ftv-movies.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T14:09:31.425-04:00",
+      "identifier": "batteries.-not.-included.-1987.720p.-blu-ray.x-264-yts.-ag",
+      "playlist": "ftv-movies.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T14:11:33.177-04:00",
+      "identifier": "Dune19843640x272435mb",
+      "playlist": "ftv-movies.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T14:13:35.181-04:00",
+      "identifier": "galaxy-quest_DVD",
+      "playlist": "ftv-movies.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T14:15:36.906-04:00",
+      "identifier": "soylent-green-1973_20210310",
+      "playlist": "ftv-movies.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T14:17:38.739-04:00",
+      "identifier": "Superman1978BRRipDualAudio720pByeArnavSinha_201903",
+      "playlist": "ftv-movies.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T14:19:40.676-04:00",
+      "identifier": "day-the-earth-stood-still-1951",
+      "playlist": "ftv-movies.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T14:21:42.355-04:00",
+      "identifier": "the-fury-1978-kirk-douglas-john-cassavetes-384756681456",
+      "playlist": "ftv-movies.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T14:23:49.867-04:00",
+      "identifier": "tron_20241110",
+      "playlist": "ftv-movies.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T14:25:51.889-04:00",
+      "identifier": "mclintok_widescreen",
+      "playlist": "ftv-movies.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T14:27:53.992-04:00",
+      "identifier": "TheNevadan",
+      "playlist": "ftv-movies.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T14:29:57.222-04:00",
+      "identifier": "young-guns",
+      "playlist": "ftv-movies.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T14:31:59.817-04:00",
+      "identifier": "young-guns-ii",
+      "playlist": "ftv-movies.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T14:34:01.412-04:00",
+      "identifier": "Three-Days-of-the-Condor_1975_AI_1080p.BluRay.10b.HEVC.DTS-HD.MA.5.1_BLUDUAINE",
+      "playlist": "ftv-movies.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T14:36:03.097-04:00",
+      "identifier": "howls.-moving.-castle.-2004.1080p.-bdrip.-dual.-audio.-aac-5.1.10bits.x-265-rapta",
+      "playlist": "ftv-movies.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T14:38:04.953-04:00",
+      "identifier": "the.-longest.-day.-1962",
+      "playlist": "ftv-movies.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T14:40:06.635-04:00",
+      "identifier": "murder-on-the-orient-express-1974",
+      "playlist": "ftv-movies.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T14:42:08.393-04:00",
+      "identifier": "the-silence-of-the-lambs-1991_202405",
+      "playlist": "ftv-movies.json",
+      "is_dark": false
     }
   ]
 }
