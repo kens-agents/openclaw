@@ -1589,6 +1589,330 @@
       "identifier": "pie-in-the-sky-94-97",
       "playlist": "ftv-british.json",
       "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:14:57.308-04:00",
+      "identifier": "poirot-series",
+      "playlist": "ftv-british.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T10:16:59.037-04:00",
+      "identifier": "BBC_Sherlock2010",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:19:01.311-04:00",
+      "identifier": "doctor-who-2005-s01",
+      "playlist": "ftv-british.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T10:21:03.042-04:00",
+      "identifier": "season-2-202315",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:23:04.841-04:00",
+      "identifier": "Space1999.Series1",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:25:06.784-04:00",
+      "identifier": "Space1999.Series1_201602",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:27:08.850-04:00",
+      "identifier": "doctor-who_202210",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:29:15.873-04:00",
+      "identifier": "the-hitchhikers-guide-to-the-galaxy-complete-series-1981",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:31:17.814-04:00",
+      "identifier": "UFO.complete",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:33:19.511-04:00",
+      "identifier": "tales-of-the-unexpected-1979-88",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:35:21.220-04:00",
+      "identifier": "The_Prisoner",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:37:28.816-04:00",
+      "identifier": "animals-of-farthing-wood-1993-95",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:39:30.517-04:00",
+      "identifier": "Stingray.Complete",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:41:32.178-04:00",
+      "identifier": "the-tomorrow-people-1973-79",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:43:34.510-04:00",
+      "identifier": "midsomer-murders-season4",
+      "playlist": "ftv-british.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T10:45:41.096-04:00",
+      "identifier": "it-aint-half-hot-mum-s-06-e-04-the-dhobi-wallahs",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:47:42.835-04:00",
+      "identifier": "Supercar.Series1",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:49:49.752-04:00",
+      "identifier": "noddys-toyland-adventures-1992",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:51:58.447-04:00",
+      "identifier": "star-cops-complete-series-1987",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:54:03.453-04:00",
+      "identifier": "ttss_20240201",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:56:05.674-04:00",
+      "identifier": "dempsey-and-makepeace-complete-series-1985",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:58:09.162-04:00",
+      "identifier": "father-brown-complete-series-1974",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:00:10.888-04:00",
+      "identifier": "raffles-complete-series-1975",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:02:16.101-04:00",
+      "identifier": "into-the-labyrinth-Complete-series-1980",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:04:17.771-04:00",
+      "identifier": "the-smuggler-complete-series-1981",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:06:19.787-04:00",
+      "identifier": "the-invisible-man-1984_202505",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:08:22.344-04:00",
+      "identifier": "the-gaffer-complete-series-1981",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:10:24.203-04:00",
+      "identifier": "to-the-manor-born-season-1-of-3-tv-series-1979-xvid-avi",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:12:26.213-04:00",
+      "identifier": "to-the-manor-born-season-2-of-3-tv-series-1979-xvid-avi",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:14:28.129-04:00",
+      "identifier": "to-the-manor-born-season-3-of-3-tv-series-1979-xvid-avi",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:16:30.447-04:00",
+      "identifier": "to-the-manor-born-christmas-special-tv-series-1979-xvid-avi",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:18:32.438-04:00",
+      "identifier": "youre-only-young-twice-1977-81",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:20:34.397-04:00",
+      "identifier": "waiting-for-god_202401",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:22:42.008-04:00",
+      "identifier": "vintage-vhs-peanuts-classic-a-charlie-brown-christmas",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:24:53.485-04:00",
+      "identifier": "a-christmas-story_202105",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:26:55.450-04:00",
+      "identifier": "a-flinstone-christmas",
+      "playlist": "ftv-holidays.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T11:28:57.185-04:00",
+      "identifier": "AVeryMonkeyChristmas",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:30:59.110-04:00",
+      "identifier": "videoplayback-2021-07-22-t-092115.332",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:33:01.617-04:00",
+      "identifier": "disneys-halloween-treat-1984-vhs",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:35:03.693-04:00",
+      "identifier": "TheGiftOfLoveAChristmasStory",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:37:23.979-04:00",
+      "identifier": "mister-magoos-christmas-carol-1962",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:39:30.979-04:00",
+      "identifier": "rudolph-the-red-nosed-reindeer-full-movie-1080-p-hd",
+      "playlist": "ftv-holidays.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T11:41:32.914-04:00",
+      "identifier": "MiracleOn34thStreet1947",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:43:35.184-04:00",
+      "identifier": "the-year-without-a-santa-claus-1974_202203",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:45:37.219-04:00",
+      "identifier": "twas-the-night-before-christmas-1974-full-movie-freedownloadvideo.net",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:47:39.423-04:00",
+      "identifier": "yogischristmas",
+      "playlist": "ftv-holidays.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T11:49:41.502-04:00",
+      "identifier": "a-family-circus-easter",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:51:48.764-04:00",
+      "identifier": "easter-fever-vhs",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:53:56.751-04:00",
+      "identifier": "here_comes_peter_cottontail_1971",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:55:58.722-04:00",
+      "identifier": "charlie-brown-easter-beagle_202302",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T11:58:09.122-04:00",
+      "identifier": "king-of-kings",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T12:00:11.415-04:00",
+      "identifier": "PJFunnybunnysVeryCoolEaster1996.18",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T12:02:16.401-04:00",
+      "identifier": "rugrats-easter-2002-vhs",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T12:04:25.486-04:00",
+      "identifier": "the-easter-story-keepers-1997-ia-copy",
+      "playlist": "ftv-holidays.json",
+      "is_dark": false
     }
   ]
 }

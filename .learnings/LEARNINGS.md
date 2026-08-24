@@ -314,3 +314,10 @@ When the Hostinger Mail webhook processed an email in session agent:main:hook:11
 - Source: user_observation
 - Pattern-Key: webhook.notification-gap
 - Related Files: `skills/hostinger/` (webhook plan), `openclaw.json` (delivery config), `scripts/` (cron job idea)
+
+## LRN-20260824-001 — Nextcloud Android text viewer leaves orphaned WebDAV locks
+- **Date:** 2026-08-24
+- **What happened:** Opening results.json on Nextcloud Android via the text viewer created an exclusive write lock (owner "Text", timeout Second-0). Closing the app did NOT release it; all server-side uploads then failed with HTTP 423 Locked. Local file was unaffected.
+- **Diagnosis:** PROPFIND with `<d:lockdiscovery/>` shows active lock + locktoken; direct WebDAV UNLOCK fails with UnauthorizedUnlockException ("only by owner of lock"); files_lock OCS API routes don't exist on NC 34.
+- **Fix that worked:** Open the same file in the web browser Text editor, then close it — joins the collaborative session and releases the lock cleanly. Alternative: wait for stale-session background cleanup (~30 min).
+- **Pattern-Key:** nextcloud.orphaned-text-lock
