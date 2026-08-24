@@ -35,3 +35,14 @@ Publishing rules live in AGENTS.md → ClawHub. Short version: explicit approval
 - Cloudflare queries only: Cloudflare MCP server.
 - Else: OpenClaw documentation: https://docs.openclaw.ai
 
+
+## Promoted From Short-Term Memory (2026-08-24)
+
+<!-- openclaw-memory-promotion:memory:memory/2026-07-29.md:186:209 -->
+- Skill publishing requires explicit user approval - File inclusion: ClawHub includes `scripts/*.json` but excludes root-level non-`.md` files during publish - `clawhub skill publish` requires absolute path ## Skill Install → Official ClawHub Swap - Removed manually installed local copies from `~/.openclaw/workspace/skills/` - Installed official ClawHub versions: `clawhub install @kens-agents/bootstrap-docs-v5-3-8` and `clawhub install @kens-agents/preact-docs-v10-29-7` - Installed path includes scope: `~/.openclaw/workspace/skills/@kens-agents/` - Both verified working with real queries against ~/Agents/pushupman/ (Preact +... [score=0.861 recalls=6 avg=0.586 source=memory/2026-07-29.md:186-209]
+<!-- openclaw-memory-promotion:memory:memory/2026-07-29.md:172:191 -->
+- # Memory - 2026-07-29 (Afternoon Session — Doc Skills Launch) ## Published Skills to ClawHub - Published `bootstrap-docs-v5-3-8@1.0.0` (ID: k978jwtxbt5ks9wq9vaan1xt2s8bfkkm) and `preact-docs-v10-29-7@1.0.0` (ID: k97b25hes5s2qnv09f44bn513h8betpd) to ClawHub - ClawHub publish workflow: `clawhub skill publish /absolute/path` (relative paths fail) - Published skills go through an automated batch process (~hourly) before appearing on the "New" tab - After batching, they show as "Visible" with "Updated 1m ago" — no human moderation required - Confirmed test skills were visible in the "New" tab within hours, despite returning "not found"... [score=0.824 recalls=5 avg=0.622 source=memory/2026-07-29.md:172-191]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-18.md:5:8 -->
+- Check-email-inbox cron (7:37 AM): Ran `check_email.py --read` as part of the cron job.; **GPG keyring was locked** — script exited early with code 1 and message: "GPG keyring is locked. Email check couldn't proceed."; This is expected behavior: the GPG keyring auto-locks after 24h. The script pre-checks GPG unlock status via `pass show test/secret` before attempting mail access.; No new emails were checked; no actions taken. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-18.md:5-8]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-18.md:9:9 -->
+- Check-email-inbox cron (7:37 AM): To proceed, the GPG keyring needs to be unlocked first (Ken handles manually). [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-18.md:9-9]

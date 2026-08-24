@@ -455,6 +455,360 @@
       "identifier": "BobRossTheHappyPainter",
       "playlist": "freetv.json",
       "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:05:29.849-04:00",
+      "identifier": "cosmos_202209",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:07:31.659-04:00",
+      "identifier": "bbcdavidattenborough",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:09:33.661-04:00",
+      "identifier": "DinosaurPlanetDiscoveryChannel",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:11:35.415-04:00",
+      "identifier": "forensic-files-collection",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:13:37.144-04:00",
+      "identifier": "BBCHiroshima",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:15:39.222-04:00",
+      "identifier": "ken.-burns.-the.-civil.-war.",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:17:41.012-04:00",
+      "identifier": "pbsnovadocs",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:19:42.863-04:00",
+      "identifier": "the-great-war-1964",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T02:21:45.148-04:00",
+      "identifier": "TheVelvetClawEp3Of7StrengthInNumbers_201901",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:23:46.845-04:00",
+      "identifier": "the-world-at-war-1973",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T02:25:48.605-04:00",
+      "identifier": "lost-civilizations",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:27:52.621-04:00",
+      "identifier": "walkingwithdinosaurs1999miniseries",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:29:54.262-04:00",
+      "identifier": "Mutual.of.Omahas.Wild.Kingdom",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:31:56.158-04:00",
+      "identifier": "doogie-howser-m.d.-season-1-of-4-xvid-avi",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:33:58.167-04:00",
+      "identifier": "doogie-howser-m.d.-season-2-of-4-xvid-avi",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:35:59.867-04:00",
+      "identifier": "doogie-howser-m.d.-season-3-of-4-xvid-avi",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:38:01.659-04:00",
+      "identifier": "doogie-howser-m.d.-season-4-of-4-xvid-avi",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:40:04.833-04:00",
+      "identifier": "jake.-and.-the.-fatman.-s-01",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:42:06.952-04:00",
+      "identifier": "jake-and-the-fatman-s02",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:44:09.407-04:00",
+      "identifier": "jake-and-the-fatman-s03",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:46:11.710-04:00",
+      "identifier": "jake-and-the-fatman-s04",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:48:16.933-04:00",
+      "identifier": "jake-and-the-fatman-s05",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:50:18.588-04:00",
+      "identifier": "millennium-season-one-1996",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T02:52:20.703-04:00",
+      "identifier": "22-the-fourth-horseman-millennium-season-2-1996-1999",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T02:54:22.558-04:00",
+      "identifier": "s03-millennium-season-3-1996-1999",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T02:56:24.288-04:00",
+      "identifier": "the-man-from-uncle-s-1",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T02:58:26.463-04:00",
+      "identifier": "the-man-from-uncle-s-2",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T03:00:28.557-04:00",
+      "identifier": "the-man-from-uncle-s-3",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T03:02:30.853-04:00",
+      "identifier": "the-man-from-uncle-s-4",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T03:04:32.850-04:00",
+      "identifier": "adam-12.-s-01",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:06:34.745-04:00",
+      "identifier": "baywatch_202212",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:08:36.497-04:00",
+      "identifier": "clueless-1996-99",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:10:38.517-04:00",
+      "identifier": "Dragnet1951",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:12:40.256-04:00",
+      "identifier": "due-south-1994-99",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:14:42.049-04:00",
+      "identifier": "roots-1977-complete-original",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:16:44.033-04:00",
+      "identifier": "six-feet-under_202209",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:18:45.703-04:00",
+      "identifier": "st.-elsewhere",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:20:47.382-04:00",
+      "identifier": "The_Fugitive_Series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:22:49.425-04:00",
+      "identifier": "GreenHornetTV",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:24:51.535-04:00",
+      "identifier": "the-master-complete-series-1984",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:26:53.200-04:00",
+      "identifier": "the-net-complete-tv-series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:28:55.176-04:00",
+      "identifier": "1971-the-homecoming-a-christmas-story",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T03:30:58.000-04:00",
+      "identifier": "v-the-original-mini-series-pt-1",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:33:00.186-04:00",
+      "identifier": "v-the-series-1984-85-s-01e-01-liberation-day-hevc",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T03:35:02.252-04:00",
+      "identifier": "walker-texas-ranger-complete-series",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T03:37:04.210-04:00",
+      "identifier": "tales-from-the-darkside-s01-en",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:39:06.509-04:00",
+      "identifier": "tales-from-the-darkside-s02-en",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:41:08.964-04:00",
+      "identifier": "american-gothic-1995-Complete-tv-series",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T03:43:10.729-04:00",
+      "identifier": "bone-chillers-complete-series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:45:12.997-04:00",
+      "identifier": "ghost-story-circle-of-fear-complete",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:47:15.001-04:00",
+      "identifier": "dark-shadows_202210",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:49:16.730-04:00",
+      "identifier": "freddys-nightmares-complete-tv-series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:51:18.487-04:00",
+      "identifier": "kolchak-the-night-stalker-complete-series-1972",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:53:21.557-04:00",
+      "identifier": "kolchak-the-night-strangler-1973",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:55:23.262-04:00",
+      "identifier": "s-01-e-01-1.-incident-on-and-off-a-mountain-road",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:57:25.258-04:00",
+      "identifier": "night-visions-complete-series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T03:59:27.207-04:00",
+      "identifier": "rl-stines-the-haunting-hour-full-series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:01:28.949-04:00",
+      "identifier": "the_unknown_2012",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:03:30.959-04:00",
+      "identifier": "theatre-macabre-s-1e-4-mateo-falcone-1971",
+      "playlist": "freetv.json",
+      "is_dark": false
     }
   ]
 }
