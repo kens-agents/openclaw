@@ -107,6 +107,354 @@
       "identifier": "db-bebop-of-the-cowboys-1080p",
       "playlist": "freetv.json",
       "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:07:07.075-04:00",
+      "identifier": "digimon-data-squad-the-complete-series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:09:28.484-04:00",
+      "identifier": "g-force-guardians-of-space",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:11:30.165-04:00",
+      "identifier": "hamtaro_complete_series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:13:32.108-04:00",
+      "identifier": "legend-of-zelda-1989-complete-series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:15:34.103-04:00",
+      "identifier": "neon-genesis-evangelion_1080p_adv_1996",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T00:17:36.039-04:00",
+      "identifier": "pokemon-advanced-battle-the-complete-collection-2005-06-english-dub",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T00:19:38.169-04:00",
+      "identifier": "pokemon-advanced-challenge-the-complete-collection-2004-05-english-dub",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T00:21:40.059-04:00",
+      "identifier": "pokemon-xy-kalos-quest-the-complete-collection-tpci-english-dub",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T00:23:43.196-04:00",
+      "identifier": "sonic-x-complete-series-discotek-media-english-language-collection-bluray-rips-mkv",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:25:45.491-04:00",
+      "identifier": "yu-gi-oh-the-complete-series",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T00:27:47.227-04:00",
+      "identifier": "andy-panda-filmography",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:29:49.249-04:00",
+      "identifier": "barney-bear-1939-xvid",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T00:31:51.382-04:00",
+      "identifier": "captain-caveman-and-the-teen-angels",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T00:33:53.385-04:00",
+      "identifier": "c.-b.-bears-complete-series-1977",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T00:35:55.409-04:00",
+      "identifier": "chilly-willy-filmography",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:37:57.475-04:00",
+      "identifier": "dexters-laboratory-the-complete-series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:39:59.217-04:00",
+      "identifier": "fat-albert-72",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:42:00.993-04:00",
+      "identifier": "garfield-and-friends-complete-series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:44:02.913-04:00",
+      "identifier": "watchoutforthattree",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:46:04.613-04:00",
+      "identifier": "inspector-gadget-go-go-gadget-series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:48:06.349-04:00",
+      "identifier": "jackie-chan-adventures-1080p-ai-upscale",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:50:08.395-04:00",
+      "identifier": "my-little-pony-80s",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:52:10.210-04:00",
+      "identifier": "RockyBullwinkleFriends",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:54:12.260-04:00",
+      "identifier": "the-scooby-doo-show",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T00:56:14.757-04:00",
+      "identifier": "snorks-complete-series",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T00:58:16.672-04:00",
+      "identifier": "s-01-e-04-the-weather-maker",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T01:00:18.395-04:00",
+      "identifier": "tmnt-2003_202404",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:02:25.783-04:00",
+      "identifier": "the.-jetsons",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:04:27.474-04:00",
+      "identifier": "the-looney-tunes-show_202405",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T01:06:29.335-04:00",
+      "identifier": "the-powerpuff-girls_fullseries",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T01:08:31.303-04:00",
+      "identifier": "smurfs-1981-complete-series-nbc",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T01:10:33.294-04:00",
+      "identifier": "ep-01_20231021",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T01:12:35.177-04:00",
+      "identifier": "tomandjerry-completemgmcollection_202312",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T01:14:37.369-04:00",
+      "identifier": "02.-the-maharajah-of-pookajee_202306",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T01:16:39.187-04:00",
+      "identifier": "wacky-races-s-01-e-03-why-oh-why-wyoming-sdtv",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T01:18:40.927-04:00",
+      "identifier": "walter-lantzs-ww-cartoons",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:20:43.068-04:00",
+      "identifier": "07.-the-lost-planet-of-atlantis",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T01:22:45.061-04:00",
+      "identifier": "s-03-e-09-secret-agent-bear",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T01:24:49.812-04:00",
+      "identifier": "most-extreme-elimination-challenge-mxc-112-adult-entertainment-vs-home-improveme",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:26:52.444-04:00",
+      "identifier": "most-extreme-elimination-challenge-mxc-2-complete",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:28:54.353-04:00",
+      "identifier": "most-extreme-elimination-challenge-mxc-3-complete",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:30:56.614-04:00",
+      "identifier": "most-extreme-elimination-challenge-mxc-4-incomplete",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:32:58.865-04:00",
+      "identifier": "most-extreme-elimination-challenge-mxc-5-incomplete",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:35:00.585-04:00",
+      "identifier": "abbott_costello_the_vacation",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:37:02.457-04:00",
+      "identifier": "fgtd5r",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:39:04.408-04:00",
+      "identifier": "get-smart",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:41:06.086-04:00",
+      "identifier": "its_always_sunny_complete_archive",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T01:43:08.080-04:00",
+      "identifier": "swiss-miss-1938",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T01:45:10.102-04:00",
+      "identifier": "madtv-s-01-e-04/MADtv+-+S08E05+-+Episode+%23805.mkv",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:47:12.303-04:00",
+      "identifier": "the-super-dave-osborne-show",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:49:14.020-04:00",
+      "identifier": "the-lucy-show-lucy-buys-a-boat",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:51:16.083-04:00",
+      "identifier": "the-monkees-tv-series-full-episodes",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:53:17.695-04:00",
+      "identifier": "the-red-green-show-s-11-m-01-duct-tape-forever-2002-360p-re-dvdrip_202306",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:55:19.369-04:00",
+      "identifier": "the-tonight-show-starring-johnny-carson",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:57:21.529-04:00",
+      "identifier": "WhitestKidsUKnowSeries",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T01:59:23.262-04:00",
+      "identifier": "mayday-aci",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:01:25.353-04:00",
+      "identifier": "benjamin-franklin-documentary",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:03:28.159-04:00",
+      "identifier": "BobRossTheHappyPainter",
+      "playlist": "freetv.json",
+      "is_dark": false
     }
   ]
 }
