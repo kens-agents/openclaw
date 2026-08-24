@@ -28,8 +28,7 @@ When Ken asks for status checks (cron, memory, weather, etc.), always provide cu
 Use `deck-date-sync` skill to update Deck dates (confirm GitHub is source of truth).
 
 ## Skill Development & ClawHub
-- Never attempt to publish to Clawhub without explicit permission from Ken
-- Always use `--dry-run` flag first before [publishing](https://docs.openclaw.ai/clawhub/publishing/)
+Publishing rules live in AGENTS.md → ClawHub. Short version: explicit approval required, never publish untested, always `--dry-run` first.
 
 ## Documentation Search Precedence
 - General docs: `clawddocs` skill and `search-openclaw` skill.

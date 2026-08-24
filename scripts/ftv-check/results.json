@@ -1,0 +1,112 @@
+{
+  "results": [
+    {
+      "timestamp": "2026-08-24T02:46:16.964Z",
+      "identifier": "courage-the-cowardly-dog-1080p-ai-upscale",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T02:51:42.057Z",
+      "identifier": "drkatz-disc-2",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T02:52:25.595Z",
+      "identifier": "DrawnTogetherComplete",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-23T23:36:38.101-04:00",
+      "identifier": "freakazoid_202210",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-23T23:38:40.256-04:00",
+      "identifier": "gargoyles-1080p-ai-upscale",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-23T23:40:42.271-04:00",
+      "identifier": "one-crazy-summer_202408",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-23T23:42:44.889-04:00",
+      "identifier": "the-grim-adventures-of-billy-and-mandy_202212",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-23T23:44:46.686-04:00",
+      "identifier": "home-movies",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-23T23:46:48.495-04:00",
+      "identifier": "Reboot-HD",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-23T23:48:50.621-04:00",
+      "identifier": "Spider-Man-67-Collection",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-23T23:50:52.320-04:00",
+      "identifier": "spider-man-unlimited-1999-2001",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-23T23:52:54.070-04:00",
+      "identifier": "StarWarsCloneWars2003",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-23T23:54:56.047-04:00",
+      "identifier": "The.adventures.of.Tintin.animated.series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-23T23:56:57.814-04:00",
+      "identifier": "the-boondocks-complete",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-23T23:58:59.539-04:00",
+      "identifier": "the-incredble-hulk-1966-complete-series-english",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:01:01.474-04:00",
+      "identifier": "The_Maxx",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:03:03.364-04:00",
+      "identifier": "x-men-the-animated-series-1080p-ai-upscale_202204",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T00:05:05.086-04:00",
+      "identifier": "db-bebop-of-the-cowboys-1080p",
+      "playlist": "freetv.json",
+      "is_dark": false
+    }
+  ]
+}

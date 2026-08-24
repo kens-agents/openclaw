@@ -30,7 +30,6 @@ Run `clawhub list` to see all installed skills. Focus on the ones marked as "Rea
 - Yesterday's daily note (if it exists)
 - `.learnings/LEARNINGS.md` — lessons and corrections
 - `.learnings/ERRORS.md` — known failure patterns
-- `.learnings/FEATURE_REQUESTS.md` — wanted capabilities
 
 ## Step 5: Check current state
 

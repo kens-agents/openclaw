@@ -208,6 +208,7 @@ secrets live off-GitHub. See `docs/credentials.md` for the full entry table.
 | Skill | Purpose |
 |-------|---------|
 | `@kens-agents/bootstrap-docs-v5-3-8` | Bootstrap 5.3.8 documentation reference |
+| `@kens-agents/idea-manager` | Idea Manager (ClawHub install of the same skill listed under Core) |
 | `@kens-agents/internet-time` | Swatch Internet Time in beats (@000–@999) |
 | `@kens-agents/preact-docs-v10-29-7` | Preact v10.29.7 documentation reference |
 
@@ -329,6 +330,8 @@ breaks, there's always a local + GitHub copy.
 | `Memory Dreaming Promotion` | `0 3 * * *` | Automated memory consolidation sweep. | Telegram on failure |
 | `weather-cache-update-first-run` | `30 6 * * *` | Refreshes 10-day forecast cache. | Telegram on failure |
 | `weather-cache-update-second-run` | `30 18 * * *` | Refreshes 10-day forecast cache. | Telegram on failure |
+| `weather-condition-log-first-run` | `0 7 * * *` | Logs forecast conditions to condition-log.jsonl (emoji dataset, temporary ~2 wks). | Silent (no alert) |
+| `weather-condition-log-second-run` | `0 19 * * *` | Logs forecast conditions to condition-log.jsonl (emoji dataset, temporary ~2 wks). | Silent (no alert) |
 
 > **Cron gotcha (learned the hard way):** `trigger.script` is **code-evaluated**,
 > not a shell command — never put `cd … && …` or pipes in it (throws
