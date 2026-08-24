@@ -809,6 +809,366 @@
       "identifier": "theatre-macabre-s-1e-4-mateo-falcone-1971",
       "playlist": "freetv.json",
       "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:05:33.525-04:00",
+      "identifier": "wolf-lake-2001-complete",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:07:35.460-04:00",
+      "identifier": "arthur-1996-complete_202203",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:09:37.198-04:00",
+      "identifier": "barney-friends",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:11:39.181-04:00",
+      "identifier": "blues-clues-s-03-e-59-blues-big-musical-movie",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:13:40.937-04:00",
+      "identifier": "bob-the-builder-classic-full",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:15:42.664-04:00",
+      "identifier": "clifford-the-big-red-dog-s-01e-20-clifford-on-parade-follow-the-leader",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:17:44.743-04:00",
+      "identifier": "dink-the-little-dinosaur-complete-series",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T04:19:46.793-04:00",
+      "identifier": "dinosaur-train-season-1-s-01-e-01-elmer-elasmosaurus",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:21:48.968-04:00",
+      "identifier": "fraggle-toon",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:23:51.046-04:00",
+      "identifier": "goosebumps-s-02-e-20-and-e-21-welcome-to-dead-house",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:25:52.748-04:00",
+      "identifier": "h_r_pufnstuf",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:27:54.427-04:00",
+      "identifier": "lazy-town-s-01-e-03-featuring-sports-day",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:29:56.282-04:00",
+      "identifier": "little-einsteins-dvd-collection-episodes_202409",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:31:58.094-04:00",
+      "identifier": "martha-speaks-season-1-s-01-e-08-what-s-bothering-bob-martha-spins-a-tale",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:33:59.816-04:00",
+      "identifier": "molly-of-denali-s-01-e-03-berry-itchy-day-herring-eggs-or-bust",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:36:02.413-04:00",
+      "identifier": "peewee-playhouse",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:38:04.144-04:00",
+      "identifier": "phil-of-the-future",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:40:05.834-04:00",
+      "identifier": "ReadingRainbowTVSeries",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:42:08.386-04:00",
+      "identifier": "theberenstainbearscompleteseries",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:44:10.159-04:00",
+      "identifier": "the-big-comfy-couch_202108",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:46:12.188-04:00",
+      "identifier": "the-hoobs-hiding",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T04:48:14.119-04:00",
+      "identifier": "the-land-before-time-the-complete-tv-series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:50:15.788-04:00",
+      "identifier": "welcome-to-pooh-corner-episode-collection",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:52:17.539-04:00",
+      "identifier": "wild-kratts-season-1-s-01-e-01-mom-of-a-croc",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:54:19.846-04:00",
+      "identifier": "wishbone_20230214_20230214_1416",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:56:21.513-04:00",
+      "identifier": "WWTVSeries20072011",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T04:58:23.217-04:00",
+      "identifier": "YCDTOTV1979-90",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:00:25.822-04:00",
+      "identifier": "HardyBoysNancyDrew",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:02:27.587-04:00",
+      "identifier": "In-Search-Of-complete-series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:04:29.251-04:00",
+      "identifier": "the-new-alfred-hitchcock-presents-complete",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:06:31.561-04:00",
+      "identifier": "Sherlock_Holmes_1954",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:08:33.460-04:00",
+      "identifier": "the-magician-complete-series-1973",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T05:10:35.595-04:00",
+      "identifier": "boop-oop-a-doop.-1932.1080p.-bluray.-dts.x-264-gcjm",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:12:37.974-04:00",
+      "identifier": "Felix-The-Cat-1919-1936",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:14:40.007-04:00",
+      "identifier": "our-gang-collection",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:16:41.677-04:00",
+      "identifier": "popeye-the-sailor-the-complete-series",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:18:49.326-04:00",
+      "identifier": "threestooges19341959",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:20:50.979-04:00",
+      "identifier": "farscape-s-01",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:22:52.696-04:00",
+      "identifier": "farscape-s-02",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:24:54.628-04:00",
+      "identifier": "farscape-s-03-",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:26:56.415-04:00",
+      "identifier": "farscape-s-04",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:28:58.085-04:00",
+      "identifier": "farscape-the-peacekeeper-wars",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:31:00.078-04:00",
+      "identifier": "JimmyAndTheFederationGang",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:33:02.033-04:00",
+      "identifier": "JimmyAndTheFederationGang-2",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T05:35:04.777-04:00",
+      "identifier": "JimmyAndTheFederationGang3",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T05:37:12.269-04:00",
+      "identifier": "the-outer-limits-1x-01-02-the-sandkings",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T05:39:14.197-04:00",
+      "identifier": "the-outer-limits-2x-06-beyond-the-veil",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T05:41:16.055-04:00",
+      "identifier": "the-outer-limits-3x-01-bits-of-love",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T05:43:18.175-04:00",
+      "identifier": "the-outer-limits-4x-11-the-vaccine",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T05:45:20.057-04:00",
+      "identifier": "the-outer-limits-5x-13-summit",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T05:47:22.212-04:00",
+      "identifier": "the-outer-limits-6x-21-final-appeal-part-1",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T05:49:24.541-04:00",
+      "identifier": "the-outer-limits-7x-19-the-tipping-point",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T05:51:26.421-04:00",
+      "identifier": "AdventuresOfSupermanS01e02TheHauntedLighthouse_201901",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T05:53:28.210-04:00",
+      "identifier": "s-01-e-01-x-02-x-03-saga-of-the-worlds_202502",
+      "playlist": "freetv.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T05:55:30.113-04:00",
+      "identifier": "beyond-westworld-Complete-Series-1980",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:57:32.125-04:00",
+      "identifier": "LogansRunMovie",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T05:59:33.807-04:00",
+      "identifier": "logans-run-complete-series-1977",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T06:01:35.904-04:00",
+      "identifier": "man-from-atlantis-complete-series-1977",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T06:03:37.604-04:00",
+      "identifier": "max-headroom-complete",
+      "playlist": "freetv.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T06:05:39.311-04:00",
+      "identifier": "the-immortal-complete-series-1970",
+      "playlist": "freetv.json",
+      "is_dark": false
     }
   ]
 }
