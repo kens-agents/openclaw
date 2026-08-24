@@ -16,6 +16,7 @@ Rules (per Ken's instructions, 2026-08-23):
     skipped and noted in duplicates.log.
 """
 
+import fcntl
 import json
 import subprocess
 import sys
@@ -47,8 +48,20 @@ def nc(args):
 
 
 def upload_results():
-    nc(["files", "upload", "--path", f"{NC_DIR}/results.json",
-        "--content-file", str(WORK / "results.json")])
+    """Best-effort upload. Local results.json is authoritative; never fatal."""
+    for attempt in range(1, 6):
+        try:
+            nc(["files", "upload", "--path", f"{NC_DIR}/results.json",
+                "--content-file", str(WORK / "results.json")])
+            return True
+        except Exception as e:
+            wait = min(300, 30 * attempt)
+            print(f"upload attempt {attempt} failed ({str(e).splitlines()[0][:120]}); "
+                  f"retrying in {wait}s", flush=True)
+            time.sleep(wait)
+    print("WARNING: upload failed 5x this cycle — continuing with local copy; "
+          "will retry on next entry.", flush=True)
+    return False
 
 
 def load_results():
@@ -139,4 +152,11 @@ def main():
 
 
 if __name__ == "__main__":
+    # Single-instance guard
+    lock_file = open(WORK / ".ftv_check.lock", "w")
+    try:
+        fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("Another ftv_check instance is already running — exiting.", flush=True)
+        sys.exit(3)
     main()

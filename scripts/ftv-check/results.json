@@ -1517,6 +1517,78 @@
       "identifier": "little-miss-1983-bbc-tv-series-the-complete-collection",
       "playlist": "ftv-british.json",
       "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T08:27:16.067-04:00",
+      "identifier": "mr.-men-1974-78-bbc-tv-series-the-complete-collection",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T08:29:14.179-04:00",
+      "identifier": "noddy-goes-to-toyland-1963-arthur-humberstone",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T08:38:50.025-04:00",
+      "identifier": "wombles-1973-77",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T08:48:25.585-04:00",
+      "identifier": "thomas-and-friends-the-complete-series-uk",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T08:58:01.445-04:00",
+      "identifier": "ThunderbirdsSeries",
+      "playlist": "ftv-british.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T09:07:36.988-04:00",
+      "identifier": "world-of-peter-rabbit-and-friends-1992-98",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T09:17:22.384-04:00",
+      "identifier": "midsomer-murders-season1",
+      "playlist": "ftv-british.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T09:26:58.337-04:00",
+      "identifier": "midsomer-murders-season2",
+      "playlist": "ftv-british.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T09:36:34.438-04:00",
+      "identifier": "midsomer-murders-season3",
+      "playlist": "ftv-british.json",
+      "is_dark": true
+    },
+    {
+      "timestamp": "2026-08-24T09:46:10.023-04:00",
+      "identifier": "SherlockHolmesGranada",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T09:55:45.322-04:00",
+      "identifier": "miss-marple-1984-92",
+      "playlist": "ftv-british.json",
+      "is_dark": false
+    },
+    {
+      "timestamp": "2026-08-24T10:05:21.091-04:00",
+      "identifier": "pie-in-the-sky-94-97",
+      "playlist": "ftv-british.json",
+      "is_dark": false
     }
   ]
 }
