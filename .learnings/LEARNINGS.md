@@ -321,3 +321,16 @@ When the Hostinger Mail webhook processed an email in session agent:main:hook:11
 - **Diagnosis:** PROPFIND with `<d:lockdiscovery/>` shows active lock + locktoken; direct WebDAV UNLOCK fails with UnauthorizedUnlockException ("only by owner of lock"); files_lock OCS API routes don't exist on NC 34.
 - **Fix that worked:** Open the same file in the web browser Text editor, then close it — joins the collaborative session and releases the lock cleanly. Alternative: wait for stale-session background cleanup (~30 min).
 - **Pattern-Key:** nextcloud.orphaned-text-lock
+
+## LRN-20260825-001 — Cron agentTurn "ok" ≠ task success
+- **Date:** 2026-08-25
+- **What happened:** `weather-cache-update-first-run` cron showed status=ok while fetch.py had actually failed (Wunderground read timeout). Isolated agentTurn runs report "ok" whenever the LLM turn completes — script exit codes never propagate to run status. A pre-existing failureAlert didn't fire because the run itself wasn't errored.
+- **Fix applied:** (1) retry/backoff in fetch.py (3 attempts), (2) timeoutSeconds bumped to 240, (3) jobs now instructed to escalate via `sessions_send` to Ken's Telegram when the script fails after retries.
+- **Verified:** failure path tested with bad-URL temp job — escalation message correctly routed to Telegram session (10:23 AM EDT); success path confirmed quiet.
+- **Lesson:** For agentTurn crons wrapping shell scripts, always add explicit in-prompt escalation instructions; don't trust lastRunStatus or failureAlert alone.
+
+## LRN-20260825-002 — Cron model overrides must use fully qualified IDs (or none at all)
+- **Date:** 2026-08-25
+- **What happened:** Several cron jobs (memory-promote-scan, weather-cache-update x2, bi-hourly-github-backup, Memory Dreaming Promotion) hardcoded `model: "poolside/laguna-s-2.1:free"` + fallbacks including dead `inclusionai/ling-2.6-flash`. Unprefixed model IDs resolve as "Unknown model", so every run silently burned its primary slot and lived on gemma4:cloud alone. When gemma4 503-overloaded → total failure → Telegram alerts.
+- **Fix applied:** Cleared per-job `model`/`fallbacks` on ALL cron jobs so they inherit `agents.defaults.model` (primary + 15-model fallback chain) from openclaw.json. Model changes now happen in one place.
+- **Rule:** Model IDs are `provider/company/model` (e.g. `openrouter/poolside/laguna-s-2.1:free`). Prefer no per-job override at all; hardcoding rots when providers rename/remove models.

@@ -49,7 +49,7 @@ Uses local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`); no external AP
 
 ### Hostinger Mail (check_email.py)
 - **GPG keyring auto-locks after 24h** — `check_email.py` pre-checks with `pass show test/secret`, exits early (code 1) if locked. Cron runs every 2h, so failures after the lock window masquerade as model/cron/server issues. Unlock GPG, then re-run.
-- **Cron model fallbacks**: `check-email-inbox` uses `poolside/laguna-s-2.1:free` primary, `gemma4:cloud` + `inclusionai/ling-2.6-flash` fallbacks. Set in cron `payload.fallbacks`.
+- **Cron model config**: Do NOT hardcode `model`/`fallbacks` in cron job payloads. Jobs inherit `agents.defaults.model` (primary + fallback chain) from `openclaw.json`. Model IDs must be fully qualified `provider/company/model` (e.g., `openrouter/poolside/laguna-s-2.1:free`) — unprefixed forms fail with "Unknown model" and silently burn the run's fallback budget. Fixed 2026-08-25 after memory-promote-scan failures; see `.learnings/LEARNINGS.md` LRN-20260825-002.
 
 ### ClawHub / Skill updates
 - Before `clawhub update`: check `SKILL_MODIFICATIONS.md` for local patches — `--force` overwrites them.

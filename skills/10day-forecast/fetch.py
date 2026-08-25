@@ -22,6 +22,7 @@ import argparse
 import json
 import re
 import sys
+import time
 import urllib.request
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -115,8 +116,29 @@ def emoji_for(icon, narrative):
 
 def fetch_html(url):
     req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=20) as resp:
+    with urllib.request.urlopen(req, timeout=30) as resp:
         return resp.read().decode("utf-8", errors="replace")
+
+
+def fetch_html_with_retries(url, attempts=3, delays=(5, 15)):
+    """Fetch with retry/backoff — Wunderground occasionally times out
+    transiently (e.g. cron run 2026-08-25 06:30), which used to leave the
+    cache stale until the next scheduled run."""
+    last_err = None
+    for i in range(attempts):
+        try:
+            return fetch_html(url)
+        except Exception as e:
+            last_err = e
+            if i < attempts - 1:
+                delay = delays[i] if i < len(delays) else 15
+                print(
+                    f"WARN: attempt {i + 1}/{attempts} failed ({e}); "
+                    f"retrying in {delay}s",
+                    file=sys.stderr,
+                )
+                time.sleep(delay)
+    raise last_err
 
 
 def extract_state(html):
@@ -202,9 +224,9 @@ def main():
     args = ap.parse_args()
 
     try:
-        html = fetch_html(args.url)
+        html = fetch_html_with_retries(args.url)
     except Exception as e:
-        print(f"ERROR: fetch failed: {e}", file=sys.stderr)
+        print(f"ERROR: fetch failed after retries: {e}", file=sys.stderr)
         sys.exit(1)
 
     try:
