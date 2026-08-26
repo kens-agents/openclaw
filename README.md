@@ -326,7 +326,7 @@ breaks, there's always a local + GitHub copy.
 |------|---------------|--------------|----------|
 | `check-email-inbox` | Every 2h | Checks Hostinger mailbox for new emails. | Telegram on failure |
 | `bi-hourly-github-backup` | `5 * * * *` | Pushes workspace to GitHub. | Telegram on failure |
-| `memory-promote-scan` | `0 10,15,21 * * *` | Scans memory for promotion candidates. | Telegram on failure |
+| `memory-promote-scan` | `0 10,15,21 * * *` | **DISABLED 2026-08-26.** Scanned memory for promotion candidates; too many false positives polluted MEMORY.md. Manual curation only. | Telegram on failure |
 | `Memory Dreaming Promotion` | `0 3 * * *` | Automated memory consolidation sweep. | Telegram on failure |
 | `weather-cache-update-first-run` | `30 6 * * *` | Refreshes 10-day forecast cache. | Telegram on failure |
 | `weather-cache-update-second-run` | `30 18 * * *` | Refreshes 10-day forecast cache. | Telegram on failure |
@@ -375,7 +375,7 @@ Hostinger Mail API config + `pass` store + `startup-gpg.sh`. Full steps in
 
 - **Session startup:** read `BOOT.md` on every new session or cold start before doing user work.
 - **Ideas vs. tasks:** brainstorm → `IDEAS.md` → decision → Nextcloud Tasks → project-scale → Deck (Idea Hopper) → per-project board. Deck is authoritative for project state.
-- **Memory promotion:** the `memory-promote-scan` cron surfaces candidates from daily notes into IDEAS/MEMORY; Ken reviews at 10/15/21.
+- **Memory promotion:** the `memory-promote-scan` cron is **disabled as of 2026-08-26** (too many false positives polluted MEMORY.md). Use the `Memory Dreaming Promotion` cron (3 AM) for automated consolidation, and manual edits to MEMORY.md for anything else.
 - **Self-improvement hook:** active (`~/.openclaw/hooks/self-improvement/`) — sweeps sessions for errors into `.learnings/ERRORS.md`.
 - **Paid external API tools blocked:** `tools.deny: ["music_generate", "image_generate", "video_generate"]` in `openclaw.json` + Tool Use Rules in `AGENTS.md` prevent models from hallucinating paid API calls (enforced at policy layer + prompt guidance).
 - **Regenerable / excluded from repo:** `skills/10day-forecast/10-day-weather.json`, `openclaw-workspace-state.json`, `.send_log.json`, `packages.txt` (via `.gitignore`).

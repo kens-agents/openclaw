@@ -334,3 +334,10 @@ When the Hostinger Mail webhook processed an email in session agent:main:hook:11
 - **What happened:** Several cron jobs (memory-promote-scan, weather-cache-update x2, bi-hourly-github-backup, Memory Dreaming Promotion) hardcoded `model: "poolside/laguna-s-2.1:free"` + fallbacks including dead `inclusionai/ling-2.6-flash`. Unprefixed model IDs resolve as "Unknown model", so every run silently burned its primary slot and lived on gemma4:cloud alone. When gemma4 503-overloaded → total failure → Telegram alerts.
 - **Fix applied:** Cleared per-job `model`/`fallbacks` on ALL cron jobs so they inherit `agents.defaults.model` (primary + 15-model fallback chain) from openclaw.json. Model changes now happen in one place.
 - **Rule:** Model IDs are `provider/company/model` (e.g. `openrouter/poolside/laguna-s-2.1:free`). Prefer no per-job override at all; hardcoding rots when providers rename/remove models.
+
+## LRN-20260826-001 — Daily memory file must be updated in real time, not reconstructed at session end
+- **Date:** 2026-08-26
+- **What happened:** The entire day's work (morning Telegram session + afternoon audit + cron disable + provider switch) was never written to `memory/2026-08-26.md` during the sessions. Ken had to ask, and I then retroactively read the Telegram transcript to reconstruct it. The file didn't even exist until 17:15 EDT.
+- **Root cause:** No habit of appending to the daily note as significant events happen. Work was done, context was consumed, but nothing was persisted until explicitly asked.
+- **Rule:** Append notable events to `memory/YYYY-MM-DD.md` as they occur (decisions, config changes, task completions, discoveries, new files created), not just when a session ends or when Ken asks. A short bullet per event is enough; detail can come later.
+- **Pattern-Key:** workflow.daily-memory-realtime

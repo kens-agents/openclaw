@@ -2,6 +2,10 @@
 
 tasks:
 
+- name: log-activities-to-daily-memory
+  interval: 1h
+  prompt: "Check today's memory file (memory/YYYY-MM-DD.md using current date). If it doesn't already exist, create it. Log new activity from this session to this daily memory file. This is a running log of what you're working on, tasks you've done, things Ken has asked for, decisions made, ideas added, calendar events added, errors or bugs surfaced, projects worked on, etc. Consider this your daily journal and keep notes about what you work on. If an item is already logged, don't add it again. You can updated existing entries if needed. If you haven't done anything, no action is needed."
+
 - name: learnings-and-memory-review
   interval: 4h
   prompt: "Read .learnings/LEARNINGS.md, .learnings/ERRORS.md, and today's memory note (memory/YYYY-MM-DD.md using current date). If anything is relevant to current work or needs action, surface it. If nothing is relevant, no action needed."
@@ -17,10 +21,6 @@ tasks:
 - name: weather-cache-freshness
   interval: 12h
   prompt: "Check the modification time of skills/10day-forecast/10-day-weather.json. If it's more than 24 hours old, run: python3 /home/ken/.openclaw/workspace/skills/10day-forecast/fetch.py to refresh it. If the cache is fresh, no action needed."
-
-- name: dreaming-status-check
-  interval: 24h
-  prompt: "Run `openclaw memory status --deep` and check: (1) Is dreaming enabled in openclaw.json? (2) Are there any errors in the dreaming sweep? (3) Has the first sweep run yet (check for DREAMS.md and memory/.dreams/)? If everything looks clean, no action needed. If there are issues, surface them."
 
 - if no action is needed on the tasks there's no need to post a message in chat. Only reply in chat if action is needed.
 
