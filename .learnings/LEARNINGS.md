@@ -341,3 +341,25 @@ When the Hostinger Mail webhook processed an email in session agent:main:hook:11
 - **Root cause:** No habit of appending to the daily note as significant events happen. Work was done, context was consumed, but nothing was persisted until explicitly asked.
 - **Rule:** Append notable events to `memory/YYYY-MM-DD.md` as they occur (decisions, config changes, task completions, discoveries, new files created), not just when a session ends or when Ken asks. A short bullet per event is enough; detail can come later.
 - **Pattern-Key:** workflow.daily-memory-realtime
+
+---
+
+## [LRN-20260826-002] improvement: idea_manager.py now invokable without full path
+- **Date:** 2026-08-26
+- **What changed:** Made `idea_manager.py` callable as a simple command (`idea_manager.py`) instead of requiring the full path (`/home/ken/.openclaw/workspace/skills/@kens-agents/idea-manager/scripts/idea_manager.py`).
+- **Steps taken:** (1) Added `/home/ken/.openclaw/workspace/skills/@kens-agents/idea-manager/scripts/` to Gateway PATH in environment settings; (2) Set execute permissions with `chmod +x`. Both steps required — PATH alone isn't enough without the executable bit.
+- **Old method:** Call using full absolute path every time.
+- **New method:** Just call `idea_manager.py` from anywhere.
+- **Pattern-Key:** workflow.pathable-scripts
+- **Related Files:** `/home/ken/.openclaw/workspace/skills/@kens-agents/idea-manager/scripts/idea_manager.py`
+
+---
+
+## [LRN-20260826-003] workflow: IDEAS.md now git-tracked for backup durability
+- **Date:** 2026-08-26
+- **What changed:** Removed `IDEAS.md` from `.gitignore` so it's now committed to the workspace repo and included in bi-hourly GitHub backups.
+- **Why matters:** Ideas are user data that need persistence. With git tracking, they survive workspace reinstalls, machine changes, and are automatically versioned/restorable via git history.
+- **Previous state:** IDEAS.md was `.gitignore`d (see LRN-20260822-001) to prevent committing user data, but this meant ideas weren't durably backed up.
+- **Current state:** IDEAS.md is committed, tracked, and auto-backed up every 2 hours (~12x/day) alongside the rest of the workspace.
+- **Pattern-Key:** workflow.ideas-backup
+- **Related Files:** `IDEAS.md`, `.gitignore`, `scripts/backup/github/bi-hourly-github-backup.sh`
