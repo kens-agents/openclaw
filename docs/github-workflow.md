@@ -14,19 +14,19 @@ Agent→Ken code workflow and git conventions. For behavioral rules, see [MEMORY
 8. **Ken reviews + merges.** Agent never merges into `kendawson-online`.
 9. **After merge:** sync fork's `main` from Ken's repo before next work.
 
-## Pushing to `kens-agents` repos (email privacy)
+## Pushing to `kens-agents` repos (email)
 
-GitHub rejects pushes if author/committer email isn't verified on the account. Fix: use noreply address `94186770+kens-agents@users.noreply.github.com`:
+GitHub requires author/committer email to be verified on the account. The workspace git identity uses `agents@kendawson.cloud` (set via `git config user.email`). This email is verified and visible on commits.
+
+If pushing from a repo that still uses the old noreply address, update it:
 
 ```bash
-NOREPLY="94186770+kens-agents@users.noreply.github.com"
-GIT_AUTHOR_NAME="Ken's Agents" GIT_AUTHOR_EMAIL="$NOREPLY" \
-GIT_COMMITTER_NAME="Ken's Agents" GIT_COMMITTER_EMAIL="$NOREPLY" \
+git config user.email "agents@kendawson.cloud"
 git commit --amend --no-edit
 git push origin master
 ```
 
-**Workspace git identity** is permanently set to noreply. Future pushes just work. The above is only needed for OTHER repos (e.g. `~/Agents/<project>` clones).
+**Workspace git identity** is set to `agents@kendawson.cloud`. Future pushes just work.
 
 ## npm audit fix Safety
 

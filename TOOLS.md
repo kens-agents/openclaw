@@ -92,7 +92,8 @@ Uses local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`); no external AP
 ## Git / GitHub
 
 - Fork+PR workflow only — never push to `kendawson-online`. See `docs/github-workflow.md`.
-- Workspace git identity: `Ken's Agents <94186770+kens-agents@users.noreply.github.com>`.
+- Workspace git identity: `Ken's Agents <agents@kendawson.cloud>`.
+- When GitHub account email settings change, update `git config user.email` in all local repos to match. The `gh` CLI uses the system git config for commit authorship.
 
 ## Backup Procedures
 

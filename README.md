@@ -124,7 +124,7 @@ via `node-llama-cpp`, configured in `openclaw.json` under `memorySearch`.
 
 | Service | How it's wired | Used for |
 |---------|---------------|----------|
-| **GitHub** (`kens-agents`) | `gh` CLI, authed as `kens-agents` (noreply git identity). | Agent brain backup repo `kens-agents/openclaw-workspace`; fork+PR code workflow to `kendawson-online/*`. |
+| **GitHub** (`kens-agents`) | `gh` CLI, authed as `kens-agents`. Git identity: `Ken's Agents <agents@kendawson.cloud>`. | Agent brain backup repo `kens-agents/openclaw-workspace`; fork+PR code workflow to `kendawson-online/*`. |
 | **Nextcloud** (`nextcloud@kendawson.cloud`) | `skills/@keithvassallomt/openclaw-nextcloud/` — token from `pass`. | Tasks (to-do tracking), Deck (project tracking), Files, Notes. |
 | **Hostinger** (domains/Mail) | Official MCP server `hostinger-api` (npm, global) + consolidated skill `skills/hostinger/`. | Domain/website portfolio (MCP) + email operations (CLI wrapper). |
 | **Hostinger Mail API** | CLI wrapper at `skills/hostinger/scripts/mail/hostinger_mail.py`, authed with `hostinger-api-token-email`. | Agent's own mailbox `agents@kendawson.cloud`. `bert@kendawson.cloud` forwards to this. Real-time webhook delivery via Cloudflare Tunnel → OpenClaw Gateway hooks → `check_email.py --read` (optional; cron `check-email-inbox` runs every 2h as primary/fallback). |

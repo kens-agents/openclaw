@@ -34,9 +34,9 @@ Proven end-to-end via the todo project (PR #1 merged 2026-07-18).
 3. **Notify via @mention, not review request.** Ken *owns* the target repo, so
    GitHub rejects owner-as-reviewer. A PR comment `@mention`ing
    `@kendawson-online` fires his mobile notification reliably.
-4. **Use the workspace git identity.** Commits use the noreply address
-   `94186770+kens-agents@users.noreply.github.com` (set globally in the
-   workspace). "Keep my email private" stays ON — never expose the real email.
+4. **Use the workspace git identity.** Commits use `agents@kendawson.cloud`
+   (set globally in the workspace via `git config user.email`). "Keep my email
+   private" is OFF — the real email is visible on GitHub commits.
 5. **Self-inspect before PR.** Run a dev server on **port 1337** (loopback),
    check the browser console, verify the diff. Confirm before starting any
    listener.

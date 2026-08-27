@@ -379,3 +379,16 @@ When the Hostinger Mail webhook processed an email in session agent:main:hook:11
 - **Last-Seen:** 2026-08-27
 
 ---
+
+## [LRN-20260827-002] best_practice: update git config user.email when GitHub primary contact changes
+- **Date:** 2026-08-27
+- **What changed:** Ken updated the GitHub account primary contact email to `agents@kendawson.cloud` and turned off "Keep my email addresses private." The local git config in `/home/ken/Agents/idea-manager` (and potentially other repos) still had the old noreply email `94186770+kens-agents@users.noreply.github.com`.
+- **Symptom:** Commits pushed via `gh` CLI used the old noreply email for the author field, while the committer field showed the new email. This creates inconsistency in commit attribution on GitHub.
+- **Fix:** Updated `git config user.email` to `agents@kendawson.cloud` in the repo. For existing commits with the wrong author email, amend and force-push (or let future commits use the correct email).
+- **General rule:** When GitHub account email settings change, update `git config user.email` in all local repos to match. The `gh` CLI uses the system git config for commit authorship.
+- **Pattern-Key:** auth.github-email-config
+- **Recurrence-Count:** 1
+- **First-Seen:** 2026-08-27
+- **Last-Seen:** 2026-08-27
+
+---
