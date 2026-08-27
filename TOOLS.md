@@ -34,6 +34,13 @@ Uses local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`); no external AP
 ### Pipe into Python heredoc
 - `node ... | python3 - <<'PY'` frequently arrives **empty/garbled**. Write output to temp file, parse in separate step.
 
+### `gh` (and similar CLIs) with multi-line markdown bodies
+- Don't pass multi-line markdown via `--body "..."` — bash interprets backticks as command substitution, even inside double quotes. Symptoms: PR is created but body is mangled, with `cmd: command not found` lines wherever backticks were.
+- **File-based fix**: write the body to a temp file, then either:
+  - `gh pr create --body-file /tmp/body.md` (works for `gh pr edit` too), or
+  - `jq -Rs '{body: .}' /tmp/body.md | gh api repos/owner/repo/pulls/N --method PATCH --input -` (REST API patch, robust to flag renames)
+- **General rule**: any CLI flag value that contains backticks, dollar signs, or shell metacharacters should go through a file, not an inline argument. See `.learnings/LEARNINGS.md` → LRN-20260827-001.
+
 ### Nextcloud Deck
 - Read cards with `cards list --board <id>` (not `boards get`).
 - Use the CLI tool for mutations; direct API PUT fails with 401.

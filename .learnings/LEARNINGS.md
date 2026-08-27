@@ -363,3 +363,19 @@ When the Hostinger Mail webhook processed an email in session agent:main:hook:11
 - **Current state:** IDEAS.md is committed, tracked, and auto-backed up every 2 hours (~12x/day) alongside the rest of the workspace.
 - **Pattern-Key:** workflow.ideas-backup
 - **Related Files:** `IDEAS.md`, `.gitignore`, `scripts/backup/github/bi-hourly-github-backup.sh`
+
+## [LRN-20260827-001] best_practice: use file-based input for non-trivial CLI args (gh, curl, etc.)
+- **Date:** 2026-08-27
+- **What changed:** When creating or editing GitHub PRs with a multi-line markdown body, don't pass `--body "..."` on the command line — even with proper escaping, backticks inside markdown (e.g. `` `tasks create` ``) get interpreted as command substitutions by bash.
+- **Symptom:** The PR is created, but the rendered body has every `` ` ` `` block stripped out and replaced with whatever the shell happened to run (or empty), plus any other shell-interpreted content. In today's run, `tasks: command not found`, `--start: command not found`, etc. were all dumped into the PR body.
+- **Fix:** Two options, both safe:
+  1. Write the body to a temp file, then `gh pr create --body-file /tmp/body.md`. Same flag exists on `gh pr edit`.
+  2. Use the REST API directly via `jq -Rs '{body: .}' /tmp/body.md | gh api repos/owner/repo/pulls/N --method PATCH --input -`. This is the patch-via-API route I ended up using and is robust even if a flag is renamed.
+- **General rule:** Any time the CLI arg value contains markdown backticks, dollar signs, or shell metacharacters, write the value to a temp file and use the file-based flag. Treat `--body` / `--description` / `--message` style flags as file-only when the payload is multi-line or has any shell-active chars.
+- **Related to:** TOOLS.md "Pipe into Python heredoc" and "pass in shell" — same class of "shell interpolation ate my payload" problem.
+- **Pattern-Key:** shell.arg-with-backticks
+- **Recurrence-Count:** 1
+- **First-Seen:** 2026-08-27
+- **Last-Seen:** 2026-08-27
+
+---
