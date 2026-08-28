@@ -5,7 +5,7 @@ compatibility: Requires Node.js 24+ and a Nextcloud app password (NEXTCLOUD_TOKE
 allowed-tools: Bash Read
 metadata:
   openclaw:
-    version: 0.5.0
+    version: 0.6.0
     skillKey: openclaw-nextcloud
     requires:
       env:
@@ -180,6 +180,11 @@ password files.
 - `tasks edit --uid <u> [--calendar <c>] [--title <t>] [--start <d>] [--due <d>] [--priority <p>] [--description <d> | --description-file <file>] [--location <l>] [--url <u>] [--class PUBLIC|PRIVATE|CONFIDENTIAL] [--tags <comma-separated>] [--status <s>] [--percent-complete <n>]`
 - `tasks delete --uid <u> [--calendar <c>] --confirm tasks:delete`
 - `tasks complete --uid <u> [--calendar <c>]`
+
+A date with no time of day (`2026-02-05`) makes an all-day task. A task's start
+and due dates must both be all-day or both carry a time, so pass `--start` and
+`--due` together to switch a task from one to the other. On `tasks edit`, an
+empty value (`--tags ""`) removes that property from the task.
 
 ### Calendar Events
 - `calendar list [--from <iso>] [--to <iso>]` (Defaults to next 7 days)

@@ -1832,11 +1832,6 @@
       "installedAt": 1786147928227,
       "ownerHandle": "kens-agents"
     },
-    "@keithvassallomt/openclaw-nextcloud": {
-      "version": "0.4.2",
-      "installedAt": 1786200835077,
-      "ownerHandle": "keithvassallomt"
-    },
     "@kens-agents/bootstrap-docs-v5-3-8": {
       "version": "1.0.0",
       "installedAt": 1786215120158,
@@ -1846,6 +1841,11 @@
       "version": "1.1.1",
       "installedAt": 1787521599210,
       "ownerHandle": "kens-agents"
+    },
+    "@keithvassallomt/openclaw-nextcloud": {
+      "version": "0.6.0",
+      "installedAt": 1787917861888,
+      "ownerHandle": "keithvassallomt"
     }
   }
 }
