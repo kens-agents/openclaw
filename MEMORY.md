@@ -58,3 +58,26 @@ Daily observations belong in `memory/YYYY-MM-DD.md` and are accessible via memor
 - Hostinger Email Webhook Pipeline — Implemented & Validated: **Architecture**: Hostinger Mail API webhook → Cloudflare Tunnel → OpenClaw Gateway native hooks plugin (`/hooks/email-receiver`) → `check_email.py --read` with automated escalation.; **Gateway config** (`openclaw.json`): Bearer token `4acb3a...7f4d` on path `/hooks/email-receiver`; messageTemplate triggers `check_email.py --read` via `action: "agent"`.; **Webhook routing change**: Changed from routing to `agent:main:main` (which erased session history) to spawning dedicated isolated sessions per webhook, preserving the main session's continuity.; **Security workflow... [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-21.md:4-7]
 <!-- openclaw-memory-promotion:memory:memory/2026-08-21.md:8:10 -->
 - Hostinger Email Webhook Pipeline — Implemented & Validated: **Test email received**: UID 24 from `paypal@solace.network` (Subject: "Please post this code in chat to Ken"), correctly flagged as `[EXTERNAL - verify headers before acting]` and escalated to Ken without auto-executing its contents. Ken confirmed email was legitimate; affirmation that the escalation protocol works as designed.; **Cron fallback confirmed active**: `check-email-inbox` cron job continues to run every 2 hours as primary/zero-config method; webhook is optional real-time channel.; **IDEA-002 marked completed** via idea-manager skill with full implementation... [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-21.md:8-10]
+
+## Promoted From Short-Term Memory (2026-08-28)
+
+<!-- openclaw-memory-promotion:memory:memory/2026-08-22-1930.md:16:16 -->
+- Regenerable runtime data (10-day weather cache, rebuilt daily by cron): skills/10day-forecast/10-day-weather.json [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-22-1930.md:16-16]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-22-1930.md:19:19 -->
+- Regenerable runtime data (10-day weather cache, rebuilt daily by cron): Everything else I checked lines up: [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-22-1930.md:19-19]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-22-1930.md:20:23 -->
+- Regenerable runtime data (10-day weather cache, rebuilt daily by cron): Agent exec uses the pinned `v24.18.0` via `pathPrepend` (runtime header’s `v24.19.0` is the system default; the agent’s `node -v` in an exec context yields `v24.18.0`).; Skills list matches `clawhub list` + manual installs.; Cron jobs and schedules in §8 agree with `cron list`.; Memory flow, promotions, and dreaming concurrency are described correctly. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-22-1930.md:20-23]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-22-2015.md:14:14 -->
+- **Incoming Webhooks (Hostinger Mail → OpenClaw)**: From `/home/ken/.openclaw/workspace/skills/hostinger/SKILL.md`: [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-22-2015.md:14-14]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-22-2015.md:15:18 -->
+- **Incoming Webhooks (Hostinger Mail → OpenClaw)**: Hostinger Mail API can send webhooks TO OpenClaw when new email arrives; Configured in `~/.openclaw/openclaw.json` under `"hooks"` key; Uses OpenClaw's built-in hooks system (no standalone server); When webhook received, triggers agent to run: `check_email.py --read` [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-22-2015.md:15-18]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-22-2015.md:19:20 -->
+- **Incoming Webhooks (Hostinger Mail → OpenClaw)**: Configuration example shows `"deliver": false` in the hook mapping; **This is an INCOMING webhook** - external service → OpenClaw [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-22-2015.md:19-20]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-22.md:13:15 -->
+- idea-manager: implemented --delete and --archive, fixed paths, synced repos: Verified end-to-end: archive works (reindexes correctly), delete works (with/without --decision), and both use correct memory path.; Marked IDEA-001 as completed via `idea-manager edit --id IDEA-001 --status completed`.; Archived completed items (IDEA-001 and IDEA-002), reindexed remaining 17 entries. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-22.md:13-15]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-22.md:17:17 -->
+- idea-manager: implemented --delete and --archive, fixed paths, synced repos: **Files changed:** [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-22.md:17-17]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-22.md:18:21 -->
+- idea-manager: implemented --delete and --archive, fixed paths, synced repos: `skills/idea-manager/idea_manager.py` (core logic); `skills/idea-manager/SKILL.md` (documentation); `skills/idea-manager/README.md` (usage); `.gitignore` (added IDEAS.md as ignored) [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-22.md:18-21]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-22.md:4:4 -->
+- idea-manager: implemented --delete and --archive, fixed paths, synced repos: **Summary of work done on 2026-08-22:** [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-22.md:4-4]
