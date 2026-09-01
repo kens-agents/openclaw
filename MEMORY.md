@@ -46,23 +46,6 @@ MEMORY.md should contain only durable facts and standing rules—not time-bound 
 
 Daily observations belong in `memory/YYYY-MM-DD.md` and are accessible via memory search when needed.
 
-## Promoted From Short-Term Memory (2026-08-30)
-
-<!-- openclaw-memory-promotion:memory:memory/2026-08-24-2038.md:16:19 -->
-- **Top Picks**: **System76 Gazelle Pro (2026)**; **Why**: Designed *for* Linux (Pop!_OS pre-installed), optimized drivers, and excellent community support.; **Specs**: Up to Intel Core i9-14900H, NVIDIA RTX 4070, 64GB RAM, 4TB SSD, 14" OLED display.; **Ideal For**: Developers, gamers, and power users. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-24-2038.md:16-19]
-<!-- openclaw-memory-promotion:memory:memory/2026-08-24-2038.md:21:24 -->
-- **Top Picks**: **Framework Laptop 16 (2026)**; **Why**: Modular design (easily upgradeable/repairable), open-source firmware, and Linux-first philosophy.; **Specs**: AMD Ryzen 9 8940HS, Radeon 780M, 32GB RAM, 2TB NVMe, 16" 3K display.; **Ideal For**: Eco-conscious buyers and tinkerers. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-24-2038.md:21-24]
-<!-- openclaw-memory-promotion:memory:memory/2026-08-24-2038.md:26:29 -->
-- **Top Picks**: **Dell XPS 13 Developer Edition (2026)**; **Why**: Pre-installed Ubuntu LTS, thin/light design, and excellent battery life.; **Specs**: Intel Core i7-1460P, Iris Xe Graphics, 16GB RAM, 1TB SSD, 13.4" OLED.; **Ideal For**: Students, writers, and casual Linux users. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-24-2038.md:26-29]
-<!-- openclaw-memory-promotion:memory:memory/2026-08-24-2038.md:31:34 -->
-- **Top Picks**: **Lenovo ThinkPad T14s Gen 5 (2026)**; **Why**: Rugged build, long-term support, and ThinkPad’s legendary keyboard.; **Specs**: AMD Ryzen 7 PRO 8840U, Radeon 780M, 32GB RAM, 2TB PCIe, 14" IPS.; **Ideal For**: Professionals needing durability and legacy software compatibility. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-24-2038.md:31-34]
-<!-- openclaw-memory-promotion:memory:memory/2026-08-24.md:12:13 -->
-- FTV Dark-Shows Audit — POC context (Ken, 11:45 AM): Morning incident: Android Nextcloud text viewer left orphaned WebDAV lock on results.json → HTTP 423 upload failures; fixed by opening/closing file in web Text editor (LRN-20260824-001). Gateway/memory index healthy after morning re-index.; **Production direction (11:49 AM):** future version lives on the server, writes directly to a DB table (no files); final implementation likely PHP + Preact front end. Python script is reference only — copy uploaded to Nextcloud `/Dev/Projects/FTV check/ftv_check.py` as a "what worked / what didn't" starting point. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-24.md:12-13]
-<!-- openclaw-memory-promotion:memory:memory/2026-08-24.md:4:7 -->
-- FTV Dark-Shows Audit — POC context (Ken, 11:45 AM): ftv_check.py is an early **POC** for a future feature in Ken's app; this long run is testing endurance.; No ban or rate-limit from Internet Archive so far = good sign for the approach.; **Production plan:** reuse the Python script as prototype basis; Ken will sign up for an IA account + API token to allow more requests/minute.; **Division of labor (11:58 AM):** Ken is using another LLM to rewrite the back end on a DB with publishing capabilities. Bert's role = cleanup effort — ensuring production data is clean for initial import. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-24.md:4-7]
-<!-- openclaw-memory-promotion:memory:memory/2026-08-24.md:8:11 -->
-- FTV Dark-Shows Audit — POC context (Ken, 11:45 AM): **Roadmap context (12:16 PM):** This is the first dead-show sweep in 2 years → new DB starts with clean, freshly-verified data. Near-term focus: get the DB-based server up and running. Later: improved end-user viewer/front end, then ideas like the agent blog (IDEA-020).; **IA identifiers (12:00 PM):** Use verbatim, never normalize. IA doesn't normalize identifiers — any user can make up any identifier with no standard format. Same for file names inside items: no standard naming schema, varies per upload.... [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-24.md:8-11]
-
 ## Promoted From Short-Term Memory (2026-08-31)
 
 <!-- openclaw-memory-promotion:memory:memory/2026-08-25.md:12:14 -->
@@ -77,3 +60,18 @@ Daily observations belong in `memory/YYYY-MM-DD.md` and are accessible via memor
 - Crontask model fix — COMPLETED: Diagnosed `memory-promote-scan` failures: per-job hardcoded `model: "poolside/laguna-s-2.1:free"` (missing `openrouter/` prefix → "Unknown model") + dead fallback `inclusionai/ling-2.6-flash`.; Root cause: jobs bypassed the healthy global fallback chain in `openclaw.json`.; Fix: cleared per-job `model`/`fallbacks` on **all** cron jobs so they inherit `agents.defaults.model` from `openclaw.json`. Changes now happen in one place.; Model IDs are `provider/company/model` (e.g. `openrouter/poolside/laguna-s-2.1:free`).... [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-25.md:4-7]
 <!-- openclaw-memory-promotion:memory:memory/2026-08-25.md:8:9 -->
 - Crontask model fix — COMPLETED: Affected jobs: memory-promote-scan, weather-cache-update (first+second), weather-condition-log (first+second), bi-hourly-github-backup, Memory Dreaming Promotion ([managed-by=memory-core.short-term-promotion] — may regenerate hardcoded overrides on next regeneration; watch).; TOOLS.md updated: documented "don't hardcode cron model/fallbacks" rule. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-25.md:8-9]
+
+## Promoted From Short-Term Memory (2026-09-01)
+
+<!-- openclaw-memory-promotion:memory:memory/2026-08-26.md:13:13 -->
+- Morning (Telegram @kendawson session, 07:35–08:09 EDT): Wrote `~/Agents/openclaw-nextcloud/future-features.md` (5,507 bytes) capturing the full analysis: timeline, current CLI fields, available VTODO fields (STATUS, PERCENT-COMPLETE, COMPLETED), implementation approach using existing `_updateProperty` helper, and next steps. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-26.md:13-13]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-26.md:16:16 -->
+- Dreaming Check (13:27 EDT): Ken asked if dreaming ran last night. Verified via `openclaw memory status --deep` and DREAMS.md: [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-26.md:16-16]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-26.md:17:20 -->
+- Dreaming Check (13:27 EDT): Yes, dreaming ran at 3:00 AM EDT on Aug 26 (and Aug 25).; Diary entries for both dates say "A memory trace surfaced, but details were unavailable in this run."; Deep sleep section shows a recent deep run that repaired recall artifacts and rewrote the recall store.; Schedules confirmed active: light=0 3 * * *, deep=0 3 * * * (America/New_York). [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-26.md:17-20]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-26.md:23:23 -->
+- Model Switch Note (13:30 EDT): Ken noted he just switched models (this session continued on modelstudio/qwen3.8-27b). [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-26.md:23-23]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-26.md:5:8 -->
+- Morning (Telegram @kendawson session, 07:35–08:09 EDT): Cron check from previous night looked good.; Confirmed 10-day forecast JSON updated; weather condition-log.jsonl is actively building (emoji dataset).; Nextcloud tasks:; Reviewed "To Do List" calendar (8 pending tasks). [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-26.md:5-8]
+<!-- openclaw-memory-promotion:memory:memory/2026-08-26.md:9:12 -->
+- Morning (Telegram @kendawson session, 07:35–08:09 EDT): Marked "clean car" done via `tasks complete`.; Updated FreeTV server task description (~80% complete, still active) via `tasks edit`.; Found skill can READ but not SET arbitrary STATUS / PERCENT-COMPLETE values. Ken set IN-PROCESS + 79% via the Android app; skill read those back fine.; Created IDEA-019 (via idea-manager): contribute `--status` and `--percent-complete` options to the openclaw-nextcloud skill (`@keithvassallomt`). Plan: make code changes, test locally, then open PR on the dev's GitHub repo — if approved, he pushes to ClawHub. Deferred for now. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-26.md:9-12]
