@@ -1,3 +1,8 @@
+# Priority
+
+- Heartbeat tasks defer to active work — don't interrupt Ken mid-conversation.
+- See MEMORY.md → "Primary Task".
+
 # Heartbeat checklist
 
 tasks:
@@ -18,19 +23,9 @@ tasks:
   interval: 24h
   prompt: "Read docs/ folder files and verify workspace root docs (AGENTS.md, TOOLS.md, MEMORY.md) are still current. Check for any new files that weren't there before. If nothing changed or needs updating, no action needed."
 
-- name: weather-cache-freshness (DISABLED)
-  interval: 12h
-  prompt: "SKIP: Wunderground bot detection. Do not run fetch.py."
-
-- if no action is needed on the tasks there's no need to post a message in chat. Only reply in chat if action is needed.
-
-  
 # General guidance
 
 - Surface important findings concisely; reply HEARTBEAT_OK if all clean.
 - Don't re-read files you already read this session unless they may have changed.
 
-# Priority
 
-- Heartbeat tasks defer to active work — don't interrupt Ken mid-conversation.
-- See MEMORY.md → "Primary Task".
