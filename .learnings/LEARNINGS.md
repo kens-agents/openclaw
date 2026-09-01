@@ -88,3 +88,38 @@ User said "OK I did 1" referring to a fix option I'd presented. I interpreted it
 - Recurrence-Count: 1
 - First-Seen: 2026-09-01
 - Last-Seen: 2026-09-01
+
+---
+
+## [LRN-20260901-002] workflow: "I did X" / "I fixed X" = user already did it, do not redo
+
+**Logged**: 2026-09-01T20:05:00Z
+**Priority**: high
+**Status**: active
+**Area**: workflow, agent-self-discipline, user-communication
+
+### Summary
+When user says "I did X" or "I fixed X" (past tense), it means the action is already complete on the user's side. Do not interpret it as authorization to perform X. Acknowledge the report and move on; only act if the user explicitly asks ("can you do X?", "please do X", "you do X").
+
+### Examples (User-Verified Pattern, 2026-09-01)
+- "OK I did 1." → User completed option 1 themselves, NOT a request for agent to do it.
+- "I fixed the bug." → User fixed it, agent should not also try to fix it.
+- "I unlocked the GPG keyring." → User did it, agent should not unlock it.
+
+### Counter-examples (when agent SHOULD act)
+- "Can you do option 1?" → explicit request
+- "Please apply the fix" → explicit request
+- "Go ahead and do X" → explicit authorization
+- "You take care of X" → delegation
+
+### Lesson
+- Past tense reports from user = completion notice, not directive.
+- Only act when the user uses directive language (imperative, request, or explicit delegation).
+- When in doubt, ask: "Did you do this yourself, or are you asking me to do it?" — but only ask if there's actual ambiguity, not for every "I did X."
+
+### Metadata
+- Source: user_feedback
+- Pattern-Key: workflow.user-completed-not-directive
+- Recurrence-Count: 1
+- First-Seen: 2026-09-01
+- Last-Seen: 2026-09-01
