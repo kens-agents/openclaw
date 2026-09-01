@@ -36,7 +36,7 @@ Run `clawhub list` to see all installed skills. Focus on the ones marked as "Rea
 Quick checks before starting work:
 - Any active cron jobs that may need attention? (use `cron list`)
 - Any recent errors or failures in cron runs?
-- Is the weather cache fresh? (check `skills/10day-forecast/10-day-weather.json` modification time — if >24h stale, run `fetch.py`)
+- Is the weather cache fresh? (SKIP: Wunderground bot detection - do not run fetch.py)
 
 ## After startup
 

@@ -66,7 +66,7 @@ Daily observations belong in `memory/YYYY-MM-DD.md` and are accessible via memor
 ## Promoted From Short-Term Memory (2026-08-31)
 
 <!-- openclaw-memory-promotion:memory:memory/2026-08-25.md:12:14 -->
-- Weather cache: Cache updated to fresh 10-day forecast (Tue 8/25–Thu 9/3) after manual fetch at 10:11 AM.; Earlier 6:30 AM cron hit Wunderground timeout — silent failure (agentTurn status ok despite script failure).; Added retry/backoff to `fetch.py` + escalation instruction to both weather jobs. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-25.md:12-14]
+- **Weather Scraping Block (2026-08-31)**: Wunderground implemented server-side bot detection that blocks `urllib` requests from the server IP. All 10-day forecast crons and heartbeat checks are DISABLED. Parsing logic is still valid on local HTML, but live fetching is blocked. Do not attempt to refresh.
 <!-- openclaw-memory-promotion:memory:memory/2026-08-25.md:17:17 -->
 - Telegram escalation test: Throwaway test job: ran fetch.py with dead URL → failed after retries → `sessions_send` routed message to Telegram session. Confirmed routing works. [score=0.812 recalls=0 avg=0.620 source=memory/2026-08-25.md:17-17]
 <!-- openclaw-memory-promotion:memory:memory/2026-08-25.md:20:22 -->

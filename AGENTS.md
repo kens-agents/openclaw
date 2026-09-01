@@ -149,7 +149,7 @@ See `HEARTBEAT.md` for the heartbeat checklist and guidance.
 
 ## Skills & Weather Routing
 
-- **10-day forecast:** read `skills/10day-forecast/10-day-weather.json`; refresh only if missing or >24h old.
+- **10-day forecast:** CURRENTLY DISABLED due to server-side bot detection (Wunderground). Read `skills/10day-forecast/10-day-weather.json` for stale data; do NOT attempt to refresh.
 - **Weather routing:** today/now → built-in `weather` skill; this week/10-day/extended → `10day-forecast` skill; ambiguous → default to `weather`.
 
 ## Make It Yours

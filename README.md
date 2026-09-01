@@ -328,10 +328,10 @@ breaks, there's always a local + GitHub copy.
 | `bi-hourly-github-backup` | `5 * * * *` | Pushes workspace to GitHub. | Telegram on failure |
 | `memory-promote-scan` | `0 10,15,21 * * *` | **DISABLED 2026-08-26.** Scanned memory for promotion candidates; too many false positives polluted MEMORY.md. Manual curation only. | Telegram on failure |
 | `Memory Dreaming Promotion` | `0 3 * * *` | Automated memory consolidation sweep. | Telegram on failure |
-| `weather-cache-update-first-run` | `30 6 * * *` | Refreshes 10-day forecast cache. | Telegram on failure |
-| `weather-cache-update-second-run` | `30 18 * * *` | Refreshes 10-day forecast cache. | Telegram on failure |
-| `weather-condition-log-first-run` | `0 7 * * *` | Logs forecast conditions to condition-log.jsonl (emoji dataset, temporary ~2 wks). | Silent (no alert) |
-| `weather-condition-log-second-run` | `0 19 * * *` | Logs forecast conditions to condition-log.jsonl (emoji dataset, temporary ~2 wks). | Silent (no alert) |
+| `weather-cache-update-first-run` | `30 6 * * *` | [DISABLED] Refreshes 10-day forecast cache. | Telegram on failure |
+| `weather-cache-update-second-run` | `30 18 * * *` | [DISABLED] Refreshes 10-day forecast cache. | Telegram on failure |
+| `weather-condition-log-first-run` | `0 7 * * *` | [DISABLED] Logs forecast conditions to condition-log.jsonl. | Silent (no alert) |
+| `weather-condition-log-second-run` | `0 19 * * *` | [DISABLED] Logs forecast conditions to condition-log.jsonl. | Silent (no alert) |
 
 > **Cron gotcha (learned the hard way):** `trigger.script` is **code-evaluated**,
 > not a shell command — never put `cd … && …` or pipes in it (throws

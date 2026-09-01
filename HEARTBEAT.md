@@ -18,9 +18,9 @@ tasks:
   interval: 24h
   prompt: "Read docs/ folder files and verify workspace root docs (AGENTS.md, TOOLS.md, MEMORY.md) are still current. Check for any new files that weren't there before. If nothing changed or needs updating, no action needed."
 
-- name: weather-cache-freshness
+- name: weather-cache-freshness (DISABLED)
   interval: 12h
-  prompt: "Check the modification time of skills/10day-forecast/10-day-weather.json. If it's more than 24 hours old, run: python3 /home/ken/.openclaw/workspace/skills/10day-forecast/fetch.py to refresh it. If the cache is fresh, no action needed."
+  prompt: "SKIP: Wunderground bot detection. Do not run fetch.py."
 
 - if no action is needed on the tasks there's no need to post a message in chat. Only reply in chat if action is needed.
 

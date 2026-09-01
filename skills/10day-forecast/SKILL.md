@@ -6,6 +6,8 @@ metadata: {"clawdbot":{"emoji":"🌤️","requires":{"bins":["python3"]}}}
 ---
 
 # 10-Day Forecast
+**⚠️ STATUS: FETCHING DISABLED.** The Wunderground scraper is currently blocked by server-side bot detection. Do not attempt to run `fetch.py`.
+
 
 Render the cached 10-day extended forecast for Pleasant Garden, NC. Do NOT fetch live data per request — read the local cache.
 

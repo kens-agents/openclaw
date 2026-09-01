@@ -44,7 +44,7 @@ Replace current 3rd-party ad manager (random casino/crypto ads) with content-mat
 
 ---
 
-## [IDEA-004] Improve 10-day weather forecast for ClawHub publication
+## [IDEA-004] Improve 10-day weather forecast for ClawHub publication [ON HOLD - Server Blocking]
 
 **Logged**: 2026-08-23T21:33:33Z
 **Priority**: high

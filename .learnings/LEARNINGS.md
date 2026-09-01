@@ -48,4 +48,7 @@ Before writing tests for any new feature, we will:
 - Pattern-Key': workflow.test-review-first
 - Recurrence-Count: 1
 - First-Seen: 2026-08-28
-- Last-Seen: 2026-08-28
+- Last-Seen: 2026-08-28### 2026-08-31: Wunderground Bot Detection
+**What happened**: The `10day-forecast` scraper began failing. Analysis of a local HTML dump showed the data structure was still correct, but live `urllib` requests were failing.
+**Lesson**: Simple User-Agent spoofing is no longer sufficient for Wunderground; they are likely using IP-based blocking or TLS fingerprinting to detect non-browser traffic.
+**Action**: When a scraper that previously worked suddenly fails despite the HTML structure remaining the same, suspect server-side bot detection. Disable automated runs to avoid further flagging.
