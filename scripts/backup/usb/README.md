@@ -7,7 +7,7 @@ Backs up the OpenClaw agent's restore-critical state to a removable drive.
 Driven by `backup-manifest.json`. Current sources:
 
 - `/home/ken/.openclaw/workspace` — the agent "brain": memory, skills,
-  scripts, AGENTS/SOUL/USER/MEMORY/TOOLS/IDENTITY/HEARTBEAT.md, etc.
+  scripts, AGENTS/SOUL/USER/MEMORY/IDENTITY.md, etc.
   This is the restore target on a fresh OpenClaw install.
 - `/home/ken/.openclaw/openclaw.json` — config. **GPG-encrypted** before
   archiving (it contains real tokens in plaintext on disk). Encrypted to

@@ -1,6 +1,6 @@
 # Nextcloud Deck Methodology
 
-Workspace reference guide for Nextcloud Deck conventions. For behavioral rules, see [MEMORY.md](../MEMORY.md); for command usage, see [TOOLS.md](../TOOLS.md).
+Workspace reference guide for Nextcloud Deck conventions. For behavioral rules, see [MEMORY.md](../MEMORY.md); for command usage, see the `## Tools` section of [AGENTS.md](../AGENTS.md).
 
 ## Two-Tier Model
 
@@ -97,4 +97,4 @@ Project board: <Board Name> (Deck) — <board URL>
 - If unsure whether work qualifies as "code", ask Ken
 
 ---
-*For operational commands, see [TOOLS.md](../TOOLS.md). Behavioral rules live in [MEMORY.md](../MEMORY.md).*
+*For operational commands, see the `## Tools` section of [AGENTS.md](../AGENTS.md). Behavioral rules live in [MEMORY.md](../MEMORY.md).*

@@ -9,7 +9,7 @@ to the appropriate workspace file. Keep each file focused on its role.
 |---------------|------------|---------|
 | Durable standing fact or "always/never" rule | `MEMORY.md` | "Gateway IS the agent's runtime — never kill or restart it." |
 | Workflow, process, or account-boundary rule | `AGENTS.md` | "Fork+PR discipline is absolute — never push to `kendawson-online` branches." |
-| Environment-specific tool how-to or gotcha | `TOOLS.md` | "`npm audit fix --force` can introduce SemVer-major breaking changes." |
+| Environment-specific tool how-to or gotcha | `## Tools` section of `AGENTS.md` | "`npm audit fix --force` can introduce SemVer-major breaking changes." |
 | Personality, communication style, or behavioral principle | `SOUL.md` | "Be genuinely helpful, not performatively helpful." |
 | User preference, profile fact, or verified personal detail | `USER.md` | "Ken prefers concise progress updates during implementation work." |
 | Detailed reference or long-form documentation | `docs/` | "Memory search uses a local embedding model ..." |
@@ -42,7 +42,7 @@ the context file.
 
 - `MEMORY.md` → one-line rule + optional link to `docs/`
 - `AGENTS.md` → workflow rule + optional link to `docs/`
-- `TOOLS.md` → pointer + link to full guide in `docs/`
+- `## Tools` section of `AGENTS.md` → pointer + link to full guide in `docs/`
 - `USER.md` → directive + optional anecdote or note
 
 ## Avoid

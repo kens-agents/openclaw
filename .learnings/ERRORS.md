@@ -181,7 +181,7 @@ Additionally, the script should distinguish between "API returned empty because 
 
 ### Resolution
 - **Resolved**: 2026-08-08T11:56:00Z
-- **Commit**: `scripts/check_pr_status.py` fixed — added `?state=all` to `gh api` call, made script generic with `--repo`, `--pr`, `--state-file`, `--debug` CLI flags, and verified it detects the `open → closed` transition. The `check-pr-status-openclaw-nextcloud` heartbeat task in `HEARTBEAT.md` has been removed since the PRs are now merged and monitoring is no longer needed.
+- **Commit**: `scripts/check_pr_status.py` fixed — added `?state=all` to `gh api` call, made script generic with `--repo`, `--pr`, `--state-file`, `--debug` CLI flags, and verified it detects the `open → closed` transition. The `check-pr-status-openclaw-nextcloud` heartbeat task has been removed since the PRs are now merged and monitoring is no longer needed.
 - **Notes**: PRs #15 and #16 in `keithvassallomt/openclaw-nextcloud` were both merged (Aug 8 10:44–10:58 UTC) with passing CI ("committed bundle matches index.js"). The fixes (CalDAV STATUS filter, Deck DELETE Content-Type) are now upstream. No local action required — the monitoring heartbeat check was the only consumer of this script for these PRs.
 
 ---
@@ -246,11 +246,11 @@ Result: Task still showed NEEDS-ACTION in subsequent tasks list query
 
 ### Suggested Fix
 - Use `tasks complete --uid <uid>` instead of `tasks edit --uid <uid> --status COMPLETED`.
-- Documented in TOOLS.md under "openclaw-nextcloud Tasks — Completing tasks" and LEARNINGS.md as [LRN-20260808-002].
+- Documented in the `## Tools` section of `AGENTS.md` under "openclaw-nextcloud Tasks — Completing tasks" and LEARNINGS.md as [LRN-20260808-002].
 
 ### Metadata
 - Reproducible: yes
-- Related Files: skills/@keithvassallomt/openclaw-nextcloud/scripts/nextcloud.js, TOOLS.md
+- Related Files: skills/@keithvassallomt/openclaw-nextcloud/scripts/nextcloud.js
 - Pattern-Key: shell.cli-arg-silently-ignored
 - Recurrence-Count: 1
 - First-Seen: 2026-08-08
@@ -258,7 +258,7 @@ Result: Task still showed NEEDS-ACTION in subsequent tasks list query
 
 ### Resolution
 - **Resolved**: 2026-08-08T12:25:00Z
-- **Notes**: Root cause was a misunderstanding of the CLI command structure, not a bug in the skill. The fix is to use the correct `tasks complete` subcommand. Documented as a tool gotcha in TOOLS.md and a best_practice learning in LEARNINGS.md.
+- **Notes**: Root cause was a misunderstanding of the CLI command structure, not a bug in the skill. The fix is to use the correct `tasks complete` subcommand. Documented as a tool gotcha in the `## Tools` section of `AGENTS.md` and a best_practice learning in LEARNINGS.md.
 
 ---
 

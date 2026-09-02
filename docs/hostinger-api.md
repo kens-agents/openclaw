@@ -1,6 +1,6 @@
 # Hostinger API Reference
 
-This document covers workspace-specific Hostinger API details that support the behavioral rules in `MEMORY.md` and environment how-tos in `TOOLS.md`.
+This document covers workspace-specific Hostinger API details that support the behavioral rules in `MEMORY.md` and environment how-tos in the `## Tools` section of `AGENTS.md`.
 
 ## Three-Layer API Architecture
 
@@ -95,4 +95,4 @@ cron-based polling (`check-email-inbox`, every 2h) remains the primary method.
 | em3k.org | 2027 |
 | jesusprayer.net | 2027 |
 
-> ℹ️ See `TOOLS.md` for implementation guidelines and `MEMORY.md` for behavioral rules (e.g., email signature requirements). All Hostinger scripts now live in `skills/hostinger/`.
+> ℹ️ See the `## Tools` section of `AGENTS.md` for implementation guidelines and `MEMORY.md` for behavioral rules (e.g., email signature requirements). All Hostinger scripts now live in `skills/hostinger/`.

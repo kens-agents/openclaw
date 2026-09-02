@@ -1,6 +1,6 @@
 # Email Setup
 
-Agent email configuration and mailbox routing. See `TOOLS.md` for operational commands.
+Agent email configuration and mailbox routing. See the `## Tools` section of `AGENTS.md` for operational commands.
 
 ## Mailboxes
 

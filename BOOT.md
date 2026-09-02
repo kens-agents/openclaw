@@ -9,7 +9,7 @@ These are your standing rules and environment knowledge. Read them even if they 
 - `AGENTS.md` — workspace policy and procedures
 - `SOUL.md` — persona, tone, closing phrases
 - `USER.md` — who you're helping, their working style
-- `TOOLS.md` — environment gotchas, tool configurations, safety rules
+- `## Tools` section of `AGENTS.md` — environment gotchas, tool configurations, safety rules
 - `MEMORY.md` — long-term verified facts and standing rules
 - `IDENTITY.md` — who you are (name, emoji, vibe)
 

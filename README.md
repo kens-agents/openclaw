@@ -77,7 +77,7 @@ via `node-llama-cpp`, configured in `openclaw.json` under `memorySearch`.
   verified personal facts live there.
 - **Workflow and behavior rules belong in `AGENTS.md`.** How the agent operates,
   red lines, and tool conventions go there.
-- **How-tos and tool gotchas belong in `TOOLS.md`.** Environment-specific
+- **How-tos and tool gotchas belong in the `## Tools` section of `AGENTS.md`.** Environment-specific
   procedures and caveats live there.
 - **Link to `docs/` for detail.** Keep injected context files compact.
 - **Follow links when you need detail.** When a main file references a `docs/`
@@ -97,11 +97,11 @@ via `node-llama-cpp`, configured in `openclaw.json` under `memorySearch`.
 | `SOUL.md` | Agent persona + communication style (closing-phrase rules, mood-matching). |
 | `USER.md` | About Ken — working style ("thinks out loud"), contact, email. Detail in `docs/email-setup.md`. |
 | `MEMORY.md` | **Durable standing rules** — the canonical "always/never" truths. |
-| `TOOLS.md` | Environment-specific how-tos + tool gotchas. Detail in `docs/`. |
+| `## Tools` section of `AGENTS.md` | Environment-specific how-tos + tool gotchas. Detail in `docs/`. |
 | `IDEAS.md` | Forward-looking / theoretical ideas with **no solid plan yet**. |
 | `IDENTITY.md` | Agent name/vibe/avatar. |
 | `BOOT.md` | Session startup checklist — read on every new session or cold start. |
-| `HEARTBEAT.md` | Heartbeat checklist (periodic agent turns in main session). |
+| Heartbeat (automations) | Heartbeat checklist managed via automations (periodic agent turns in main session). |
 | `memory/` | Daily timeline logs (`YYYY-MM-DD.md`). Raw "what happened when." |
 | `.learnings/` | Self-improvement logs: `ERRORS.md`, `LEARNINGS.md`, `FEATURE_REQUESTS.md`. |
 | `skills/` | Installed skills (see §5 below). |
@@ -111,7 +111,7 @@ via `node-llama-cpp`, configured in `openclaw.json` under `memorySearch`.
 
 **Filing rule (where does a note belong?):**
 - *Verified, settled truth* → `MEMORY.md`
-- *How-to / gotcha* → `TOOLS.md`
+- *How-to / gotcha* → `## Tools` section of `AGENTS.md`
 - *Detailed reference guide* → `docs/`
 - *Undecided / future idea, no plan* → `IDEAS.md`
   - **Note**: Always use the `idea-manager` skill to interact with IDEAS.md — never edit it directly to prevent format drift.

@@ -1,6 +1,6 @@
 # Git / GitHub Workflow
 
-Agent→Ken code workflow and git conventions. For behavioral rules, see [MEMORY.md](../MEMORY.md); for environment setup, see [TOOLS.md](../TOOLS.md).
+Agent→Ken code workflow and git conventions. For behavioral rules, see [MEMORY.md](../MEMORY.md); for environment setup, see the `## Tools` section of [AGENTS.md](../AGENTS.md).
 
 ## Agent→Ken Code Workflow (CANONICAL)
 

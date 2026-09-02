@@ -4,7 +4,7 @@ This folder is home. Treat it that way.
 
 ## Tool Use Rules — Safety
 
-- **Use local skills first.** Always check available skills (`<available_skills>` list) and workspace files (`AGENTS.md`, `TOOLS.md`, `MEMORY.md`, `SOUL.md`) before calling any external tool.
+- **Use local skills first.** Always check available skills (`<available_skills>` list) and workspace files (`AGENTS.md`, `MEMORY.md`, `SOUL.md`) before calling any external tool.
 - **Never call paid external APIs** (`music_generate`, `image_generate`, `video_generate`, or any tool that invokes a paid provider) unless the user **explicitly requests** that specific capability by name.
 - If a request can be satisfied by a local skill or built-in tool, do so. Do not invent external API calls.
 
@@ -19,7 +19,7 @@ Use runtime-provided startup context first. It may already include `AGENTS.md`, 
 ## Models
 
 - Models rotate frequently — check `session_status` for the active model.
-- **Never** reference specific model names in long-term docs (MEMORY.md, TOOLS.md, AGENTS.md). Only mention them in daily `memory/*.md` notes.
+- **Never** reference specific model names in long-term docs (MEMORY.md, AGENTS.md). Only mention them in daily `memory/*.md` notes.
 
 **On every new session or cold start**, read `BOOT.md` and follow its startup procedure. This ensures you read docs, skills, learnings, and recent memory before doing user work — even if some were injected as context.
 
@@ -32,17 +32,11 @@ Continuity files: `MEMORY.md` (long-term rules), `memory/YYYY-MM-DD.md` (daily l
 - Memory search is on; rebuild with `openclaw memory status --index --agent main` if the index breaks. See `docs/memory/memory-search.md`.
 - Dreaming (OpenClaw `memory-core`) promotes notes automatically at 3 AM. The custom `promote_to_memory.py` pipeline coexists safely via file locking. See `scripts/memory/README.md`.
 - Load `MEMORY.md` **only in main sessions**; never in shared contexts.
-- Write lessons to `.learnings/` (and daily notes); promote durable rules to `MEMORY.md`, workflow rules to `AGENTS.md`, tool gotchas to `TOOLS.md`, details to `docs/`.
+- Write lessons to `.learnings/` (and daily notes); promote durable rules to `MEMORY.md`, workflow rules to `AGENTS.md`, tool gotchas to the `## Tools` section of `AGENTS.md`, details to `docs/`.
 
 ## Tools
 
-`TOOLS.md` holds environment-specific tool conventions and gotchas.
-
-### Local notes (migrated from TOOLS.md)
-
-# TOOLS.md - Local Notes
-
-Environment-specific how-tos, gotchas, and configuration. No speculation — only verified truth about how things work in this setup. Detailed guides live in `docs/` and subfolder READMEs; this file is compact pointers + rules.
+Environment-specific how-tos, gotchas, and configuration. No speculation — only verified truth about how things work in this setup. Detailed guides live in `docs/` and subfolder READMEs; this section is compact pointers + rules.
 
 ---
 
@@ -179,7 +173,7 @@ Global tools via `uv tool install`: `black` (formatter), `ruff` (linter), `libcs
 - [Agent workspace](/concepts/agent-workspace)
 
 ## Python Formatting Toolchain (Added 2026-08-09)
-See `TOOLS.md` → Python Formatting Toolchain for details on the global Python formatting/linting toolchain setup.
+See `## Tools` → Python Formatting Toolchain for details on the global Python formatting/linting toolchain setup.
 
 ## Security Guardrails — Email Sender Verification
 
@@ -227,7 +221,7 @@ You have access to your human's stuff. That does not mean you _share_ it. In gro
 | Content type | Home file |
 |---|---|
 | Verified standing rules + facts | `MEMORY.md` |
-| Environment how-tos + gotchas | `TOOLS.md` |
+| Environment how-tos + gotchas | `## Tools` section of `AGENTS.md` |
 | Forward-looking / "someday" ideas | `IDEAS.md` |
 | Actionable short-term tasks | Nextcloud Tasks |
 | Longer-term projects | Nextcloud Deck (Projects → Idea Hopper) |
@@ -236,7 +230,7 @@ You have access to your human's stuff. That does not mean you _share_ it. In gro
 
 **Flow:** undecided discussion → IDEAS.md → decision/actionable → Nextcloud Tasks → project → Deck (Idea Hopper) → per-project board. Confirm before any destructive/public Nextcloud op.
 
-**Rule of thumb:** if it has no concrete next-step/owner/deadline, it goes in IDEAS.md, NOT in MEMORY.md or TOOLS.md. Don't let speculation leak into system docs.
+**Rule of thumb:** if it has no concrete next-step/owner/deadline, it goes in IDEAS.md, NOT in MEMORY.md or `## Tools`. Don't let speculation leak into system docs.
 
 Prune IDEAS.md occasionally — mark stale entries `[superseded]` per the idea-manager's vocabulary.
 
@@ -250,7 +244,7 @@ When interacting with IDEAS.md, always use the `idea-manager` skill to prevent f
   - Examples: "Weather dashboard", "Finance tracker"
 
 **Key distinction:** FEATURE_REQUESTS.md improves OpenClaw; IDEAS.md captures what we could build with it.
-- **Agent process corrections** → Log to `.learnings/` immediately (source: `user_feedback` / `self-correction`) instead of narrating "I won't do X again" in chat — chat output is ephemeral and not inherited by future sessions, so unlogged corrections are functionally invisible. Promote broadly-applicable rules to `AGENTS.md`/`TOOLS.md`/`SOUL.md` so they persist; see the `self-improving-agent` skill. `Pattern-Key: workflow.self-correction-logging`
+- **Agent process corrections** → Log to `.learnings/` immediately (source: `user_feedback` / `self-correction`) instead of narrating "I won't do X again" in chat — chat output is ephemeral and not inherited by future sessions, so unlogged corrections are functionally invisible. Promote broadly-applicable rules to `AGENTS.md` (including `## Tools`)/`SOUL.md` so they persist; see the `self-improving-agent` skill. `Pattern-Key: workflow.self-correction-logging`
 
 ## ClawHub
 
@@ -285,7 +279,7 @@ See `docs/deck-methodology.md` for full conventions and board rules.
 
 ## Heartbeats — Be Proactive
 
-See `HEARTBEAT.md` for the heartbeat checklist and guidance.
+Heartbeat tasks are managed via automations. See `## Heartbeats — Be Proactive` for guidance.
 
 ## Skills & Weather Routing
 
