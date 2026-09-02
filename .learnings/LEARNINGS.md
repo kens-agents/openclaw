@@ -123,3 +123,122 @@ When user says "I did X" or "I fixed X" (past tense), it means the action is alr
 - Recurrence-Count: 1
 - First-Seen: 2026-09-01
 - Last-Seen: 2026-09-01
+
+---
+
+## [LRN-20260901-003] config: GPG agent TTL must match unlock frequency, not just cron interval
+
+**Logged**: 2026-09-01T20:37:00Z
+**Priority**: medium
+**Status**: active
+**Area**: config, gpg, hostinger, workflow
+
+### Summary
+When extending GPG agent cache TTL to reduce unlock prompts, set both `default-cache-ttl` and `max-cache-ttl` to the same value (86400 = 24h), not just to the cron interval. The user's expectation is "unlock once per day" — matching their login script behavior, not "unlock once per cron cycle."
+
+### The Trap
+Setting `default-cache-ttl` to 7200 (2h, matching cron interval) caused the keyring to lock between cron runs because:
+- `default-cache-ttl` counts from last *activity* (or unlock, if no activity)
+- The cron's `pass show` call may not count as "activity" for gpg-agent's cache purposes
+- Time-of-day gaps can exceed the 2h window even with regular cron runs
+
+### The Fix
+Set both TTLs to 86400 (24h):
+```
+default-cache-ttl 86400
+max-cache-ttl 86400
+```
+
+This means: one unlock lasts the full 24h regardless of activity patterns. Matches the user's login-script behavior.
+
+### Lesson
+- When the user says "once per day" or "once per X hours," set TTL to that exact value, not to the trigger interval.
+- The cron's gpg access may not extend the cache timer — it just tests unlock status.
+- If the user reports "I have to unlock more than I used to," suspect the TTL was set to a cron-interval value instead of a session-length value.
+
+### Metadata
+- Source: user_feedback
+- Pattern-Key: config.gpg-ttl-session-length
+- Recurrence-Count: 1
+- First-Seen: 2026-09-01
+- Last-Seen: 2026-09-01
+
+---
+
+## [LRN-20260901-004] workflow: skill requests — find, read, execute, answer. No spinning.
+
+**Logged**: 2026-09-01T20:46:00Z
+**Priority**: high
+**Status**: active
+**Area**: workflow, agent-self-discipline, user-communication
+
+### Summary
+When Ken asks a question that maps to a skill, the correct flow is: identify the skill → read its SKILL.md → execute → answer. Do not spend time hunting for paths, second-guessing, or running exploratory commands. Go straight to the answer.
+
+### What Went Wrong
+On "what's the current internet time?" I:
+1. Tried to read the SKILL.md at a guessed path (failed)
+2. Spawned a `find` subprocess to locate the SKILL.md (hung)
+3. Had to be told twice to just read the file
+4. Took ~2 minutes to produce a 3-character answer
+
+### The Correct Flow
+1. Look at `<available_skills>` for a matching skill name
+2. Read `skills/<name>/SKILL.md` (or scoped variant `skills/@owner/<name>/SKILL.md`) directly
+3. Run the script or do what the skill says
+4. Output the result
+
+### Lesson
+- Skills live in `~/.openclaw/workspace/skills/` or `~/.openclaw/workspace/skills/@owner/`. Just go there.
+- Never use `find` to locate a SKILL.md when the name is known.
+- If the SKILL.md is at a guessed path and the read fails, try the scoped variant — don't `find`.
+- Execute and answer. The user wants the answer, not the journey.
+
+### Metadata
+- Source: user_feedback
+- Pattern-Key: workflow.skill-direct-execution
+- Recurrence-Count: 1
+- First-Seen: 2026-09-01
+- Last-Seen: 2026-09-01
+
+---
+
+## [LRN-20260901-005] workflow: memory_search before answering — not just for prior work, for any "do I know this?" check
+
+**Logged**: 2026-09-01T20:52:00Z
+**Priority**: high
+**Status**: active
+**Area**: workflow, memory, agent-self-discipline
+
+### Summary
+Ken planted a memory test seed ("xertz" definition in `memory/2026-08-12.md`) specifically to check whether I run memory_search before answering knowledge questions. I failed — I answered from training data instead. The seed explicitly said: if asked, memory_search should find it. I never searched.
+
+### The Correct Rule
+**memory_search first, training data fallback.**
+
+When asked anything that *might* be in memory (definitions, preferences, prior decisions, names, dates, facts, slang terms, etc.), run `memory_search` before answering. Only reach for training-data knowledge when memory returns nothing relevant.
+
+### Why This Matters
+- Training data is general; memory is *Ken-specific*. Conflating them gives Ken generic answers when he wants his own context.
+- The seed entries are deliberate test surfaces. Skipping memory_search means I'm not actually using my memory — I'm just being a generic LLM.
+- "Use memory" is a core competency, not an optional check.
+
+### The Failure Pattern
+1. Ken asks a factual question
+2. I draw on training weights (always available, always tempting)
+3. I give a plausible-sounding answer
+4. Ken notices I never searched memory
+5. Ken's trust in my memory system erodes
+
+### The Fix
+- Default to `memory_search` for any "do I know this?" question
+- Cite `Source: <path#line>` when memory has the answer
+- Only fall back to training data when memory is empty or low-confidence
+- If unsure whether to search: search. Cheap, fast, and respects the system prompt's "Mandatory recall step"
+
+### Metadata
+- Source: user_feedback
+- Pattern-Key: workflow.memory-search-first
+- Recurrence-Count: 1
+- First-Seen: 2026-09-01
+- Last-Seen: 2026-09-01
