@@ -1,107 +1,131 @@
 ---
 name: "search-clawdocs"
-description: "Unified OpenClaw documentation retrieval skill that combines clawddocs discovery with web_fetch retrieval for efficient documentation lookup"
+description: "Unified OpenClaw documentation retrieval skill that searches the local OpenClaw docs checkout at /home/ken/Agents/openclaw/docs"
 ---
 
 # Search ClawDocs Skill
 
 ## Purpose
-Provides a unified workflow for finding and retrieving OpenClaw documentation by combining the discovery capabilities of the clawddocs skill with the content retrieval power of web_fetch.
+Provides a unified workflow for finding and retrieving OpenClaw documentation from the local docs checkout at `/home/ken/Agents/openclaw/docs/`. Uses grep to search the local markdown files directly — no network requests needed.
 
 ## When to Use
 Use this skill when you need to:
 - Find specific OpenClaw documentation by topic or keyword
-- Retrieve the full content of a documentation page  
+- Retrieve the full content of a local documentation page
 - Search through documentation for specific information
-- Get started with understanding a Clawdbot feature or concept
+- Get started with understanding an OpenClaw feature or concept
 
 ## How It Works
 This skill follows a two-step process:
-1. **Discovery Phase**: Use clawddocs helper scripts (sitemap.sh, search.sh) to find the correct documentation path
-2. **Retrieval Phase**: Use web_fetch to fetch and extract the actual content from docs.clawd.bot
+1. **Discovery Phase**: Use grep to search the local docs for relevant files
+2. **Retrieval Phase**: Read the local markdown files directly to extract content
 
-## Workflow
-
-### Quick Reference
+## Quick Reference
 
 | User wants... | Do this |
 |---------------|---------|
-| Find documentation by keyword | Run `./scripts/search.sh <keyword>` then fetch results |
-| Get overview of all documentation | Run `./scripts/sitemap.sh` |
-| See recently updated documentation | Run `./scripts/recent.sh <days>` |
-| Retrieve a specific documentation page | Use `web_fetch --url "https://docs.openclaw.ai/concepts/<path>"` |
-| Follow the documentation decision tree | Apply the clawddocs decision tree logic |
+| Find documentation by keyword | `grep -rn -i "<keyword>" /home/ken/Agents/openclaw/docs/ --include="*.md"` |
+| Get overview of all documentation | List directories under `/home/ken/Agents/openclaw/docs/` |
+| Search a specific area | grep within that area: `grep -rn -i "<keyword>" /home/ken/Agents/openclaw/docs/concepts/` |
+| Retrieve a specific documentation page | `read /home/ken/Agents/openclaw/docs/<path>/<file>.md` |
+| Follow the documentation decision tree | Apply the decision tree below |
 
 ## Important Rules
 
-1. **Always start with discovery** - Use clawddocs scripts to find the correct documentation path before attempting retrieval
-2. **Verify the path exists** - If a search returns multiple results, examine them to choose the most relevant
-3. **Use web_fetch for retrieval** - Always fetch content via web_fetch rather than trying to parse scripts output
-4. **Cite your sources** - When providing documentation content, always reference the original URL
-5. **Handle errors gracefully** - If web_fetch fails, suggest verifying the URL or trying alternative search terms
+1. **Always start with grep search** — Search the local docs to find relevant files before reading them
+2. **Verify the path exists** — If a search returns multiple results, examine them to choose the most relevant
+3. **Read local files directly** — Use the `read` tool on local markdown files instead of web_fetch
+4. **Cite your sources** — When providing documentation content, reference the local file path
+5. **Handle errors gracefully** — If grep finds nothing, try alternative search terms or broader directories
 
-## Discovery Phase - Clawddocs Decision Tree
+## Discovery Phase - Documentation Decision Tree
 
 Use this decision tree to identify what documentation you need:
 
 | If you're asking... | Then check... |
 |---------------------|---------------|
-| "How do I set up X?" | `providers/` or `start/` directories |
-| "Why isn't X working?" | Troubleshooting sections (`debugging`, `gateway/troubleshooting`, `providers/troubleshooting`, `tools/browser-linux-troubleshooting`) |
-| "How do I configure X?" | `gateway/` or `concepts/` directories |
-| "What is X?" | `concepts/` directory |
-| "How do I automate X?" | `automation/` directory |
-| "How do I install/deploy?" | `install/` or `platforms/` directories |
+| "How do I set up X?" | `docs/concepts/` or `docs/start/` or `docs/install/` |
+| "Why isn't X working?" | `docs/gateway/diagnostics.md`, `docs/help/debugging.md`, `docs/gateway/troubleshooting` |
+| "How do I configure X?" | `docs/gateway/` or `docs/concepts/` |
+| "What is X?" | `docs/concepts/` directory |
+| "How do I automate X?" | `docs/automation/` directory |
+| "How do I install/deploy?" | `docs/platforms/` or `docs/install/` directories |
+| "What tools are available?" | `docs/concepts/agent-workspace.md`, `docs/tools/` |
+| "How do skills work?" | `docs/concepts/` and `docs/tools/skills.md` |
+| "How do cron jobs work?" | `docs/automation/cron-jobs.md` |
+| "How do hooks work?" | `docs/automation/hooks.md` |
 
-### Discovery Scripts
-Once you know where to look, use these scripts:
-- `./scripts/sitemap.sh` - Show all docs by category
-- `./scripts/search.sh <keyword>` - Find docs by keyword
-- `./scripts/recent.sh <days>` - Docs updated in last N days
+### Documentation Directory Structure
 
-## Retrieval Phase - Web Fetch Usage
+The local docs are organized as follows:
 
-Once you have identified the documentation path from the discovery phase:
+| Directory | Contents |
+|-----------|----------|
+| `docs/concepts/` | Core concepts: agent workspace, memory, sessions, tools, etc. |
+| `docs/gateway/` | Gateway configuration: config, tools, channels, plugins, etc. |
+| `docs/automation/` | Automation: cron jobs, hooks, taskflow, etc. |
+| `docs/tools/` | Tool documentation: exec, browser, skills, etc. |
+| `docs/help/` | Help topics: FAQ, debugging, environment, etc. |
+| `docs/cli/` | CLI documentation |
+| `docs/platforms/` | Platform-specific docs |
+| `docs/channels/` | Channel-specific docs |
+| `docs/plugins/` | Plugin documentation |
+| `docs/nodes/` | Node documentation |
+| `docs/reference/` | Reference docs, templates, schemas |
+| `docs/web/` | Web UI documentation |
+
+## Retrieval Phase - Local File Reading
+
+Once you have identified the documentation path:
 
 ### Basic Usage
 ```bash
-web_fetch --url "https://docs.openclaw.ai/concepts/<documentation-path>"
+read /home/ken/Agents/openclaw/docs/<directory>/<file>.md
 ```
 
 ### Examples
-- Memory documentation: `web_fetch --url "https://docs.openclaw.ai/concepts/memory"`
-- User model: `web_fetch --url "https://docs.openclaw.ai/concepts/user-model"`
-- Agent workspace: `web_fetch --url "https://docs.openclaw.ai/concepts/agent-workspace"`
-- Webhook automation: `web_fetch --url "https://docs.openclaw.ai/concepts/automation/webhook"`
+- Memory documentation: `read /home/ken/Agents/openclaw/docs/concepts/memory.md`
+- User model: `read /home/ken/Agents/openclaw/docs/concepts/user-model.md`
+- Agent workspace: `read /home/ken/Agents/openclaw/docs/concepts/agent-workspace.md`
+- Webhook automation: `read /home/ken/Agents/openclaw/docs/automation/webhook.md`
+- Gateway configuration: `read /home/ken/Agents/openclaw/docs/gateway/configuration.md`
+- Skills documentation: `read /home/ken/Agents/openclaw/docs/tools/skills.md`
 
-### Options
-- `--extractMode markdown` (default) - Extract as markdown
-- `--extractMode text` - Extract as plain text
-- Default behavior is usually sufficient for documentation
+### Search with grep
+```bash
+# Search all docs for a keyword
+grep -rn -i "webhook" /home/ken/Agents/openclaw/docs/ --include="*.md"
+
+# Search in a specific directory
+grep -rn -i "thinking" /home/ken/Agents/openclaw/docs/concepts/ --include="*.md"
+
+# Search with context (show lines around match)
+grep -rn -C 3 -i "TOOLS.md" /home/ken/Agents/openclaw/docs/ --include="*.md"
+```
 
 ## Example Interaction
 
 **User**: "How do I configure webhook retries in OpenClaw?"
 
 **Process**:
-1. **Decision Tree**: "How do I configure X?" → Check `gateway/` or `concepts/`
-2. **Search**: Run `./scripts/search.sh webhook` → finds `automation/webhook` 
-3. **Retrieval**: Run `web_fetch --url "https://docs.openclaw.ai/concepts/automation/webhook"`
-4. **Response**: Provide the retrieved content with citation: "Source: https://docs.openclaw.ai/concepts/automation/webhook"
+1. **Decision Tree**: "How do I configure X?" → Check `docs/gateway/` or `docs/concepts/`
+2. **Search**: `grep -rn -i "webhook" /home/ken/Agents/openclaw/docs/ --include="*.md"` → finds `docs/automation/cron-jobs.md`, `docs/gateway/configuration.md`, etc.
+3. **Read**: Read the relevant files to get the full details
+4. **Response**: Provide the retrieved content with citation: "Source: /home/ken/Agents/openclaw/docs/automation/cron-jobs.md"
 
 ## Dependencies
-- Requires the `clawddocs` skill to be installed (provides discovery scripts)
-- Uses the built-in `web_fetch` tool for content retrieval
-- No additional binaries, environment variables, or external dependencies needed
+- No external dependencies
+- Uses the built-in `read` and `grep` tools for local file access
+- No network requests needed — all docs are local
 
 ## Output Format
 Returns the retrieved documentation content in markdown format, preserving the original document structure and formatting.
 
 ## Notes
-- **Complementary Skill**: This skill enhances but does not replace `clawddocs` - you may still use clawddocs directly for discovery-only tasks
-- **Advanced Option**: For complex semantic searches, consider using the full-text index if available (requires installing `qmd` and running `./scripts/build-index.sh`)
-- **Citation Required**: Always include the source URL when sharing documentation content retrieved with this skill
-- **Error Handling**: If a documentation page is not found (404), verify the path spelling or try alternative search terms
+- **Source**: All documentation is sourced from the local checkout at `/home/ken/Agents/openclaw/docs/`
+- **Citation**: Always include the local file path when sharing documentation content
+- **Updates**: The local docs reflect the OpenClaw version at the time the repository was cloned. To get the latest docs, re-clone or pull the repository.
+- **Error Handling**: If a documentation page is not found via grep, verify the path spelling or try alternative search terms
 
 ## Version
-v1.0.0
+v2.0.0 — Updated to use local docs checkout instead of web_fetch

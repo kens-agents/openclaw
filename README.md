@@ -163,14 +163,13 @@ secrets live off-GitHub. See `docs/credentials.md` for the full entry table.
 
 | Skill | Purpose |
 |-------|---------|
-| `10day-forecast` | 10-day extended weather forecast (cache + fetch.py) |
-| `clawddocs` | OpenClaw documentation navigation and search |
+| `search-clawdocs` | OpenClaw documentation navigation and search |
 | `deck-date-sync` | Sync GitHub repo dates to Nextcloud Deck cards |
 | `github` | GitHub CLI operations (issues, PRs, CI) |
 | `github-agent-workflow` | Fork+PR workflow for agent→Ken code contributions |
 | `hostinger` | Consolidated Hostinger skill — domains, WHOIS, mail CLI, DNS, SSH/SCP file ops. See §3. |
 | `idea-manager` | Structured CLI for managing IDEAS.md with validation and atomic writes |
-| `search-clawdocs` | Unified OpenClaw documentation retrieval (clawddocs discovery + web_fetch) |
+| `search-clawdocs` | Unified OpenClaw documentation retrieval (discovers docs path via clawddocs scripts, fetches via web_fetch) |
 | `self-improving-agent` | Learnings, errors, and feature request capture |
 | `skills-creator` | Skill creation guidance and review |
 | `workspace-context-audit` | Periodic audit of workspace files against best practices |
@@ -378,4 +377,4 @@ Hostinger Mail API config + `pass` store + `startup-gpg.sh`. Full steps in
 - **Memory promotion:** the `memory-promote-scan` cron is **disabled as of 2026-08-26** (too many false positives polluted MEMORY.md). Use the `Memory Dreaming Promotion` cron (3 AM) for automated consolidation, and manual edits to MEMORY.md for anything else.
 - **Self-improvement hook:** active (`~/.openclaw/hooks/self-improvement/`) — sweeps sessions for errors into `.learnings/ERRORS.md`.
 - **Paid external API tools blocked:** `tools.deny: ["music_generate", "image_generate", "video_generate"]` in `openclaw.json` + Tool Use Rules in `AGENTS.md` prevent models from hallucinating paid API calls (enforced at policy layer + prompt guidance).
-- **Regenerable / excluded from repo:** `skills/10day-forecast/10-day-weather.json`, `openclaw-workspace-state.json`, `.send_log.json`, `packages.txt` (via `.gitignore`).
+- **Regenerable / excluded from repo:** `openclaw-workspace-state.json`, `.send_log.json`, `packages.txt` (via `.gitignore`).
