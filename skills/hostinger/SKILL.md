@@ -283,6 +283,27 @@ The webhook is configured in `~/.openclaw/openclaw.json` under the `hooks` key:
 - **Webhook scoped to direct deliveries** — the `message.received` event fires only for emails delivered directly to `agents@kendawson.cloud`, not for emails forwarded from aliases (e.g., `bert@kendawson.cloud` → `agents@kendawson.cloud`). Send test emails directly to `agents@kendawson.cloud`.
 - **SECURITY NOTE**: Webhook-triggered agent sessions apply the `EXTERNAL/UNTRUSTED` security wrapper, but the agent verifies webhook authenticity (gateway-level Bearer token validation) and confirms the script is safe to run before executing
 
+### Post-upgrade gotcha: Hostinger auto-pauses after upstream failures
+
+**Symptom:** A webhook that previously worked suddenly stops firing after a gateway upgrade or config change. `check_email.py` stops getting triggered, and the Hostinger Mail API shows the subscription status as `paused`.
+
+**Cause:** Hostinger's Mail API auto-pauses webhook subscriptions whose delivery endpoint returns repeated non-2xx responses. Any upstream change that breaks admission (a missing config field, a restarted tunnel, a stale token) will cause the endpoint to reject requests, and Hostinger will flip the subscription to `paused` to protect their delivery capacity. The status stays paused until manually re-enabled.
+
+**Recovery order:**
+
+1. Fix the actual upstream issue first (e.g., add `allowedAgentIds: ["main"]` to `~/.openclaw/openclaw.json` → `openclaw gateway restart`).
+2. Re-enable the Hostinger subscription via the Mail API:
+   ```bash
+   curl -X PATCH "https://api.mail.hostinger.com/api/v1/mailboxes/{mailboxResourceId}/webhooks/{webhookId}" \
+     -H "Authorization: Bearer ***" \
+     -H "Content-Type: application/json" \
+     -d '{"status":"active"}'
+   ```
+   The `webhooks list` endpoint returns the current `id`; `account` returns the `mailboxes[].resource_id`.
+3. Send a test email to `agents@kendawson.cloud` to confirm end-to-end delivery.
+
+**Caveat:** If you re-enable the webhook before the upstream is fixed, the next test email will cause Hostinger to auto-pause again — same root cause, just with a delay.
+
 ### Verified Working
 End-to-end test confirmed: Hostinger POST → Cloudflare tunnel → Gateway validates Bearer token → Agent triggers `check_email.py --read` → Email detected from authorized sender → State file updated. Test message (UID 20, subject "Test 4 for webhook") processed successfully.
 
