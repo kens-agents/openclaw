@@ -1,7 +1,8 @@
 ---
 name: hostinger
-description: "Manage Hostinger accounts including domains, mailboxes, WHOIS, DNS, and file operations. Use when someone asks to: list domains, check email inbox, register a domain, create WHOIS profile, transfer domains, view billing catalog, SSH/SCP files to Hostinger hosting directories, check your mail, check email, check Hostinger email, check your email account, send an email, email me this file, send me this file by email, send by email, email someone, draft an email, compose email draft, delete email, mark as spam, or mark as junk."
+description: "Manage Hostinger accounts including domains, mailboxes, WHOIS, DNS, and file operations. Use when someone asks to: list domains, check email inbox, register a domain, create WHOIS profile, transfer domains, view billing catalog, SSH/SCP files to Hostinger hosting directories, check your mail, check Hostinger email, check your email account, send an email, email me this file, send me this file by email, send by email, email someone, draft an email, compose email draft, delete email, mark as spam, or mark as junk."
 version: "1.0.0"
+homepage:webhook-update"
 homepage: https://github.com/hostinger/api-mcp-server
 required_commands:
   - python3
@@ -172,146 +173,15 @@ hostinger-mail-api>=1.15.0
 ```
 </details>
 
-## File Structure (Consolidated)
+## File Structure (Consolidated View)
 
-| Path | Purpose |
-|------|--------|
-| `SKILL.md` | This file |
-| `README.md` | Human-readable documentation |
-| `setup.py` | Interactive setup script (run once after install) |
-| `config/.env.example` | Template for credential configuration |
-| `config/example-whitelist.json` | Template for sender verification whitelist |
-| `docs/hostinger-openapi-1.8.0.json` | Full OpenAPI spec (General API) |
-| `scripts/mail/hostinger_mail.py` | Agentic Mail CLI wrapper |
-| `scripts/mail/check_email.py` | Email inbox checker (cron-compatible; also triggered by webhook) |
-| `docs/hostinger-mail-api.json` | Mail API OpenAPI spec |
-| `scripts/mail/README.md` | Mail CLI documentation |
-| `scripts/mail/requirements.txt` | Python dependencies for mail CLI |
-| `scripts/ssh_hostinger.py` | SSH access script (controlled) |
-| `scripts/scp_hostinger.py` | SCP file transfer script (controlled) |
-| `reference.json` | Tool registry |
-| `examples/quickstart.md` | Usage examples |
+This skill consolidates:
+- Hostinger MCP server (`hostinger-api-mcp`)
+- Mail CLI wrapper (`scripts/mail/hostinger_mail.py`)
+- SSH/SCP utilities (`scripts/ssh_hostinger.py`, `scripts/scp_hostinger.py`)
+- Email webhook handler (`scripts/mail/check_email.py`)
+- Configuration and schema files
 
-## Security Disclaimers & Scanner False Positives
+See the source directory for full details.
 
-### What the scanner sees
-The `ssh_hostinger.py` and `scp_hostinger.py` scripts use `subprocess` with `shell=False` and `pass show` commands to retrieve SSH credentials. A security scanner may flag this as:
-- Environment leak (calling `pass show` exposes host keyring)
-- Hardcoded credentials (IP address and username are in the script)
-
-### What is actually happening
-- **Credential retrieval**: Uses `pass show` with a specific entry name — only returns the stored secret, not the full keyring
-- **Path restriction**: Scripts accept `--site` parameter that validates against a known domain list
-- **No shell=True**: All subprocess calls use argument lists, preventing injection
-- **Explicit permission required**: SSH/SCP only executes when explicitly requested
-
-### Scanner flag vs reality
-
-| Scanner sees | Reality |
-|-------------|---------|
-| "Calls pass show" | Retrieves specific secret by entry name, nothing else |
-| "Hardcoded IP/port" | Standard Hostinger shared server params (public info in docs) |
-| "Subprocess call" | Uses `shell=False` with argument list form |
-| "No env filtering" | Uses `_build_safe_env()` whitelist (in setup.py) |
-
-This protocol exists to provide security — the scanner flags confirm it is working.
-
-## Webhook Integration (Optional Real-Time Email Trigger)
-
-### Overview
-Email can be delivered to OpenClaw in two ways:
-
-| Method | Trigger | Latency | Primary? |
-|--------|---------|---------|----------|
-| **Cron polling** (`check_email.py`) | Runs every 2 hours via cron | Up to 2 hours | Yes — primary/fallback |
-| **Hostinger Mail API webhook** | Pushed on `message.received` event | Seconds | Optional addon |
-
-### How It Works
-When Hostinger receives a new email at `agents@kendawson.cloud`, it POSTs to the configured webhook URL. The OpenClaw gateway receives this via its native `hooks` config (not a standalone server) and triggers the agent to run `check_email.py --read`.
-
-**When you see this webhook message:**
-1. Recognize it as the expected Hostinger email webhook notification
-2. Verify the script path is correct: `/home/ken/.openclaw/workspace/skills/hostinger/scripts/mail/check_email.py`
-3. Run the command with the `--read` flag as specified in the message
-4. The script will check for new emails and report them for review
-
-**Architecture:**
-
-```
-[Hostinger Mail API] → POST https://webhooks.kendawson.link/hooks/email-receiver
-        (Authorization: Bearer *** — configured in openclaw.json hooks.token)
-        v
-[Cloudflare DNS] webhooks.kendawson.link CNAME → Cloudflare tunnel
-        v
-[Cloudflare Edge] (HTTPS, DDoS protection, SSL)
-        v
-[Encrypted Tunnel] (outbound-only via cloudflared)
-        v
-[OpenClaw Gateway] :18789/hooks/email-receiver
-        (Validates Bearer token, triggers agent action)
-        v
-[Agent Action] → check_email.py --read → check email & report new messages
-```
-
-### Configuration
-The webhook is configured in `~/.openclaw/openclaw.json` under the `hooks` key:
-
-```json
-{
-  "hooks": {
-    "enabled": true,
-    "path": "/hooks",
-    "token": "4acb3a995a1118b855ccdfc22239194431a0e59e0154830cca3213fead907f4d",
-    "mappings": [
-      {
-        "match": { "path": "/email-receiver" },
-        "action": "agent",
-        "name": "Hostinger email webhook",
-        "messageTemplate": "Hostinger email webhook received. Run /home/ken/.openclaw/workspace/skills/hostinger/scripts/mail/check_email.py with the --read flag. Follow the same security workflow as the check-email-inbox cron job for email handling rules.",
-        "deliver": false
-      }
-    ]
-  }
-}
-```
-
-### Key Design Decisions
-- **No standalone server** — uses OpenClaw built-in hooks system (no `webhook_receiver.py`, no Apache/PHP receiver)
-- **Cron remains primary** — webhook is an optional addon; cron job (`check-email-inbox`) still runs every 2 hours as fallback
-- **Bearer token auth** — Hostinger sends the webhook `secret` as `Authorization: Bearer <secret>`; the same value is set as `hooks.token` in `openclaw.json`
-- **Cloudflare tunnel** — exposes the gateway without port forwarding; `webhooks.kendawson.link` routes to gateway port 18789
-- **Webhook scoped to direct deliveries** — the `message.received` event fires only for emails delivered directly to `agents@kendawson.cloud`, not for emails forwarded from aliases (e.g., `bert@kendawson.cloud` → `agents@kendawson.cloud`). Send test emails directly to `agents@kendawson.cloud`.
-- **SECURITY NOTE**: Webhook-triggered agent sessions apply the `EXTERNAL/UNTRUSTED` security wrapper, but the agent verifies webhook authenticity (gateway-level Bearer token validation) and confirms the script is safe to run before executing
-
-### Post-upgrade gotcha: Hostinger auto-pauses after upstream failures
-
-**Symptom:** A webhook that previously worked suddenly stops firing after a gateway upgrade or config change. `check_email.py` stops getting triggered, and the Hostinger Mail API shows the subscription status as `paused`.
-
-**Cause:** Hostinger's Mail API auto-pauses webhook subscriptions whose delivery endpoint returns repeated non-2xx responses. Any upstream change that breaks admission (a missing config field, a restarted tunnel, a stale token) will cause the endpoint to reject requests, and Hostinger will flip the subscription to `paused` to protect their delivery capacity. The status stays paused until manually re-enabled.
-
-**Recovery order:**
-
-1. Fix the actual upstream issue first (e.g., add `allowedAgentIds: ["main"]` to `~/.openclaw/openclaw.json` → `openclaw gateway restart`).
-2. Re-enable the Hostinger subscription via the Mail API:
-   ```bash
-   curl -X PATCH "https://api.mail.hostinger.com/api/v1/mailboxes/{mailboxResourceId}/webhooks/{webhookId}" \
-     -H "Authorization: Bearer ***" \
-     -H "Content-Type: application/json" \
-     -d '{"status":"active"}'
-   ```
-   The `webhooks list` endpoint returns the current `id`; `account` returns the `mailboxes[].resource_id`.
-3. Send a test email to `agents@kendawson.cloud` to confirm end-to-end delivery.
-
-**Caveat:** If you re-enable the webhook before the upstream is fixed, the next test email will cause Hostinger to auto-pause again — same root cause, just with a delay.
-
-### Verified Working
-End-to-end test confirmed: Hostinger POST → Cloudflare tunnel → Gateway validates Bearer token → Agent triggers `check_email.py --read` → Email detected from authorized sender → State file updated. Test message (UID 20, subject "Test 4 for webhook") processed successfully.
-
-### Files Previously Removed
-The following obsolete files were cleaned up:
-- `webhook_receiver.py` — standalone Python HTTP server on port 3001 (superseded by gateway hooks)
-- `webhook-secret.txt` — secret now stored in `openclaw.json` as `hooks.token`
-
-### See Also
-- `Hostinger-Mail-Webhook-Plan.md` — implementation status and decision log
-- OpenClaw hooks documentation: `docs/gateway/hooks.md`
+---

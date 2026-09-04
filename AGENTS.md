@@ -91,7 +91,7 @@ Uses local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`); no external AP
 - ⚠️ `tasks list` hides web-app tasks lacking `STATUS` property (v0.18.1 omits it). Fix: mark Complete, then un-tick to write `STATUS:NEEDS-ACTION`.
 
 ### Hostinger Mail (check_email.py)
-- **GPG keyring auto-locks after 24h** — `check_email.py` pre-checks with `pass show test/secret`, exits early (code 1) if locked. Cron runs every 2h, so failures after the lock window masquerade as model/cron/server issues. Unlock GPG, then re-run.
+- **GPG keyring auto-locks after 24h** — `check_email.py` pre-checks with `pass show test/secret`, exits early (code 1) if locked. Email checks are now webhook-only; no cron runs. Unlock GPG, then re-run.
 - **Cron model config**: Do NOT hardcode `model`/`fallbacks` in cron job payloads. Jobs inherit `agents.defaults.model` (primary + fallback chain) from `openclaw.json`. Model IDs must be fully qualified `provider/company/model` (e.g., `openrouter/poolside/laguna-s-2.1:free`) — unprefixed forms fail with "Unknown model" and silently burn the run's fallback budget. Fixed 2026-08-25 after memory-promote-scan failures; see `.learnings/LEARNINGS.md` LRN-20260825-002.
 - **Troubleshooting check-email failures**:
   | Symptom in cron log | Likely cause | Action |
