@@ -44,11 +44,11 @@ Replace current 3rd-party ad manager (random casino/crypto ads) with content-mat
 
 ---
 
-## [IDEA-004] Improve 10-day weather forecast for ClawHub publication [ON HOLD - Server Blocking]
+## [IDEA-004] Improve 10-day weather forecast for ClawHub publication
 
 **Logged**: 2026-08-23T21:33:33Z
 **Priority**: high
-**Status**: pending
+**Status**: active
 **Area**: clawhub,weather,skills
 **Source**: Mini-spec discussion 2026-08-23
 **Decision**: Mini-spec created at skills/10day-forecast/new-work-mini-spec.md. Three-script model, template-based output, first-run config, 2-week emoji data collection.
@@ -138,7 +138,7 @@ Update: SKILL.md
 
 ---
 
-## [IDEA-013] Review front-end offline registration UI/UX
+## [IDEA-013] Pushupman: Review front-end offline registration UI/UX
 
 **Status**: pending
 
@@ -150,7 +150,7 @@ Update: SKILL.md
 
 ---
 
-## [IDEA-012] Tooling for Pushupman Deployment
+## [IDEA-012] Pushupman: Tooling for Deployment
 
 **Status**: pending
 
@@ -185,7 +185,7 @@ Update: SKILL.md
 
 ---
 
-## [IDEA-009] Branding / styling pass for Pushupman
+## [IDEA-009] Pushupman: Branding/styling pass
 
 **Status**: pending
 
@@ -194,7 +194,7 @@ Update: SKILL.md
 
 ---
 
-## [IDEA-008] Pushupman / pmserve dashboard, profile, and server-sync features
+## [IDEA-008] Pushupman: pmserve dashboard, profile, and server-sync features
 
 **Status**: pending
 
@@ -205,31 +205,10 @@ Update: SKILL.md
   - **News / Announcements:** a backend DB table for site-wide messages shown on the dashboard.
 - **Why:** moves pushupman from a local-only app to a real account-backed service.
 
----
 
-## [IDEA-007] Potentially extend git auto-deploy to other Hostinger sites
 
-**Status**: pending
 
 - **What:** the `jesusprayer.net` site already auto-deploys from its GitHub repo to Hostinger (git auto-deploy) — no manual FTP/SFTP. Ken noted he *could* wire his other Hostinger-hosted sites the same way but hasn't yet; finds it convenient.
 - **Why:** fits Ken's deploy philosophy (GitHub = source of truth, site = deploy target). Auto-deploy makes the flow auditable and removes the manual/out-of-band FTP step (which risks clobbering, per the jp exception logic).
-
----
-
-## [IDEA-006] SOLACE Network (long-term north-star)
-
-**Status**: pending
-
-- **What:** Ken's long-term vision — build his own OS + networking protocol under the SOLACE Network umbrella. Already a card on the Deck `Projects` board (Long Term stack).
-- **Why:** stated aspiration; not a task yet.
-
----
-
-## [IDEA-005] Rotate / archive scan-log.jsonl for memory management script
-
-**Status**: pending
-
-- **What:** `scripts/memory/scan-log.jsonl` is append-only (one line per cron run, ~90/month). Add rotation: when it exceeds N lines (or monthly), move current to `scan-log-YYYY-MM.jsonl` and start fresh.
-- **Why:** prevents unbounded growth; keeps the run trail readable + greppable.
 
 ---
