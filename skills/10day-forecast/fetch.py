@@ -105,6 +105,7 @@ def get_config():
     lat = os.environ.get("OPENWEATHER_LAT", "").strip()
     lon = os.environ.get("OPENWEATHER_LON", "").strip()
     units = os.environ.get("OPENWEATHER_UNITS", "").strip() or DEFAULT_UNITS
+    city_name = os.environ.get("OPENWEATHER_CITY_NAME", "").strip()
 
     missing = []
     if not api_key:
@@ -145,6 +146,7 @@ def get_config():
         "lat": lat_f,
         "lon": lon_f,
         "units": units,
+        "city_name": city_name,
     }
 
 
@@ -286,6 +288,7 @@ def main():
 
     cache = {
         "location": {"lat": cfg["lat"], "lon": cfg["lon"]},
+        "city_name": cfg["city_name"],
         "source": "OpenWeatherMap One Call 4.0 (data/4.0/onecall/timeline)",
         "fetched_at": datetime.now(UTC).isoformat(),
         "days": days,

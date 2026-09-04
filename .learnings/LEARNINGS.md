@@ -279,3 +279,8 @@ Session trace from 2026-09-02 cleanup work:
 - Recurrence-Count: 1
 - First-Seen: 2026-09-02
 - Last-Seen: 2026-09-02
+
+### 2026-09-03: OpenWeatherMap One Call 4.0 API behavior
+- **Endpoint Path**: The `/data/4.0/onecall/timeline` endpoint requires a path suffix (e.g., `/1day`) to work. Requesting the base path returns a 404, even with valid query parameters.
+- **Onboarding**: Access to the One Call 4.0 API requires a specific "One Call by Call" subscription, which requires a credit card on file, even for the free tier (up to 1,000 calls/day). New keys may take ~2 hours to activate.
+- **Model Bias**: OWM One Call 4.0 can exhibit a positive temperature bias (5-11°F warmer) compared to NOAA/WU models in certain regions (e.g., Central NC).

@@ -1,7 +1,7 @@
 ---
 name: 10day-forecast
 description: Renders a 10-day extended weather forecast for any location from a local cache. Use when Ken asks for "10 day forecast", "extended forecast", "this week's weather", "upcoming week", "next 10 days", "next week's weather", or "what's the weather going to be like". For current conditions or a now/short forecast, defer to OpenClaw's built-in weather skill instead.
-version: 1.3.0
+version: 1.4.0
 metadata: {"openclaw":{"emoji":"🌤️","requires":{"bins":["python3"],"env":["OPENWEATHER_API_KEY"]},"primaryEnv":"OPENWEATHER_API_KEY"}}
 ---
 
@@ -44,6 +44,7 @@ Add the following under your existing `skills.entries` block (or pick a fresh ke
         env: {
           OPENWEATHER_LAT: "35.96",
           OPENWEATHER_LON: "-79.76",
+          OPENWEATHER_CITY_NAME: "Pleasant Garden, NC",
           // OPENWEATHER_UNITS: "imperial",  // "imperial" (default), "metric", or "standard"
         },
       },
@@ -104,7 +105,8 @@ The script fails loudly with a list of missing env vars. Pass that message back 
 
 - **Source**: OpenWeatherMap One Call 4.0 (`/data/4.0/onecall/timeline/1day`). Returns 10 days of daily data in a single request. Imperial units by default.
 - **Fetcher**: `{baseDir}/fetch.py`
-  - Reads `OPENWEATHER_API_KEY`, `OPENWEATHER_LAT`, `OPENWEATHER_LON`, `OPENWEATHER_UNITS` from the environment (injected by OpenClaw via `skills.entries.<name>.env` and `apiKey`).
+  - Reads `OPENWEATHER_API_KEY`, `OPENWEATHER_LAT`, `OPENWEATHER_LON`, `OPENWEATHER_CITY_NAME`, `OPENWEATHER_UNITS` from the environment (injected by OpenClaw via `skills.entries.<name>.env` and `apiKey`).
+  - `OPENWEATHER_CITY_NAME` is optional; if set, the renderer uses it as the heading. If unset, the heading falls back to a generic "10 Day Weather Forecast" with no location.
   - If the cache is younger than 10 minutes, exits 0 without refetching.
   - Validates lat (-90 to 90), lon (-180 to 180), and units (`imperial` / `metric` / `standard`); fails loudly on bad values.
   - Retries transient 5xx / 429 errors with backoff; fails fast on 4xx.
@@ -112,6 +114,7 @@ The script fails loudly with a list of missing env vars. Pass that message back 
   ```json
   {
     "location": {"lat": 35.96, "lon": -79.76},
+    "city_name": "Pleasant Garden, NC",
     "source": "OpenWeatherMap One Call 4.0 (data/4.0/onecall/timeline)",
     "fetched_at": "<ISO-8601 timestamp>",
     "days": [

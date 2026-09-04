@@ -680,3 +680,8 @@ When asked to investigate what happened to our TOOLS.md, I read `docs/reference/
 **What happened**: After diagnosing that `gateway.trustedProxies` was the missing piece, I tried to run `openclaw gateway restart` instead of asking Ken if he'd already made the config change and restarted. He had — both.
 **Smaller offense, bigger lesson**: The previous error was running the restart command. This one is failing to ask. The pattern is the same: when a config edit is needed, do the edit-handshake (propose change, confirm Ken will apply + restart) and stop. Never assume the next step is mine to take.
 **Rule**: If I'm tempted to run a "natural next step" command after a config change, ask first. Two minutes of asking beats crossing a red line.
+
+### 2026-09-03: OWM API 404 on base timeline path
+- **Symptom**: `curl` to `https://api.openweathermap.org/data/4.0/onecall/timeline?lat=...` returned HTTP 404 "Internal error".
+- **Cause**: The One Call 4.0 API requires a specific timeline window in the path (e.g., `/timeline/1day`).
+- **Fix**: Use the full path `/data/4.0/onecall/timeline/1day` in the API base URL.

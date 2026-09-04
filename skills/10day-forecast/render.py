@@ -25,15 +25,13 @@ from pathlib import Path
 CACHE_FILENAME = "10-day-weather.json"
 
 
-def location_label(loc):
-    """Format the location block from the cache as a human-readable string."""
-    if not isinstance(loc, dict):
-        return "Unknown location"
-    lat = loc.get("lat")
-    lon = loc.get("lon")
-    if lat is None or lon is None:
-        return "Unknown location"
-    return f"{lat}, {lon}"
+def location_label(cache):
+    """Use city_name from the cache if set; otherwise fall back to a
+    generic heading."""
+    name = cache.get("city_name")
+    if name:
+        return f"10 Day Weather Forecast for {name}"
+    return "10 Day Weather Forecast"
 
 
 def render(cache):
@@ -41,28 +39,26 @@ def render(cache):
     if not days:
         raise ValueError("Cache has no `days` array")
 
-    loc = location_label(cache.get("location"))
-    source = cache.get("source", "OpenWeatherMap")
-    fetched_at = cache.get("fetched_at", "unknown")
+    heading = location_label(cache)
 
-    # Build rows
+    # Build rows: (date_us, high/low, emoji + narrative)
     rows = []
     for d in days:
-        emoji = d.get("emoji", "🌡️")
-        day = d.get("day", "")
         date_us = d.get("date_us", "")
         hi = d.get("high_f")
         lo = d.get("low_f")
         hl = f"{hi}° / {lo}°" if hi is not None and lo is not None else "—"
+        emoji = d.get("emoji", "🌡️")
         narrative = d.get("narrative", "")
         pop = d.get("precip_chance")
         if isinstance(pop, (int, float)) and pop >= 30:
             narrative = f"{narrative} (💧 {pop}%)"
-        rows.append((emoji, day, date_us, hl, narrative))
+        conditions = f"{emoji}&emsp; {narrative}"
+        rows.append((date_us, hl, conditions))
 
-    # Column widths
-    widths = [0, 0, 0, 0, 0]
-    headers = ("", "Day", "Date", "High / Low", "Conditions")
+    # Column widths: Date and High/Low are fixed-width, Conditions grows to fit
+    widths = [9, 10, 0]
+    headers = ("Date", "High / Low", "Conditions")
     for i, row in enumerate(rows):
         for j, cell in enumerate(row):
             widths[j] = max(widths[j], len(str(cell)))
@@ -73,14 +69,14 @@ def render(cache):
         return "| " + " | ".join(str(c).ljust(widths[i]) for i, c in enumerate(cells)) + " |"
 
     out = []
-    out.append(f"**10-day forecast for {loc}**")
+    out.append(f"**{heading}**")
     out.append("")
     out.append(fmt_row(headers))
     out.append(fmt_row(tuple("-" * w for w in widths)))
     for row in rows:
         out.append(fmt_row(row))
     out.append("")
-    out.append(f"_Source: {source}. Cached at {fetched_at}._")
+    out.append("_Source: OpenWeather (openweathermap.org)_")
     return "\n".join(out)
 
 
