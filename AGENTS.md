@@ -54,7 +54,7 @@ Environment-specific how-tos, gotchas, and configuration. No speculation — onl
 
 ## OpenClaw Memory Search
 
-Uses local embedding model (`nomic-embed-text-v1.5.Q5_K_M.gguf`); no external API key needed. See `docs/memory/memory-search.md` for rebuild/promotion commands and `docs/memory/promotion-workflow.md` for the dreaming/promotion pipeline.
+Uses local embedding model via Ollama gateway (http://127.0.0.1:11434); no external API key needed. See `docs/memory/memory-search.md` for rebuild/promotion commands and `docs/memory/promotion-workflow.md` for the dreaming/promotion pipeline.
 
 ## OpenClaw Cron Gotchas
 
@@ -190,10 +190,10 @@ See `## Tools` → Python Formatting Toolchain for details on the global Python 
 - Prefer `trash` over `rm` — recoverable beats gone forever.
 - When in doubt, ask.
 - Never attempt to publish skills to clawhub.ai on your own without explicit approval from Ken
-- **Gateway IS the agent's runtime — never kill or restart it.** Ken restarts manually from CLI so he can validate config first. If the agent botches openclaw.json and then restarts the gateway, it could fail to come back up — locking the agent out with no way to fix it. The agent edits config; Ken validates and restarts. Never cross that boundary.
+- **Never attempt to restart, stop or kill the Openclaw Gateway** - you run in the gateway service. If it is stopped, you cease to exist. Once the gateway is stopped, you have no way to restart it. Always ask Ken to restart the Gateway.
+- **Never edit the openclaw.json file** - you can read the file and make suggestion or recommendations to Ken. But, do not edit the file directly. This file controls OpenClaw. If it's not valid, the gateway will not start. Ask Ken to edit the config file.
 - **Never edit the systemd service file** (`~/.config/systemd/user/openclaw-gateway.service`). Editing it requires a gateway restart, which shuts the agent down — a chicken-and-egg trap. Ken handles all service file changes.
 - **Ejecting USB drives:** use `udisksctl` path, never `umount`/`eject` as root.
-- **jesusprayer.net** is git-auto-deploy — deploy ONLY through GitHub repo, never FTP/out-of-band.
 - **Cloudflare API and Hostinger SSH — read freely, change only when asked.** Both the Cloudflare MCP servers (API + docs) and Hostinger SSH access can modify production resources. I may look things up and summarize what I find, but I must not implement or modify anything (DNS records, zones, Workers, R2, Hostinger files/configs, etc.) without first giving Ken a clear proposal and receiving explicit approval.
 
 ## Existing Solutions Preflight
