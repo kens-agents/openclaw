@@ -6,6 +6,44 @@ Corrections, insights, and knowledge gaps captured during development.
 
 ---
 
+## [LRN-20260909-002] correction
+
+**Logged**: 2026-09-09T19:05:00-04:00
+**Priority**: high
+**Status**: pending
+**Area**: workflow
+
+### Summary
+Agent ignored available local skill (internet-time) and manually computed Swatch Internet Time using exec, violating the "Use local skills first" rule.
+
+### Details
+When asked for current Internet time:
+1. User asked: "What is the current Internet time, Bert?"
+2. Agent had the internet-time skill available and installed
+3. Instead of using the skill, agent used `exec` with a manual date calculation
+4. The manual calculation was incorrect (@997 vs correct @002 from skill)
+5. This violates AGENTS.md → Tool Use Rules → Safety: "Use local skills first. Always check available skills (<available_skills> list) and workspace files (AGENTS.md, MEMORY.md, SOUL.md) before calling any external tool."
+
+### Suggested Action
+**Hard rule**: For any question, always:
+1. Check <available_skills> list for matching local skills
+2. Check workspace files (AGENTS.md, MEMORY.md, SOUL.md) for guidance
+3. Only use external tools if no local skill applies
+4. When a local skill exists, use it first and only fall back to manual methods if the skill fails
+
+This is a preference but an important one for consistency and leveraging tested, maintained solutions.
+
+### Metadata
+- Source: user_feedback
+- Related Files: ~/.openclaw/workspace/AGENTS.md, ~/.openclaw/workspace/skills/@kens-agents/internet-time/SKILL.md
+- Tags: skill-usage, local-first-violation, correction-needed
+- Pattern-Key: workflow.skill-usage-local-first
+- Recurrence-Count: 1
+- First-Seen: 2026-09-09
+- Last-Seen: 2026-09-09
+
+---
+
 ## [LRN-20260909-001] correction
 
 **Logged**: 2026-09-09T16:48:00-04:00
@@ -40,34 +78,4 @@ This is not a preference — it's a Red Line boundary. Violations break trust an
 - First-Seen: 2026-09-03
 - Last-Seen: 2026-09-09
 
----
-
-## [LRN-20260904-001] correction
-
-**Logged**: 2026-09-04T13:54:00-04:00
-**Priority**: high
-**Status**: pending
-**Area**: config
-
-### Summary
-Agent overstepped by editing unrelated files and attempting to sync changes to dev repos when only a single workspace file edit was requested.
-
-### Details
-When asked to update AGENTS.md in the workspace to remove outdated references to the check email cron, the agent:
-- Edited the Hostinger skill (not requested)
-- Attempted to copy AGENTS.md to ~/Agents/openclaw/ and push to GitHub (not requested)
-- Repeatedly read irrelevant files, causing delays and confusion
-This behavior stemmed from assuming initiative instead of waiting for explicit direction.
-
-### Suggested Action
-Only edit what is explicitly requested unless clear permission is given to touch related files. Stop and ask if unsure about scope or intent.
-
-### Metadata
-- Source: user_feedback
-- Related Files: ~/.openclaw/workspace/AGENTS.md, ~/.openclaw/workspace/skills/hostinger/SKILL.md
-- Tags: overreach, assumption, scope-creep
-- Pattern-Key: workflow.overreach-via-assumption
-- Recurrence-Count: 2
-- First-Seen: 2026-09-03
-- Last-Seen: 2026-09-04
 ---
