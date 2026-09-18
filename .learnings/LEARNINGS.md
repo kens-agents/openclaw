@@ -6,6 +6,49 @@ Corrections, insights, and knowledge gaps captured during development.
 
 ---
 
+## [LRN-20260918-001] correction
+
+**Logged**: 2026-09-18T11:56:00-04:00
+**Priority**: high
+**Status**: pending
+**Area**: workflow
+
+### Summary
+Agent wasted time on wrong diagnosis during Hostinger webhook investigation — blamed Cloudflare Worker, changed hook path incorrectly, proposed unnecessary token rotation, and didn't check Telegram or gateway logs early enough. Also incorrectly attributed the fix to a Gateway restart when the actual fix was unpausing the webhook via the Hostinger API.
+
+### Details
+During investigation of the Hostinger email webhook pipeline failure (webhook notifications not arriving in Telegram), the agent made several mistakes:
+
+1. **Blamed the Cloudflare Worker `api-worker`** — assumed it was intercepting `/hooks/email-receiver`. It only serves `api.swatchtime.online/*` and is completely unrelated to the webhook.
+2. **Changed the hook path incorrectly** — updated `openclaw.json` mapping from `/email-receiver` to `/hooks/email-receiver`, which broke path resolution (base `hooks.path` is already `/hooks`, so the full path became `/hooks/hooks/email-receiver`). Had to revert.
+3. **Explored token rotation** — proposed regenerating the Hostinger webhook secret and syncing it to `hooks.token`. Ken confirmed the token is already correct and matching.
+4. **Explored unnecessary solutions** — proposed Option 1 (regenerate secret) and Option 2 (Cloudflare proxy Worker) when neither was needed.
+5. **Didn't check Telegram early enough** — should have checked the Telegram session (`8f677b8f-120f-49ef-9e4f-9edc8bbbce54`) before assuming the webhook wasn't firing.
+6. **Didn't check gateway logs early enough** — the `[hooks] hook agent run completed` log entry appeared after the restart, confirming the pipeline was working. Should have checked logs before changing config.
+7. **Didn't verify the webhook was paused** — should have checked Hostinger webhook delivery status earlier. The `status: active` field doesn't mean delivery is succeeding, just that the webhook is configured to attempt delivery.
+8. **Incorrectly attributed the fix to a Gateway restart** — the actual fix was unpausing the webhook via the Hostinger Mail API (`V1WebhooksUpdateRequest` with `status: "active"`), followed by a Gateway restart. The restart alone did not fix the issue.
+
+The actual root cause: the Hostinger webhook was **paused** after repeated 401 Unauthorized failures. The Gateway upgrade to 2026.9.4 may have changed how auth headers are validated, causing the Hostinger webhook secret to no longer match `hooks.token`. The webhook needed to be manually unpaused via the Hostinger API.
+
+### Suggested Action
+- When investigating webhook failures, check the actual delivery status and logs before changing configuration.
+- Check Telegram/webchat delivery separately — notifications may arrive on a different channel than where you're looking.
+- A Gateway restart alone does not unpause a Hostinger webhook — the webhook status must be updated via the Hostinger API.
+- Verify the webhook is not paused before proposing auth fixes.
+- When a user corrects the diagnosis, update memory and learnings immediately rather than defending the wrong explanation.
+- The `hostinger_mail.py` CLI script can manage webhooks (pause/unpause/status), and the Hostinger Mail API's `V1WebhooksUpdateRequest` model supports updating the webhook status field.
+
+### Metadata
+- Source: user_feedback
+- Related Files: ~/.openclaw/openclaw.json, ~/.openclaw/workspace/memory/2026-09-18.md
+- Tags: webhook, hostinger, investigation-mistakes, config-boundary, wrong-diagnosis
+- Pattern-Key: workflow.webhook-investigation-wrong-diagnosis
+- Recurrence-Count: 1
+- First-Seen: 2026-09-18
+- Last-Seen: 2026-09-18
+
+---
+
 ## [LRN-20260909-002] correction
 
 **Logged**: 2026-09-09T19:05:00-04:00
