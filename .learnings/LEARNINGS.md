@@ -122,3 +122,33 @@ This is not a preference — it's a Red Line boundary. Violations break trust an
 - Last-Seen: 2026-09-09
 
 ---
+
+## [LRN-20260923-001] correction <!-- project: github.com/kens-agents/openclaw-workspace -->
+
+**Logged**: 2026-09-23T20:21:00-04:00
+**Priority**: high
+**Status**: pending
+**Area**: infra
+
+### Summary
+Diagnosed an OpenClaw plugin-update failure as unresolved npm targets; the actual blocker was the running Gateway keeping plugin modules loaded in memory.
+
+### Details
+The updater could resolve current plugin packages, but could not replace the installed plugin files while the Gateway process held them in memory. The Gateway must be stopped before a global npm/plugin update, then restarted by Ken after successful installation. My initial diagnosis incorrectly focused on plugin validation and the missing package-lock file.
+
+### Suggested Action
+- Treat a running Gateway as a blocker to global npm/plugin replacement.
+- Ask Ken to stop the Gateway before the update.
+- Never stop or restart the Gateway from the agent itself; Ken must perform those actions.
+- After restart, verify the live runtime version, Gateway health/RPC, and plugin status.
+
+### Metadata
+- Source: user_feedback
+- Related Files: ~/.nvm/versions/node/v24.18.0/lib/node_modules/openclaw, ~/.openclaw/openclaw.json
+- Tags: openclaw, update, plugins, gateway-lifecycle, wrong-diagnosis
+- Pattern-Key: infra.loaded-plugin-update-blocker
+- Recurrence-Count: 1
+- First-Seen: 2026-09-23
+- Last-Seen: 2026-09-23
+
+---

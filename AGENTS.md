@@ -103,6 +103,10 @@ Uses local embedding model via Ollama gateway (http://127.0.0.1:11434); no exter
   | Model error in isolated session logs | Primary model unavailable | Check `payload.fallbacks` in cron job config |
   | Cron job not firing at all | Scheduler issue | Run `openclaw cron status` and `cron list` |
 
+### OpenClaw Global Updates <!-- project: github.com/kens-agents/openclaw-workspace -->
+- Before a global npm/plugin update, Ken must stop the Gateway because loaded plugin modules can prevent files from being replaced.
+- Never stop or restart the Gateway from the agent itself; after Ken restarts it, verify the live runtime version, Gateway health/RPC, and plugin status.
+
 ### ClawHub / Skill updates
 - Before `clawhub update`: check `SKILL_MODIFICATIONS.md` for local patches — `--force` overwrites them.
 - Prefer upstreaming generalizable patches via `kens-agents` fork+PR.
