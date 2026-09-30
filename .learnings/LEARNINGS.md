@@ -123,6 +123,39 @@ This is not a preference — it's a Red Line boundary. Violations break trust an
 
 ---
 
+## [LRN-20260930-001] best_practice
+
+**Logged**: 2026-09-30T16:00:00-04:00
+**Priority**: medium
+**Status**: promoted
+**Area**: infra
+
+### Summary
+The Heartbeat automation is a system-owned monitor job. `openclaw cron disable` and the `automations` API tool both reject with "system-owned monitor jobs cannot be edited by cron clients." The correct command to disable it is `openclaw system heartbeat disable`.
+
+### Details
+When asked to disable the Heartbeat automation to stop repetitive chatter:
+1. First tried the `automations` tool — rejected with "system-owned monitor jobs cannot be edited by cron clients"
+2. Then tried `openclaw cron disable <UUID>` — same error
+3. Found the correct command via docs at `docs/gateway/heartbeat.md`: `openclaw system heartbeat disable` — succeeded with `{"ok": true, "enabled": false}`
+
+The docs explicitly state: "Heartbeat is an automation. See Automation for guidance on choosing the system-owned monitor or an independently scheduled job." The system-owned monitor rows are protected from cron client edits and must be managed via the `openclaw system heartbeat` CLI group instead.
+
+### Suggested Action
+- Add to AGENTS.md → ## Tools section: "Heartbeat automation disable: use `openclaw system heartbeat disable`, NOT `openclaw cron disable` (heartbeat is a system-owned monitor job)"
+- Always check local docs first via search-clawdocs skill when unsure about how to fix something
+
+### Metadata
+- Source: self-correction
+- Related Files: ~/.openclaw/docs/gateway/heartbeat.md, ~/.openclaw/workspace/AGENTS.md
+- Tags: heartbeat, automation, cli, docs-search, system-owned
+- Pattern-Key: workflow.heartbeat-disable-command
+- Recurrence-Count: 1
+- First-Seen: 2026-09-30
+- Last-Seen: 2026-09-30
+
+---
+
 ## [LRN-20260923-001] correction <!-- project: github.com/kens-agents/openclaw-workspace -->
 
 **Logged**: 2026-09-23T20:21:00-04:00
