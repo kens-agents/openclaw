@@ -1,0 +1,4 @@
+[main/sessions/main/boot-2026-10-14_18-40-21-696-dc7903f5#L65] Assistant: Boot check completed. Found: bi-hourly-github-backup cron job erroring (2x), hostinger skill has malformed frontmatter causing startup warnings. All other checks passed.
+[main/sessions/main/boot-2026-10-14_18-40-21-696-dc7903f5#L66] User: [OpenClaw exec completion] Disable automatic completion turns with tools.exec.notifyOnExit=false; check per-agent overrides. Background exec and process poll remain available.
+[main/sessions/main/boot-2026-10-14_18-40-21-696-dc7903f5#L70] Assistant: Here’s the current list of installed skills in your workspace: **Clawhub-tracked skills:** - `self-improving-agent` — 4.0.2 - `skills-creator` — 1.0.3 - `@kens-agents/preact-docs-v10-29-7` — 1.0.0 - `mermaid-diagrams` — 0.1.0 - `@kens-agents/internet-time` — 1.0.7 - `@
+[main/sessions/main/boot-2026-10-14_19-11-07-681-c16dcece#L48] Assistant: @002
