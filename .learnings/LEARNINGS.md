@@ -185,3 +185,33 @@ The updater could resolve current plugin packages, but could not replace the ins
 - Last-Seen: 2026-09-23
 
 ---
+
+## [LRN-20261016-001] insight
+
+**Logged**: 2026-10-16T11:30:00-04:00
+**Priority**: medium
+**Status**: pending
+**Area**: infra
+
+### Summary
+GitHub 2FA on user account breaks automation; GitHub App with `gh-app-auth` avoids this by decoupling agent auth from user 2FA.
+
+### Details
+The `kens-agents` GitHub account currently does not have two-factor authentication (2FA) enabled (404 on `/user/two_factor_authentication`). If 2FA were enabled without an alternative auth method, the agent would be locked out due to inability to complete TOTP challenges or save recovery codes. Ken has enabled 2FA on his phone as a safeguard while setting up a GitHub App. Once the app is configured with `gh-app-auth` and the private key stored in `pass` + GPG, the agent will authenticate via the app identity (not the `kens-agents` user), making 2FA on the user account irrelevant for automation. Only manual web logins will require 2FA via Ken’s phone.
+
+### Suggested Action
+Wait for Ken to complete the GitHub App setup and configure `gh-app-auth`. Then test agent authentication via the app to confirm automation works despite user 2FA being enabled.
+
+### Metadata
+- Source: conversation
+- Related Files: 
+  - `/home/ken/.openclaw/workspace/memory/2026-10-16.md`
+  - `/home/ken/.openclaw/workspace/.learnings/LEARNINGS.md`
+- Tags: github, 2fa, authentication, automation
+- See Also: 
+- Pattern-Key: auth.totp-lockout-risk
+- Recurrence-Count: 1
+- First-Seen: 2026-10-16
+- Last-Seen: 2026-10-16
+
+---
