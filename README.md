@@ -150,6 +150,7 @@ secrets live off-GitHub. See `docs/credentials.md` for the full entry table.
 | `format-tool.md` | Shell-safe multi-line text formatting for CLI |
 | `github-workflow.md` | Full canonical fork+PR workflow, git conventions, PAT details |
 | `hostinger-api.md` | Three-layer API architecture, token separation, MCP server details |
+| `hostinger/webhook-troubleshooting.md` | Webhook pipeline troubleshooting guide (paused webhooks, auth mismatches, stale state files) |
 | `laravel-boost.md` | Boost MCP tools, two-stack convention (pmserve vs pushupman), skills |
 | `memory/memory-search.md` | How memory semantic search works and how to rebuild the index |
 | `memory/promotion-targets.md` | Where to promote different kinds of learnings |
@@ -163,7 +164,6 @@ secrets live off-GitHub. See `docs/credentials.md` for the full entry table.
 
 | Skill | Purpose |
 |-------|---------|
-| `search-clawdocs` | OpenClaw documentation navigation and search |
 | `deck-date-sync` | Sync GitHub repo dates to Nextcloud Deck cards |
 | `github` | GitHub CLI operations (issues, PRs, CI) |
 | `github-agent-workflow` | Fork+PR workflow for agent→Ken code contributions |
@@ -239,31 +239,31 @@ Each subfolder has a README with usage details.
 
 ## Node.js runtime environment
 
-Node is managed by **NVM**, not the system Node at `/usr/bin/node`. The workspace is pinned to **Node v24.18.0** because the global packages OpenClaw depends on are installed under that NVM prefix.
+Node is managed by **NVM**, not the system Node at `/usr/bin/node`. The workspace is pinned to **Node v24.22.1** because the global packages OpenClaw depends on are installed under that NVM prefix.
 
 ### Why it's pinned
 
 - LMDE 7 ships a system Node at `/usr/bin/node`. A system update installed **v24.19.0** there.
 - Ken also installed **v24.19.0** in NVM as a future upgrade path.
-- Global packages (`clawhub`, `mermaid`, `@mermaid-js/mermaid-cli`) are installed under `/home/ken/.nvm/versions/node/v24.18.0/lib`.
-- Until those globals are migrated to a newer Node version, the gateway and agent `exec()` must use **v24.18.0**.
+- Global packages (`clawhub`, `mermaid`, `@mermaid-js/mermaid-cli`) are installed under `/home/ken/.nvm/versions/node/v24.22.1/lib`.
+- Until those globals are migrated to a newer Node version, the gateway and agent `exec()` must use **v24.22.1**.
 
 ### How it's pinned
 
 1. **NVM active version**
    ```bash
-   nvm use 24.18.0
+   nvm use 24.22.1
    ```
    Confirm with `nvm current` and `node -v`.
 
 2. **`~/.config/systemd/user/openclaw-gateway.service`**
    - `ExecStart` points directly at the pinned binary:
      ```ini
-     ExecStart=/home/ken/.nvm/versions/node/v24.18.0/bin/node /home/ken/.npm-global/lib/node_modules/openclaw/dist/index.js gateway --port 18789
+     ExecStart=/home/ken/.nvm/versions/node/v24.22.1/bin/node /home/ken/.nvm/versions/node/v24.22.1/lib/node_modules/openclaw/dist/index.js gateway --port 18789
      ```
-   - `Environment=PATH=...` starts with the v24.18.0 bin directory so any subprocess spawned by the gateway resolves `node` to the same version:
+   - `Environment=PATH=...` starts with the v24.22.1 bin directory so any subprocess spawned by the gateway resolves `node` to the same version:
      ```ini
-     Environment=PATH=/home/ken/.nvm/versions/node/v24.18.0/bin:/usr/bin:/usr/local/bin:/bin:...
+     Environment=PATH=/home/ken/.nvm/versions/node/v24.22.1/bin:/usr/bin:/usr/local/bin:/bin:...
      ```
 
 3. **`~/.openclaw/openclaw.json`**
@@ -271,7 +271,7 @@ Node is managed by **NVM**, not the system Node at `/usr/bin/node`. The workspac
    {
      "tools": {
        "exec": {
-         "pathPrepend": ["/home/ken/.nvm/versions/node/v24.18.0/bin"]
+         "pathPrepend": ["/home/ken/.nvm/versions/node/v24.22.1/bin"]
        }
      }
    }
@@ -280,7 +280,7 @@ Node is managed by **NVM**, not the system Node at `/usr/bin/node`. The workspac
 
 ### Verifying
 
-In a fresh exec context, `node -v` should return `v24.18.0` and `npm list -g --depth=0` should show `clawhub`, `mermaid`, and `@mermaid-js/mermaid-cli` under `/home/ken/.nvm/versions/node/v24.18.0/lib`.
+In a fresh exec context, `node -v` should return `v24.22.1` and `npm list -g --depth=0` should show `clawhub`, `mermaid`, and `@mermaid-js/mermaid-cli` under `/home/ken/.nvm/versions/node/v24.22.1/lib`.
 
 ### Upgrading Node
 

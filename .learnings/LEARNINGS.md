@@ -215,3 +215,29 @@ Wait for Ken to complete the GitHub App setup and configure `gh-app-auth`. Then 
 - Last-Seen: 2026-10-16
 
 ---
+
+## [LRN-20261022-001] memory_recall_best_practice
+
+**Logged**: 2026-10-22T15:45:00-04:00
+**Priority**: medium
+**Status**: pending
+**Area**: memory
+
+### Summary
+Learned to prioritize memory_search over external doc search for personal knowledge queries
+
+### Details
+When Ken asked for the definition of "xertz" — a term he planted in his own memory long ago to test recall behavior — I incorrectly used `search-clawdocs` to search the OpenClaw documentation instead of first running `memory_search` on personal memory files. This violated the Memory Recall protocol, which requires checking personal memory (`MEMORY.md`, `memory/YYYY-MM-DD.md`) before searching external sources for queries about prior work, decisions, dates, people, preferences, or todos. Subsequent use of `memory_search` confirmed the term exists in memory with the definition: "to eat or drink greedily due to extreme hunger or thirst" (synonym: to chug or scoff down). The term appears in multiple memory layers including daily logs and dreaming sweeps from 2026-08-23, 2026-08-25, and 2026-09-02.
+
+### Suggested Action
+Always run `memory_search` first for any query that may relate to personal memory, user-specific knowledge, or prior interactions — only then consider searching documentation or external sources if the term is not found.
+
+### Metadata
+- Source: user_feedback
+- Related Files: MEMORY.md, memory/, AGENTS.md (Memory Recall section)
+- Tags: memory, recall, protocol
+- Pattern-Key: memory.recall-best-practice
+- Recurrence-Count: 1
+- First-Seen: 2026-10-22
+
+---

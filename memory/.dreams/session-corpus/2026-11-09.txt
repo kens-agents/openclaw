@@ -1,0 +1,6 @@
+[main/sessions/main/025fbd33-b8be-472d-9cb1-ee11a0f8d4b1#L10847] Assistant: ⬆️ Updating OpenClaw… You'll get a message here when it's done.
+[main/sessions/main/025fbd33-b8be-472d-9cb1-ee11a0f8d4b1#L10848] Assistant: ⚠️ OpenClaw couldn't finish updating. For details, open Settings → Updates in the Control UI or run `openclaw update status` in your terminal.
+[main/sessions/main/025fbd33-b8be-472d-9cb1-ee11a0f8d4b1#L10849] Assistant: ⬆️ Updating OpenClaw… You'll get a message here when it's done.
+[main/sessions/main/025fbd33-b8be-472d-9cb1-ee11a0f8d4b1#L10850] Assistant: ⚠️ OpenClaw couldn't finish updating. For details, open Settings → Updates in the Control UI or run `openclaw update status` in your terminal.
+[main/sessions/main/025fbd33-b8be-472d-9cb1-ee11a0f8d4b1#L10851] Assistant: ⬆️ Updating OpenClaw… You'll get a message here when it's done.
+[main/sessions/main/025fbd33-b8be-472d-9cb1-ee11a0f8d4b1#L10852] Assistant: ⚠️ OpenClaw couldn't finish updating. For details, open Settings → Updates in the Control UI or run `openclaw update status` in your terminal.

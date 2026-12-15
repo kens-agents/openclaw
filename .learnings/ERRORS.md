@@ -82,3 +82,34 @@ Hostinger webhook POSTs to `https://webhooks.kendawson.link/hooks/email-receiver
 - Last-Seen: 2026-09-18
 
 ---
+## [ERR-20261022-001] memory_recall_protocol_violation
+
+**Logged**: 2026-10-22T15:45:00-04:00
+**Priority**: high
+**Status**: pending
+**Area**: memory
+
+### Summary
+Failed to use alt params
+Failed to use `memory_search` when asked for definition of personal test seed "xertz"
+
+### Error
+Violated memory recall protocol: searched OpenClaw documentation before checking personal memory for user-planted test term.
+
+### Context
+- User asked: "What is the definition of xertz?"
+- I incorrectly used `search-clawdocs` to search `/home/ken/Agents/openclaw/docs/` for the term
+- I did not first run `memory_search` on personal memory files (`MEMORY.md`, `memory/YYYY-MM-DD.md`)
+- The term "xertz" is a user-planted seed word in memory to test recall behavior
+
+### Suggested Fix
+Always run `memory_search` first for any query about prior work, decisions, dates, people, preferences, or todos — per the Memory Recall protocol in system instructions.
+
+### Metadata
+- Source: user_feedback
+- Related Files: MEMORY.md, memory/, AGENTS.md (Memory Recall section)
+- Pattern-Key: memory.recall-protocol-violation
+- Recurrence-Count: 1
+- First-Seen: 2026-10-22
+
+---

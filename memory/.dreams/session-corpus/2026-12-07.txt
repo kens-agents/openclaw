@@ -1,0 +1,2 @@
+[main/sessions/main/boot-2026-12-07_15-54-40-493-67d8b462#L8] Assistant: Model switched from openrouter/nvidia/nemotron-3-super-120b-a12b:free to openrouter/poolside/laguna-s-2.1:free (model_not_found).
+[main/sessions/main/boot-2026-12-07_15-54-40-493-67d8b462#L14] Assistant: Model switched from openrouter/poolside/laguna-s-2.1:free to openrouter/nvidia/nemotron-3-ultra-550b-a55b:free (model_not_found).

@@ -31,6 +31,17 @@ When API behavior is unclear:
 2. Run diagnostic: `python3 skills/hostinger/scripts/mail/hostinger_mail.py --help`
 3. Check MCP tool availability: `openclaw mcp tools hostinger-api`
 
+## Hostinger MCP Server Limitations
+
+The `hostinger-api-mcp` server (v1.22.0) does **not** expose Agentic Mail inbox access (read/send/search/delete messages). It only supports:
+
+- Mailbox provisioning and token management
+- Webhook creation, listing, updating, and deletion
+- Auto-reply management
+- Delivery log retrieval
+
+For Agentic Mail operations (reading inbox, sending, searching), the `hostinger_mail.py` CLI script remains the only interface.
+
 ## Mail API Webhook Integration (Real-Time Email)
 
 Hostinger can POST new-email notifications to an HTTPS endpoint via the Mail API
@@ -80,6 +91,8 @@ cron-based polling (`check-email-inbox`, every 2h) remains the primary method.
 ### Key Design Decisions
 
 - **No standalone server** - uses OpenClaw's built-in hooks system; only `cloudflared` is the additional process.
+- **Webhook status must be checked separately** — Hostinger's `status: active` field means the webhook is configured to attempt delivery, not that delivery is succeeding. A paused webhook will not deliver events even if the endpoint is reachable and auth is correct.
+- **A Gateway restart alone does NOT unpause a Hostinger webhook** — the webhook status must be updated via the Hostinger Mail API (e.g., `mail_updateWebhookV1` with `status: "active"`).
 - **Cron remains primary** - webhook is an advanced-user addon; cron job still runs every 2 hours as fallback.
 - **Webhook-scoped to direct deliveries** - the `message.received` event fires only for emails delivered directly to `agents@kendawson.cloud`, not forwarded aliases.
 - **Dedicated sessions** - webhooks spawn isolated agent sessions (not `agent:main:main`) to preserve main session history.

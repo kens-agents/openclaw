@@ -1,0 +1,2 @@
+[main/sessions/main/boot-2026-12-14_16-31-07-274-aafa2f1a#L14] Assistant: Model switched from openrouter/nvidia/nemotron-3-super-120b-a12b:free to openrouter/poolside/laguna-s-2.1:free (model_not_found).
+[main/sessions/main/boot-2026-12-14_16-31-07-274-aafa2f1a#L19] Assistant: I'll run the boot check procedure now. Let me start with the remaining steps.

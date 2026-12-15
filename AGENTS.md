@@ -92,6 +92,7 @@ Uses local embedding model via Ollama gateway (http://127.0.0.1:11434); no exter
 
 ### Hostinger Mail (check_email.py)
 - **GPG keyring auto-locks after 24h** — `check_email.py` pre-checks with `pass show test/secret`, exits early (code 1) if locked. Email checks are now webhook-only; no cron runs. Unlock GPG, then re-run.
+- **Webhook pipeline troubleshooting** — see `docs/hostinger/webhook-troubleshooting.md` for the structured diagnostic procedure (5 pieces, step-by-step, common failure scenarios).
 - **Cron model config**: Do NOT hardcode `model`/`fallbacks` in cron job payloads. Jobs inherit `agents.defaults.model` (primary + fallback chain) from `openclaw.json`. Model IDs must be fully qualified `provider/company/model` (e.g., `openrouter/poolside/laguna-s-2.1:free`) — unprefixed forms fail with "Unknown model" and silently burn the run's fallback budget. Fixed 2026-08-25 after memory-promote-scan failures; see `.learnings/LEARNINGS.md` LRN-20260825-002.
 - **Troubleshooting check-email failures**:
   | Symptom in cron log | Likely cause | Action |
